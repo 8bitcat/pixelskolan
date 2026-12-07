@@ -19,6 +19,8 @@ import { musicTick } from './sf/js/core/music.js';
 import { SLOTS, wornItem } from './sf/js/data/wardrobe.js';
 import { makeView, drawView } from './utsikt.js';
 import { UNITS, UNIT_H, makeUnit, drawUnitLive } from './smabutiker.js';
+import { betygEfterLektion } from './betyg.js';
+import { foraldrarHtml, butik, PIXELSKOLAN_ID } from './flerspel.js';
 
 const W = 384, H = 216, WALL_Y = 92;
 // i iOS-appen (Capacitor) finns ingen tillbakaknapp: länkar ut ur spelet visas inte där
@@ -1170,6 +1172,7 @@ function endLesson() {
     { label: 'Gå till gallerian', cls: 'btn-go', onClick: () => { closeModal(); standUp(); goGalleria(); } },
   ]);
   const face = document.querySelector('#modal .sk-face'); if (face) face.append(portrait(myLook(), '#d8cdb8'));
+  betygEfterLektion({ stjarnor: earned, lektioner: LESSONS });   // ⭐ Apples betygsruta, bara efter några veckor (betyg.js)
 }
 
 // ================= gallerians inredning och folk =================
@@ -1691,6 +1694,7 @@ function renderBelow() {
   else if (P.scene === 'klass') { p = P.seated ? 'Du sitter i bänken och ser tavlan på nära håll. Skriv svaret med knapparna i rutan – det hamnar på tavlan – och tryck på den gröna Klar. Efter fem uppgifter blir det rast.' : `Klicka på den lediga bänken för att börja. Efter fem uppgifter blir det rast, och varje stjärna blir upp till ${KR_PER_STJARNA} kr – en nivå du gjort många gånger ger mindre, så prova gärna en svårare. Den blå dörren leder till Galleria Stjärnan.`; if (!P.seated) b += btn('sit', '🪑 Sätt dig', 'btn-go'); b += btn('shop', '🏬 Gallerian') + btn('class', '🧑 Figur och klass'); }
   else if (P.scene === 'galleria') { p = FLOOR === 0 ? 'Entréplanet. Åk rulltrappan eller hissen upp: plan 1 har klädaffären, skobutiken och DRÖMLAND, plan 2 Leksakslådan och Möbeljätten. Dörrarna leder till skolan och hem.' : `Plan ${FLOOR}. Klicka på en butik för att gå in. Rulltrapporna och hissen tar dig mellan våningarna.`; b += btn('toclass', '🏫 Skolan') + btn('home', '🏠 Hem'); }
   else { p = 'Klicka på klädskåpet för att byta kläder. Möblerna från Möbeljätten står i förrådet: välj en och klicka på golvet (tavlor och lampor på väggen).'; b += btn('shop', '🏬 Gallerian') + btn('toclass', '🏫 Skolan'); }
+  if (!IN_APP && !P.seated) b += `<a class="btn btn-small sk-as" href="${butik(PIXELSKOLAN_ID, 'pixelskolan-webb')}" target="_blank" rel="noopener" title="Hämta Pixelskolan i App Store"><span class="l">Hämta i </span>App Store</a>`;
   if (ME) b += btn('mute', isMuted() ? '🔇' : '🔊', '', isMuted() ? 'Ljudet är av' : 'Ljudet är på') + btn('reset', '↺', '', 'Börja om från början');
   HELP = p;
   el.innerHTML = `<span class="sk-name">Pixelskolan</span><p title="${esc(p)}">${esc(p)}</p><div class="sk-bbtns">${btn('help', '?', '', 'Hjälp')}${b}</div>`;
@@ -1704,9 +1708,15 @@ $('sk-below').addEventListener('click', (e) => {
   else if (a === 'home') goScene('hem', 'galleria');
   else if (a === 'mute') { toggleMute(); musicTick(); renderBelow(); }
   else if (a === 'class') { if (P.seated) standUp(); classDialog(); }
-  else if (a === 'help') openModal('❓ Pixelskolan', `<p>${esc(HELP)}</p><p class="sp">${IN_APP ? 'Allt sparas i appen på den här enheten.' : 'Allt sparas i den här webbläsaren. <a href="plan.html">Om Pixelskolan och planen</a>'}</p>`, [{ label: 'Okej', cls: 'btn-go', onClick: closeModal }]);
+  else if (a === 'help') openModal('❓ Pixelskolan', `<p>${esc(HELP)}</p><p class="sp">${IN_APP ? 'Allt sparas i appen på den här enheten.' : 'Allt sparas i den här webbläsaren. <a href="plan.html">Om Pixelskolan och planen</a>'}</p>`, [
+    { label: '👪 För föräldrar', hidden: P.seated, onClick: parentsDialog },   // aldrig mitt i en lektion
+    { label: 'Okej', cls: 'btn-go', onClick: closeModal },
+  ]);
   else if (a === 'reset') { if (!confirm('Börja om från början? Din figur, klass och allt du köpt försvinner.')) return; try { localStorage.removeItem(SAVE_KEY); } catch { /* lagring avstängd */ } fresh(); doorGlow = false; goScene('klass', null); renderBelow(); gradeDialog(startCreator); }
 });
+
+// 👪 föräldrasidan (flerspel.js): vad appen tränar och «Fler spel från 8bitcat». Nås via ?-knappen utanför lektionerna.
+function parentsDialog() { openModal('👪 För föräldrar', foraldrarHtml({ inApp: IN_APP }), [{ label: 'Stäng', cls: 'btn-go', onClick: closeModal }]); }
 
 // ================= uppgifterna (uppgifter.js) =================
 // Alla moment ur planens lista (matte, svenska, engelska, NO/SO, klockan) ligger som nivåer i uppgifter.js.
@@ -1889,6 +1899,7 @@ function giveReward(earned, lead, more, boardWord, after, id = null) {
     { label: 'Gå till gallerian', cls: 'btn-go', onClick: () => { closeModal(); after?.(); standUp(); goGalleria(); } },
   ]);
   const face = document.querySelector('#modal .sk-face'); if (face) face.append(portrait(myLook(), '#d8cdb8'));
+  betygEfterLektion({ stjarnor: earned, lektioner: LESSONS });
 }
 // siffrorna på tangentbordet under huvudräkningen
 window.addEventListener('keydown', (e) => {
@@ -1917,5 +1928,6 @@ requestAnimationFrame(loop);
 window.__ps = {
   state: () => ({ scene: P.scene, seated: P.seated, x: P.x, y: P.y, stars: STARS, money: G.money, wardrobe: G.wardrobe.length, toys: Object.keys(G.toys || {}).length, storage: G.storage.length, placed: PLACED, floor: FLOOR, shop: SHOP && SHOP.id, ride: RIDE && (RIDE.kind + ':' + (RIDE.st || RIDE.d)), me: ME && ME.name, kid: ME && ME.look.kid, ans: D.q && D.q.opts ? D.q.opts.findIndex((o) => o.value === D.q.ans) : -1, input: inputOf(D.q), typed: D.typed, want: D.q && inputOf(D.q) ? ansText(D.q) : null, grade: D.grade, klass: KLASS, lesson: LES.results.length, panel: !panel.hidden, modal: modalUp(), bubbles: BUBS.map((b) => b.str), cam: camX, npcs: P.scene === 'galleria' && SHOPLIB ? crowdFor(FL()).map((n) => [Math.round(n.x), Math.round(n.y), n.mode]) : [] }),
   give: (n) => { G.money += n; G.save(); updatePill(); }, goScene, walkTo, enterShop, rideUp, rideDown, liftTo: (n) => { P.x = LIFT_X + 13; P.y = GBASE + 9; RIDE = { kind: 'lift', st: 'open', t: 0, to: n }; },
+  end: (results) => { LES = { results: results || ['star', 'star', 'star', 'star', 'star'] }; endLesson(); }, lessons: (n) => { LESSONS = n; },   // (tools/betyg-prov.cjs)
   lib: () => !!SHOPLIB, hit, G, cam: (x) => { CAM_OVR = x; }, floor: (n) => { switchFloor(n); P.x = LIFT_X + 13; P.y = GBASE + 12; }, floorW: () => FL().w, lvl: (tab, i) => { D.tab = tab; D.lvl[LVKEY(tab)] = i; LES = { results: [] }; newQ(); }, levels: () => Object.fromEntries(Object.entries(LEVELS[D.grade]).map(([k, L]) => [k, L.length])), grade: (g) => setGrade(g), type: (k) => typeKey(k), q: () => D.q, g: () => D.g && { ...D.g, rects: D.g.rects.slice() }, les: () => ({ ...LES }), plays: () => D.plays, pay: (id) => payFor(id), clk: () => D.clk, read: () => LES.read && { id: LES.read.id, i: LES.read.i, n: LES.read.qs.length, title: LES.read.title }, text: (hl) => openText(false, hl | 0),
 };

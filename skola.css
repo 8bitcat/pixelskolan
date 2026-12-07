@@ -189,3 +189,13 @@
 .sf .sk-hist th { background: var(--paper2); font-weight: 400; }
 .sf, .sf button, .sf canvas { touch-action: manipulation; }
 
+/* 👪 föräldrasidan och «Fler spel från 8bitcat» (flerspel.js) */
+.sf .sk-fler h3 { font: var(--f2) var(--head); color: var(--red); margin: 10px 0 6px; letter-spacing: 1px; }
+.sf .sk-fler-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; }
+.sf .sk-fler-app { display: flex; gap: 8px; align-items: center; padding: 6px; border: 3px solid var(--ink); background: var(--paper); color: var(--ink); text-decoration: none; box-shadow: 3px 3px 0 var(--ink); }
+.sf .sk-fler-app:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.sf .sk-fler-app img { width: 48px; height: 48px; flex: none; border-radius: 11px; image-rendering: auto; }
+.sf .sk-fler-app b { display: block; font-size: var(--f2); line-height: 1.1; }
+.sf .sk-fler-app small { display: block; font-size: var(--f1); line-height: 1.2; opacity: .8; margin-top: 2px; }
+.sf a.sk-hamta, .sf a.sk-as { text-decoration: none; display: inline-block; }
+@media (max-height: 520px) and (orientation: landscape) { .sf a.sk-as .l { display: none; } .sf a.sk-as { text-align: center; } }

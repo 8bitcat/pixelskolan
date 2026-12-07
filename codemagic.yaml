@@ -2,8 +2,11 @@
 # TestFlight – samma upplägg som Pixelcity (8bitcat/snabbfilen). Spelet är detsamma som på webben:
 # app/build.mjs kopierar sidan (index.html, skolans filer, sf/ och assets/) till app/www.
 #   Starta: Codemagic → pixelskolan → Start new build → iOS → TestFlight
-#   Signering: App Store-profilen "Pixelskolan App Store" hämtad i Codemagic (Code signing identities →
-#   iOS provisioning profiles → Fetch profiles), samma Apple Distribution-certifikat som Pixelcity.
+#           eller node D:/GamesProjects/snabbfilen/app/tools/codemagic.mjs start 6ac9443f958ed92027a1de95 ios-testflight main
+#   Signering helt automatisk från appen 1.2 (2026-12-07, som Mobilfabriken): bygget hämtar eller skapar App Store-
+#   profilen själv via App Store Connect API (integrationen "Codemagic") med certifikatet "Apple Distribution"
+#   XVHF37T5LZ. Dess privata nyckel ligger som hemlig variabel CERTIFICATE_PRIVATE_KEY i gruppen apple_signing på
+#   Codemagic-appen. Det gamla certifikatet WCAW35ZNKS (profilen "Pixelskolan App Store") används inte längre.
 workflows:
   ios-testflight:
     name: iOS → TestFlight
@@ -12,10 +15,10 @@ workflows:
     integrations:
       app_store_connect: Codemagic        # API-nyckelns namn i Codemagic (Integrations → Developer Portal)
     environment:
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: io.eightbitcat.pixelskolan
+      groups:
+        - apple_signing                   # CERTIFICATE_PRIVATE_KEY (hemlig)
       vars:
+        BUNDLE_ID: io.eightbitcat.pixelskolan
         APP_STORE_APPLE_ID: 6821125548    # Pixelskolan i App Store Connect (App Information → Apple ID)
         XCODE_PROJECT: App.xcodeproj
         XCODE_SCHEME: App
@@ -26,8 +29,12 @@ workflows:
         script: cd app && npm ci
       - name: Spelet in i appen
         script: cd app && node build.mjs && npx cap sync ios
-      - name: Signering
-        script: xcode-project use-profiles
+      - name: Signering (profil och certifikat hämtas eller skapas via API)
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create --certificate-key=@env:CERTIFICATE_PRIVATE_KEY
+          keychain add-certificates
+          xcode-project use-profiles
       - name: Version och byggnummer
         script: |
           # appens version i App Store = app/package.json appVersion (t.ex. 1.0); byggnumret = senaste TestFlight-bygge + 1
@@ -39,7 +46,12 @@ workflows:
       - name: Bygg ipa
         script: |
           cd app/ios/App
-          xcode-project build-ipa --project "$XCODE_PROJECT" --scheme "$XCODE_SCHEME"
+          # går arkiveringen fel skrivs Xcodes egna felrader ut här (annars syns bara "Failed to archive")
+          xcode-project build-ipa --project "$XCODE_PROJECT" --scheme "$XCODE_SCHEME" || {
+            echo "--- felen från xcodebuild ---"
+            grep -h -E "error:|Provisioning profile|doesn't (include|support|match)" /tmp/xcodebuild_logs/*.log | sort -u | head -40
+            exit 1
+          }
     artifacts:
       - app/ios/App/build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
