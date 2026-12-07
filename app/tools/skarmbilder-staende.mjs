@@ -35,7 +35,8 @@ if (!process.argv.includes('--bara-satt')) {
   page.on('pageerror', (e) => console.log('sidfel:', e.message));
   const wait = (ms) => page.waitForTimeout(ms);
   const st = () => page.evaluate(() => window.__ps.state());
-  const shot = async (namn, sel = '#frame') => { await wait(400); await page.locator(sel).screenshot({ path: path.join(SPEL, namn + '.png') }); console.log('spel', namn); };
+  // bara spelbilden (canvasens ruta, 16:9) – dialogerna och lektionsrutan ligger ovanpå den
+  const shot = async (namn) => { await wait(400); const r = await page.locator('#room').boundingBox(); await page.screenshot({ path: path.join(SPEL, namn + '.png'), clip: r }); console.log('spel', namn); };
   const typeAns = async (s) => { for (const c of s) await page.evaluate((k) => window.__ps.type(k), c); };
   const pickQ = async (tab, lvl, ok) => { for (let i = 0; i < 60; i++) { await page.evaluate(([t, l]) => window.__ps.lvl(t, l), [tab, lvl]); if (await page.evaluate(ok)) return; } };
 
@@ -87,14 +88,16 @@ if (!process.argv.includes('--bara-satt')) {
 }
 
 // ---------- sätt ihop: rubrik + två spelbilder, Pixelskolans färger och typsnitt ----------
-const FONT = 'file:///' + path.join(ROOT, 'sf', 'assets', 'fonts', 'pixelstad.otf').replace(/\\/g, '/');
-const FONTFET = 'file:///' + path.join(ROOT, 'sf', 'assets', 'fonts', 'pixelstad-fet.otf').replace(/\\/g, '/');
-const ENHET = { iphone: { w: 1206, h: 2622, pad: 56, rub: 150, under: 54 }, ipad: { w: 2064, h: 2752, pad: 110, rub: 190, under: 66 } };
+// allt som data-URI: en sida från setContent (about:blank) får inte läsa file://
+const dataUri = (fil, typ) => `data:${typ};base64,${fs.readFileSync(fil).toString('base64')}`;
+const FONT = dataUri(path.join(ROOT, 'sf', 'assets', 'fonts', 'pixelstad.otf'), 'font/otf');
+const FONTFET = dataUri(path.join(ROOT, 'sf', 'assets', 'fonts', 'pixelstad-fet.otf'), 'font/otf');
+const ENHET = { iphone: { w: 1206, h: 2622, pad: 56, rub: 176, under: 58, bild: 100 }, ipad: { w: 2064, h: 2752, pad: 100, rub: 184, under: 66, bild: 74 } };
 for (const [enh, E] of Object.entries(ENHET)) {
   const ctx = await browser.newContext({ viewport: { width: E.w, height: E.h }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   for (const [i, B] of BILDER.entries()) {
-    const img = (n) => 'file:///' + path.join(SPEL, n + '.png').replace(/\\/g, '/');
+    const img = (n) => dataUri(path.join(SPEL, n + '.png'), 'image/png');
     await page.setContent(`<!doctype html><html><head><style>
       @font-face { font-family: P; src: url("${FONT}"); } @font-face { font-family: P; font-weight: 700; src: url("${FONTFET}"); }
       * { box-sizing: border-box; margin: 0; }
@@ -104,8 +107,8 @@ for (const [enh, E] of Object.entries(ENHET)) {
       .rub { font-weight: 700; font-size: ${E.rub}px; line-height: 1.02; text-align: center; color: #ffd23f; letter-spacing: 2px;
         text-shadow: 6px 6px 0 #c0392b, 12px 12px 0 #000; text-wrap: balance; }
       .under { font-size: ${E.under}px; line-height: 1.2; text-align: center; color: #f4f1ea; max-width: 92%; text-wrap: balance; }
-      .bilder { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: ${E.pad * 0.8}px; width: 100%; }
-      .bilder img { width: 100%; display: block; border: 10px solid #f4f1ea; outline: 8px solid #000; box-shadow: 18px 18px 0 #c0392b; image-rendering: pixelated; }
+      .bilder { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: ${E.pad * 0.8}px; width: 100%; }
+      .bilder img { width: ${E.bild}%; display: block; border: 10px solid #f4f1ea; outline: 8px solid #000; box-shadow: 18px 18px 0 #c0392b; image-rendering: pixelated; }
       .namn { font-size: ${E.under * 0.9}px; color: #c0392b; letter-spacing: 6px; font-weight: 700; }
     </style></head><body>
       <div class="namn">PIXELSKOLAN</div><div class="rub">${B.rubrik}</div><div class="under">${B.under}</div>
