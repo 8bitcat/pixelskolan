@@ -59,7 +59,7 @@ Ingen reklam, inga konton och ingen chatt. Allt lärande är gratis. Frivilliga 
 **What's New**
 ```
 • Årskurs 4 – en ny värld med 59 nivåer: decimaltal, bråk, procent, area, ekvationer, division, tabellerna 6–12, tempus, ordspråk, Norden och planeterna.
-• 🎒 Ryggsäcken: dagliga uppdrag, klistermärkesalbumet och kritlådan.
+• Ryggsäcken: dagliga uppdrag, klistermärkesalbumet och kritlådan.
 • Klassens husdjur – sex djur flyttar in i klassrummet när stjärnorna räcker.
 • Prestationer och topplista i Game Center.
 • Påminnelser att träna (du väljer själv).

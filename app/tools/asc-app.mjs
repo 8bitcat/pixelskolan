@@ -193,10 +193,17 @@ async function bygge() {
 }
 
 async function lander() {
-  const terr = await alla('/v1/territories?limit=200'), ids = terr.map((t) => t.id);
   // utom Kina (fastlandet): spel kräver licens där, och Apples Kina-deklarationer blockerar inskick
-  await call('POST', '/v2/appAvailabilities', { data: { type: 'appAvailabilities', attributes: { availableInNewTerritories: true }, relationships: { app: rel('apps', APP_ID), territoryAvailabilities: { data: ids.map((t) => ({ type: 'territoryAvailabilities', id: '${' + t + '}' })) } } }, included: ids.map((t) => ({ type: 'territoryAvailabilities', id: '${' + t + '}', attributes: { available: t !== 'CHN' }, relationships: { territory: rel('territories', t) } })) });
-  console.log(`✓ tillgänglig i ${ids.length - 1} länder, inte Kina`);
+  const ta = await alla(`/v2/appAvailabilities/${APP_ID}/territoryAvailabilities?include=territory&limit=200`);
+  if (!ta.length) {   // ingen tillgänglighet än: skapa den med alla länder utom Kina
+    const ids = (await alla('/v1/territories?limit=200')).map((t) => t.id);
+    await call('POST', '/v2/appAvailabilities', { data: { type: 'appAvailabilities', attributes: { availableInNewTerritories: true }, relationships: { app: rel('apps', APP_ID), territoryAvailabilities: { data: ids.map((t) => ({ type: 'territoryAvailabilities', id: '${' + t + '}' })) } } }, included: ids.map((t) => ({ type: 'territoryAvailabilities', id: '${' + t + '}', attributes: { available: t !== 'CHN' }, relationships: { territory: rel('territories', t) } })) });
+    console.log(`✓ tillgänglig i ${ids.length - 1} länder, inte Kina`); return;
+  }
+  const kina = ta.find((t) => t.relationships?.territory?.data?.id === 'CHN');
+  if (kina?.attributes?.available) { await call('PATCH', `/v1/territoryAvailabilities/${kina.id}`, { data: { type: 'territoryAvailabilities', id: kina.id, attributes: { available: false } } }); console.log('✓ Kina avstängt'); }
+  else console.log(`✓ Kina redan avstängt${kina ? '' : ' (finns inte i listan)'}`);
+  console.log(`  tillgänglig i ${ta.filter((t) => t.attributes.available && t.relationships?.territory?.data?.id !== 'CHN').length} länder`);
 }
 
 // Add for Review: versionen, köpen (första köpen måste följa med en appversion) och In-App Event i SAMMA inskick
