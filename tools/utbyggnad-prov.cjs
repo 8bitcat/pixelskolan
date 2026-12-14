@@ -181,6 +181,28 @@ const modalText = (p) => p.evaluate(() => document.querySelector('#modal')?.inne
     ok(!p.errs.length, `C: inga fel ${p.errs.join(' | ')}`);
     await p.close();
   }
+  // ---------- E: djuplänken pixelskolan://arskurs4 (appen 1.3.1, App Store-händelsen) ----------
+  {
+    const save = { ME: { name: 'Mira', look: {} }, CLASS: Array.from({ length: 7 }, (_, i) => ({ name: 'K' + i, look: {} })), TEACHER: { name: 'Fröken Maja', look: {} }, STARS: 120, LESSONS: 30, KLASS: '3B', grade: 3, best: { matte3: { 1: 3 } } };
+    const lank = `window.Capacitor.Plugins.App = { addListener(n, f) { window.__lyss = f; return Promise.resolve({ remove() {} }); },
+      getLaunchUrl() { return Promise.resolve(sessionStorage.getItem('lank') ? { url: sessionStorage.getItem('lank') } : {}); } };`;
+    const p = await sida(browser, { app: true, grade: 0, init: `if (!localStorage.getItem('pixelskolan-v3')) { localStorage.setItem('pixelskolan:pixelskolan-v3', ${JSON.stringify(JSON.stringify(save))}); localStorage.setItem('pixelskolan-v3', ${JSON.stringify(JSON.stringify(save))}); }` + lank });
+    await p.waitForTimeout(1800); await stang(p);   // nyheterna en gång är förbrukade
+    await p.reload(); await p.waitForTimeout(2200);
+    ok(!/Årskurs 4 är öppen/.test(await modalText(p)), 'E: utan länk visas inga nyheter igen');
+    await p.evaluate(() => sessionStorage.setItem('lank', 'pixelskolan://arskurs4'));
+    await p.reload(); await p.waitForTimeout(2200);
+    ok(/Årskurs 4 är öppen/.test(await modalText(p)), 'E: appen startad av länken visar «Nytt i Pixelskolan»');
+    await bild(p, '16-djuplank');
+    await stang(p); await p.waitForTimeout(1200);   // samma adress inom 3 s räknas som en (kallstart)
+    await p.evaluate(() => window.__lyss({ url: 'pixelskolan://arskurs4' })); await p.waitForTimeout(2000);
+    ok(/Årskurs 4 är öppen/.test(await modalText(p)), 'E: länken när appen redan är öppen (appUrlOpen) visar rutan');
+    await stang(p);
+    await p.evaluate(() => window.__lyss({ url: 'https://exempel.se/arskurs4' })); await p.waitForTimeout(2000);
+    ok(!/Årskurs 4 är öppen/.test(await modalText(p)), 'E: andra adresser tas inte emot');
+    ok(!p.errs.length, `E: inga fel ${p.errs.join(' | ')}`);
+    await p.close();
+  }
   // ---------- D: mobil, stående ----------
   {
     const p = await sida(browser, { size: { width: 390, height: 844 } });

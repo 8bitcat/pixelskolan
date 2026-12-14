@@ -1,4 +1,5 @@
 import Capacitor
+import AppPlugin
 import InAppReviewPlugin
 import LocalNotificationsPlugin
 import CapacitorUpdaterPlugin
@@ -9,6 +10,7 @@ import NativePurchasesPlugin
 // AppDelegate rör den vid start (forbered.sh lägger in raden).
 enum XtoolPluginer {
     static let klasser: [AnyClass] = [
+        AppPlugin.self,          // @capacitor/app: djuplänken pixelskolan:// (1.3.1)
         InAppReviewPlugin.self,
         LocalNotificationsPlugin.self,
         CapacitorUpdaterPlugin.self,

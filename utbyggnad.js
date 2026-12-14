@@ -329,6 +329,12 @@ export function nyheterEnGang(harSpelat) {
   const st = las(); if (st.sett.nyheter15) return false;
   st.sett.nyheter15 = 1; spara();
   if (!harSpelat) return false;
+  visaNyheter();
+  return true;
+}
+// rutan när som helst (djuplänken pixelskolan://arskurs4 från App Store-händelsen)
+export function visaNyheter() {
+  const st = las(); if (!st.sett.nyheter15) { st.sett.nyheter15 = 1; spara(); }
   openModal('🎉 Nytt i Pixelskolan', `<p class="sk-big">Årskurs 4 är öppen!</p>
     <ul class="sk-nyheter"><li><b>Årskurs 4</b> – 59 nya nivåer: tal till 10 000, decimaltal, procent, area, ekvationer, verbens tempus, ordspråk, Norden, planeterna och mycket mer. Välj den under 🧑 Figur och klass.</li>
     <li><b>🐹 Klassens husdjur</b> – stjärnorna låser upp sex djur som bor i klassrummet.</li>
@@ -339,5 +345,4 @@ export function nyheterEnGang(harSpelat) {
     { label: 'Senare', onClick: closeModal },
     { label: '🎒 Öppna Ryggsäcken', cls: 'btn-go', onClick: () => { closeModal(); oppnaRyggsack('djur'); } },
   ]);
-  return true;
 }

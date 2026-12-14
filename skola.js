@@ -24,7 +24,8 @@ import { foraldrarHtml, butik, PIXELSKOLAN_ID } from './flerspel.js';
 // 1.5: årskurs 4, husdjuren, albumet, kritlådan, uppdragen och prestationerna (utbyggnad.js), Game Center,
 // påminnelser och extrapaketen (bara i appen, bakom föräldraspärren)
 import { LEVELS4 } from './uppgifter4.js';
-import { kopplaSkolan, nollstall, nyttMarke, settNu, djurTick, djurIKlassen, djurTraff, kritFarg, REGNBAGE, efterLektion, efterOvning, vidStart, raderHtml, oppnaRyggsack, nyheterEnGang, uppdragKvar } from './utbyggnad.js';
+import { kopplaSkolan, nollstall, nyttMarke, settNu, djurTick, djurIKlassen, djurTraff, kritFarg, REGNBAGE, efterLektion, efterOvning, vidStart, raderHtml, oppnaRyggsack, nyheterEnGang, visaNyheter, uppdragKvar } from './utbyggnad.js';
+import { djuplankStart } from './djuplank.js';
 import { gcStart } from './gamecenter.js';
 import { notisStart, fragaNu, fragaHtml, kopplaFraga, notiserPa, slaPa, slaAv, notiserFinns } from './notiser.js';
 import { kopStart, kopplaKop, butikFinns, oppnaExtrapaket } from './kop.js';
@@ -1968,6 +1969,9 @@ vidStart();
 if (hasSave) { saveAvatar(ME); nextChat = performance.now() + 2500; setTimeout(() => teacherSay('VÄLKOMMEN TILLBAKA, {P}!'), 600); setTimeout(() => { if (!modalUp()) nyheterEnGang(true); }, 1400); }
 else { nyheterEnGang(false); gradeDialog(startCreator); }
 gcStart(); notisStart(); kopStart();   // (appen 1.3+: Game Center, påminnelserna och köpen – på webben gör de ingenting)
+// djuplänken från App Store-händelsen (appen 1.3.1+): pixelskolan://arskurs4 visar nyheterna om årskurs 4.
+// En ny spelare väljer klass först (årskurs 4 har NYTT-märket där), så rutan visas bara för den som har sparat.
+djuplankStart((mal) => { if (mal === 'arskurs4' && hasSave) setTimeout(() => { if (!modalUp()) visaNyheter(); }, 1700); });
 if (window.ResizeObserver) new ResizeObserver(fit).observe(frame); else window.addEventListener('resize', fit);
 let last = performance.now();
 let pillT = 0;

@@ -58,13 +58,9 @@ Ingen reklam, inga konton och ingen chatt. Allt lärande är gratis. Frivilliga 
 
 **What's New**
 ```
-• Årskurs 4 – en ny värld med 59 nivåer: decimaltal, bråk, procent, area, ekvationer, division, tabellerna 6–12, tempus, ordspråk, Norden och planeterna.
-• Ryggsäcken: dagliga uppdrag, klistermärkesalbumet och kritlådan.
-• Klassens husdjur – sex djur flyttar in i klassrummet när stjärnorna räcker.
-• Prestationer och topplista i Game Center.
-• Påminnelser att träna (du väljer själv).
-• Extrapaket på föräldrasidan, bakom en föräldraspärr.
-• En guide som visar hur skolan fungerar.
+• Händelsen «Årskurs 4 öppnar» i App Store öppnar nu appen direkt och visar allt nytt i årskurs 4.
+• Årskurs 4 – 59 nivåer: decimaltal, bråk, procent, area, ekvationer, tabellerna 6–12, tempus, ordspråk, Norden och planeterna.
+• Ryggsäcken med dagliga uppdrag, klistermärken, kritor och klassens husdjur.
 ```
 
 **Support URL**
@@ -85,6 +81,9 @@ Pixelskolan ("the pixel school") is a free school game in Swedish for children i
 
 HOW TO USE IT
 No login or setup. Tap "Årskurs 4" (grade 4), create a character and tap "Spara" (save), then "Börja skolan" (start school). A short guide ("Guiden", 6 steps) appears; tap "Hoppa över" (skip) or "Nästa" (next). Tap the free desk marked "LEDIG" to start a lesson. Type the answer with the buttons and tap the green "Klar" (done). After five tasks, tap "Gå till gallerian" to visit the mall.
+
+NEW IN 1.3.1
+- The In-App Event "Årskurs 4 öppnar" now deep-links into the app (URL scheme pixelskolan://arskurs4). Opening the link shows the "Nytt i Pixelskolan" window about grade 4 (for players who already have a character; a new player first picks a grade, where grade 4 is marked NYTT).
 
 NEW IN 1.3
 - Grade 4 (59 new levels), a backpack ("Ryggsäcken" button) with daily missions, a sticker album, classroom pets unlocked by stars, chalk colours and 12 achievements.
