@@ -1,6 +1,6 @@
 // Pixelskolan i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
 // Mobilfabrikens app/tools/asc-app.mjs (D:\GamesProjects\mobilfabriken) och nedbantad: bara svenska (sv, appens
-// enda språk), inga köp. Texterna läses ur app/appstore.md (kodblocken), så den filen är källan.
+// enda språk). Från 1.3 med köpen (asc-iap.mjs) och In-App Event (asc-event.mjs) i samma inskick. Texterna läses ur app/appstore.md (kodblocken), så den filen är källan.
 //   node app/tools/asc-app.mjs koll        versioner, namn, nyckelord, bygge, bilder, länder
 //   node app/tools/asc-app.mjs nyversion --version 1.2   ny version (PREPARE_FOR_SUBMISSION)
 //   node app/tools/asc-app.mjs info        namn + undertitel (sv). Kategori, åldersgräns och rättigheter rörs inte.
@@ -8,8 +8,9 @@
 //   node app/tools/asc-app.mjs bilder [--om]   app/store/staende/iphone-N.png → APP_IPHONE_61, ipad-N.png → APP_IPAD_PRO_3GEN_129
 //   node app/tools/asc-app.mjs granskning  App Review-noterna (kontakten står kvar)
 //   node app/tools/asc-app.mjs bygge [--bygge N]   koppla bygget (senaste VALID med appens version, eller nummer N)
-//   node app/tools/asc-app.mjs skicka      Add for Review – körs BARA när Carl uttryckligen sagt «skicka in»
-// Pris, länder och tillgänglighet ändras aldrig här.
+//   node app/tools/asc-app.mjs lander      tillgänglig överallt utom Kina (CHN blockerar inskick), nya länder automatiskt
+//   node app/tools/asc-app.mjs skicka      Add for Review med köpen och eventet i samma inskick, AFTER_APPROVAL
+//                                          (Carl 2026-12-13: inskick utan att fråga). Priset ändras aldrig här.
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
@@ -32,7 +33,10 @@ function jwt() {
   return `${h}.${p}.${crypto.sign('sha256', Buffer.from(`${h}.${p}`), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`;
 }
 const API = 'https://api.appstoreconnect.apple.com';
-async function call(method, p, body) {
+async function call(method, p, body, forsok = 0) {
+  try { return await call0(method, p, body); } catch (e) { if (e.status !== 429 || forsok >= 15) throw e; console.log(`  (429 från Apple – väntar en minut, försök ${forsok + 1})`); await new Promise((r) => setTimeout(r, 60000)); return call(method, p, body, forsok + 1); }
+}
+async function call0(method, p, body) {
   const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   const txt = await r.text(); let j = null; try { j = JSON.parse(txt); } catch { /* tomt */ }
   if (!r.ok) { const e = new Error(`${method} ${p} → ${r.status}: ${txt.slice(0, 900)}`); e.status = r.status; throw e; }
@@ -102,7 +106,7 @@ async function nyversion() {
   const f = (await alla(`/v1/apps/${APP_ID}/appStoreVersions?filter[platform]=IOS&limit=10`)).find((x) => x.attributes.versionString === vs);
   if (f) { console.log(`- ${vs} finns redan (${f.attributes.appStoreState}) id=${f.id}`); return; }
   // samma utgivning som förra versionen (AFTER_APPROVAL) – ändras inte här
-  const r = await call('POST', '/v1/appStoreVersions', { data: { type: 'appStoreVersions', attributes: { platform: 'IOS', versionString: vs, copyright: '2026 8bitcat Productions' }, relationships: { app: rel('apps', APP_ID) } } });
+  const r = await call('POST', '/v1/appStoreVersions', { data: { type: 'appStoreVersions', attributes: { platform: 'IOS', versionString: vs, copyright: '2026 8bitcat Productions', releaseType: 'AFTER_APPROVAL' }, relationships: { app: rel('apps', APP_ID) } } });
   console.log(`✓ Pixelskolan ${vs} skapad (${r.data.attributes.appStoreState}) id=${r.data.id} release=${r.data.attributes.releaseType}`);
 }
 
@@ -121,6 +125,7 @@ async function version() {
   console.log(`före: nyckelord "${l.attributes.keywords}"`);
   const attr = { description: T.beskrivning, keywords: T.nyckelord, promotionalText: T.promo, supportUrl: T.support, marketingUrl: T.marknad, whatsNew: T.nytt };
   await call('PATCH', `/v1/appStoreVersionLocalizations/${l.id}`, { data: { type: 'appStoreVersionLocalizations', id: l.id, attributes: attr } });
+  await call('PATCH', `/v1/appStoreVersions/${v.id}`, { data: { type: 'appStoreVersions', id: v.id, attributes: { releaseType: 'AFTER_APPROVAL' } } });
   console.log(`✓ ${v.attributes.versionString} sv: beskrivning (${T.beskrivning.length}), nyckelord (${T.nyckelord.length}), promo (${T.promo.length}), nytt (${T.nytt.length})`);
 }
 
@@ -187,20 +192,43 @@ async function bygge() {
   return true;
 }
 
-// Add for Review – BARA på Carls uttryckliga «skicka in»
+async function lander() {
+  const terr = await alla('/v1/territories?limit=200'), ids = terr.map((t) => t.id);
+  // utom Kina (fastlandet): spel kräver licens där, och Apples Kina-deklarationer blockerar inskick
+  await call('POST', '/v2/appAvailabilities', { data: { type: 'appAvailabilities', attributes: { availableInNewTerritories: true }, relationships: { app: rel('apps', APP_ID), territoryAvailabilities: { data: ids.map((t) => ({ type: 'territoryAvailabilities', id: '${' + t + '}' })) } } }, included: ids.map((t) => ({ type: 'territoryAvailabilities', id: '${' + t + '}', attributes: { available: t !== 'CHN' }, relationships: { territory: rel('territories', t) } })) });
+  console.log(`✓ tillgänglig i ${ids.length - 1} länder, inte Kina`);
+}
+
+// Add for Review: versionen, köpen (första köpen måste följa med en appversion) och In-App Event i SAMMA inskick
 async function skicka() {
-  if (!args.includes('--carl-sa-ja')) throw new Error('skicka kräver Carls uttryckliga ja i sessionen: lägg till --carl-sa-ja');
   const v = await versionAv();
   const b = await tyst404(call('GET', `/v1/appStoreVersions/${v.id}/build`));
   if (!b?.data) throw new Error('inget bygge kopplat – kör bygge först');
   const utkast = (await alla(`/v1/reviewSubmissions?filter[app]=${APP_ID}&filter[platform]=IOS&limit=50`)).filter((r) => r.attributes.state === 'READY_FOR_REVIEW');
   const rs = utkast[0] || (await call('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: rel('apps', APP_ID) } } })).data;
-  const items = await alla(`/v1/reviewSubmissions/${rs.id}/items?include=appStoreVersion&limit=50`);
+  const items = await alla(`/v1/reviewSubmissions/${rs.id}/items?include=appStoreVersion,inAppPurchaseVersion,appEvent&limit=50`);
   if (!items.some((i) => i.relationships?.appStoreVersion?.data?.id === v.id)) await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: rel('reviewSubmissions', rs.id), appStoreVersion: rel('appStoreVersions', v.id) } } });
+  console.log(`✓ version ${v.attributes.versionString} i inskicket ${rs.id}`);
+  const iInskick = new Set(items.map((i) => i.relationships?.inAppPurchaseVersion?.data?.id).filter(Boolean));
+  for (const iap of await alla(`/v1/apps/${APP_ID}/inAppPurchasesV2?limit=200`)) {
+    if (['WAITING_FOR_REVIEW', 'IN_REVIEW', 'APPROVED'].includes(iap.attributes.state)) continue;
+    const iv = (await alla(`/v2/inAppPurchases/${iap.id}/versions?limit=20`)).find((x) => ['PREPARE_FOR_SUBMISSION', 'REJECTED', 'DEVELOPER_REJECTED'].includes(x.attributes.state));
+    if (!iv) { console.log(`- ${iap.attributes.productId} (${iap.attributes.state}): ingen version att skicka`); continue; }
+    if (iInskick.has(iv.id)) { console.log(`✓ köp redan i inskicket: ${iap.attributes.productId}`); continue; }
+    try { await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: rel('reviewSubmissions', rs.id), inAppPurchaseVersion: rel('inAppPurchaseVersions', iv.id) } } }); console.log(`✓ köp med i inskicket: ${iap.attributes.productId}`); }
+    catch (e) { throw new Error(`köpet ${iap.attributes.productId} kunde inte läggas i inskicket – skickar INTE: ${e.message.replace(/\s+/g, ' ').slice(0, 400)}`); }
+  }
+  // eventet (om det finns och inte redan granskas) följer med i samma inskick
+  const iEv = new Set(items.map((i) => i.relationships?.appEvent?.data?.id).filter(Boolean));
+  for (const ev of await alla(`/v1/apps/${APP_ID}/appEvents?limit=50`)) {
+    if (!['DRAFT', 'REJECTED', 'READY_FOR_REVIEW'].includes(ev.attributes.eventState) || iEv.has(ev.id)) continue;
+    try { await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: rel('reviewSubmissions', rs.id), appEvent: rel('appEvents', ev.id) } } }); console.log(`✓ event med i inskicket: ${ev.attributes.referenceName}`); }
+    catch (e) { console.log(`- eventet ${ev.attributes.referenceName} kom inte med (skickas separat): ${e.message.replace(/\s+/g, ' ').slice(0, 300)}`); }
+  }
   await call('PATCH', `/v1/reviewSubmissions/${rs.id}`, { data: { type: 'reviewSubmissions', id: rs.id, attributes: { submitted: true } } });
-  console.log(`✓ inskickad till App Review: ${v.attributes.versionString} med bygge ${b.data.attributes.version}`);
+  console.log(`✓ inskickad till App Review: ${v.attributes.versionString} med bygge ${b.data.attributes.version} (inskick ${rs.id}, AFTER_APPROVAL)`);
 }
 
-const K = { koll, nyversion, info, version, bilder, granskning, bygge, skicka };
+const K = { koll, nyversion, info, version, bilder, granskning, bygge, lander, skicka };
 if (!K[cmd]) { console.log('okänt kommando', cmd, '–', Object.keys(K).join(' ')); process.exit(1); }
 await K[cmd]();
