@@ -12,6 +12,17 @@
 	<string>@NAMN@</string>
 	<key>CFBundleName</key>
 	<string>@APPNAMN@</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>@BUNDLE@</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>@SCHEMA@</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleShortVersionString</key>
 	<string>@VERSION@</string>
 	<key>CFBundleVersion</key>

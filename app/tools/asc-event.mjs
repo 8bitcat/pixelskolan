@@ -36,7 +36,8 @@ const LOC = { sv: 'sv' };
 export const EVENTS = {
   // 1.5: världen Årskurs 4 (59 nivåer), husdjuren, klistermärkesalbumet och dagliga uppdrag. Från 17 dec, 30 dagar.
   ak4: {
-    ref: 'Årskurs 4 öppnar (1.5)', badge: 'MAJOR_UPDATE', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
+    // Apple kräver deepLink vid inskick. Bygge 4 (1.3) saknar URL-schema → webbversionen tills ett bygge med pixelskolan:// finns.
+    ref: 'Årskurs 4 öppnar (1.5)', lank: 'https://8bitcat.github.io/pixelskolan/', badge: 'MAJOR_UPDATE', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
     publish: '2026-12-16T08:00:00Z', start: '2026-12-17T08:00:00Z', slut: '2027-01-16T08:00:00Z',
     text: {
       sv: ['Årskurs 4 öppnar', '59 nya nivåer, husdjur och klistermärken', 'Decimaltal, procent, ekvationer, ordspråk och Norden. Samla klistermärken och lås upp klassens husdjur.'],

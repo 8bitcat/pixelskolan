@@ -47,3 +47,9 @@ Rekommenderade val (ingen fråga till Carl):
 | ![](docs/utbyggnad-1.5/06-ryggsack-kritor.png) Kritlådan | ![](docs/utbyggnad-1.5/06-ryggsack-uppdrag.png) Dagens uppdrag |
 | ![](docs/utbyggnad-1.5/09-notisfraga.png) Frågan om påminnelser | ![](docs/utbyggnad-1.5/11-sparr.png) Föräldraspärren |
 | ![](docs/utbyggnad-1.5/12-extrapaket.png) Extrapaketen | ![](docs/utbyggnad-1.5/13-nyheter.png) Nytt i Pixelskolan |
+
+### Släpp och inskick (2026-12-14)
+- **Webben 1.5.0** ute som självuppdatering (tagg v1.5.0, OTA-paket på GitHub-releasen).
+- **App 1.3 bygge 4** byggt hemma (xtool, byggkön job-000069), VALID 16:20. Inskickskoll 0 fel, 1 varning (iPad: 5 iPad 13"-bilder finns). TestFlight: IN_BETA_TESTING, Carl INSTALLED.
+- **Inskick 85675411** (WAITING_FOR_REVIEW, AFTER_APPROVAL): version 1.3 + köpen startpaket, fyranpaket, allt, pengar3000.
+- **Eventet «Årskurs 4 öppnar» i ett eget inskick 9ef33a85** (WAITING_FOR_REVIEW). Apple kräver deepLink vid inskick, men bygge 4 saknar URL-schema. Rekommenderat val: länken går till webbversionen (https://8bitcat.github.io/pixelskolan/), som i Jupiter Incident. `pixelskolan://` (CFBundleURLTypes) ligger nu i ios-linux/mall/Info.plist och följer med nästa bygge, och då byts länken.
