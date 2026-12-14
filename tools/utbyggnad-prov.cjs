@@ -36,7 +36,11 @@ async function sida(browser, { app = false, grade = 4, init = '', size = { width
   if (grade) {
     page.antalAk = await page.$$eval('#modal [data-grade]', (b) => b.length);
     await page.click(`#modal [data-grade="${grade}"]`); await page.waitForTimeout(300);
-    await page.fill('#av-name', 'Mira'); await page.click('#modal .av-save'); await page.waitForTimeout(300); await page.click('#modal .dlg-foot .btn-go'); await page.waitForTimeout(300);
+    await page.fill('#av-name', 'Mira'); await page.click('#modal .av-save'); await page.waitForTimeout(300); await page.click('#modal .dlg-foot .btn-go'); await page.waitForTimeout(1400);
+    // guiden första gången: steg 1 pekar på 🪑 Sätt dig; hoppa över
+    page.guide = await page.evaluate(() => ({ titel: document.querySelector('#modal .dlg-head h2')?.textContent || '', peka: document.querySelector('.sk-peka')?.dataset.b || '' }));
+    if (!page.forstaGuide) { page.forstaGuide = true; }
+    await page.evaluate(() => [...document.querySelectorAll('#modal .dlg-foot .btn')].find((b) => /Hoppa över/.test(b.textContent))?.click()); await page.waitForTimeout(200);
   }
   return page;
 }
@@ -47,6 +51,16 @@ const modalText = (p) => p.evaluate(() => document.querySelector('#modal')?.inne
   // ---------- A: webben ----------
   {
     const p = await sida(browser);
+    ok(/Guiden · 1 av 6/.test(p.guide.titel) && p.guide.peka === 'sit', `A: guiden visas första gången och pekar på Sätt dig (${p.guide.titel}, ${p.guide.peka})`);
+    ok(await p.evaluate(() => !document.querySelector('.sk-peka') && localStorage.getItem('pixelskolan_guide') === '1'), 'A: Hoppa över stänger guiden och sparar det');
+    // guiden igen under ?: steg 5 pekar på Ryggsäcken
+    await p.evaluate(() => document.querySelector('#sk-below [data-b="help"]').click()); await p.waitForTimeout(200);
+    await p.evaluate(() => [...document.querySelectorAll('#modal .dlg-foot .btn')].find((b) => /Guiden/.test(b.textContent)).click()); await p.waitForTimeout(200);
+    for (let k = 0; k < 4; k++) { await p.evaluate(() => [...document.querySelectorAll('#modal .dlg-foot .btn')].find((b) => /Nästa/.test(b.textContent)).click()); await p.waitForTimeout(150); }
+    const g5 = await p.evaluate(() => ({ titel: document.querySelector('#modal .dlg-head h2').textContent, peka: document.querySelector('.sk-peka')?.dataset.b }));
+    ok(/5 av 6/.test(g5.titel) && g5.peka === 'bag', `A: guiden öppnas igen under ? (steg 5 pekar på ${g5.peka})`);
+    await bild(p, '00-guiden');
+    await p.evaluate(() => [...document.querySelectorAll('#modal .dlg-foot .btn')].find((b) => /Hoppa över/.test(b.textContent)).click()); await p.waitForTimeout(200);
     ok(p.antalAk === 3, `A: tre årskurser att välja (${p.antalAk})`);
     const st = await p.evaluate(() => window.__ps.state());
     ok(st.grade === 4 && st.klass === '4A', `A: åk 4 vald, klassen heter ${st.klass}`);

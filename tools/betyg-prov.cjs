@@ -11,6 +11,7 @@ const BASE = process.argv[2] || 'http://localhost:8824/';
 const BILDER = process.argv[3] || null;
 const DAG = 864e5;
 const MOCK = (app, forst) => `
+  localStorage.setItem('pixelskolan_guide', '1');
   ${forst ? `localStorage.setItem('pixelskolan_betyg', JSON.stringify({ forst: Date.now() - ${forst} }));` : ''}
   window.__rev = 0;
   ${app ? `window.Capacitor = { isNativePlatform: () => true, Plugins: {

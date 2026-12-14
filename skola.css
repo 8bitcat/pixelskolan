@@ -243,3 +243,14 @@
 .sf input.sk-sparr { font: var(--f3) var(--font); width: 7em; text-align: center; border: 3px solid var(--ink); background: #fffbe8; padding: 2px 4px; }
 .sf .sk-sparr-fel { color: var(--red2); }
 @media (max-width: 560px) { .sf .sk-marken { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* guiden (guide.js): rutan överst, bakgrunden ljus så att knappen den pekar på syns */
+.sf #modal.sk-guide-pa:has(.sk-guide-dlg) { background: rgba(15, 12, 20, .25); align-items: flex-start; padding-top: 6vh; }
+.sf .sk-guide { display: flex; gap: 12px; align-items: flex-start; }
+.sf .sk-guide p { margin: 0 0 6px; font-size: var(--f2); line-height: 1.15; }
+.sf .sk-guide-ik { font-size: 44px; line-height: 1; flex: none; }
+.sf .sk-guide-prickar { display: flex; gap: 5px; justify-content: center; margin: 6px 0 0; }
+.sf .sk-guide-prickar i { width: 10px; height: 10px; border: 2px solid var(--ink); background: #fff; }
+.sf .sk-guide-prickar i.on { background: var(--gold); }
+.sf #sk-below .btn.sk-peka { position: relative; z-index: 60; outline: 4px solid var(--gold); outline-offset: 2px; animation: sk-peka 0.9s steps(2) infinite; }
+@keyframes sk-peka { 50% { outline-color: #fff; } }
+@media (prefers-reduced-motion: reduce) { .sf #sk-below .btn.sk-peka { animation: none; } }

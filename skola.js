@@ -28,6 +28,7 @@ import { kopplaSkolan, nollstall, nyttMarke, settNu, djurTick, djurIKlassen, dju
 import { gcStart } from './gamecenter.js';
 import { notisStart, fragaNu, fragaHtml, kopplaFraga, notiserPa, slaPa, slaAv, notiserFinns } from './notiser.js';
 import { kopStart, kopplaKop, butikFinns, oppnaExtrapaket } from './kop.js';
+import { visaGuide, guideForstaGangen } from './guide.js';
 
 const W = 384, H = 216, WALL_Y = 92;
 // i iOS-appen (Capacitor) finns ingen tillbakaknapp: länkar ut ur spelet visas inte där
@@ -1700,7 +1701,7 @@ function redoFigure() {
 function startSchool() {
   const first = P.scene === 'klass' && !P.seated && P.x === 220 && P.y === 210;
   closeModal(); save(); lookChanged(); renderBelow();
-  if (first) { goScene('klass', null); teacherSay(`VÄLKOMMEN TILL ${KLASS}, {P}! SÄTT DIG I DEN LEDIGA BÄNKEN.`); setTimeout(() => { if (P.scene === 'klass') kidSay(rnd(0, 2), 'HEJ {P}!'); }, 1500); nextChat = performance.now() + 5500; }
+  if (first) { goScene('klass', null); teacherSay(`VÄLKOMMEN TILL ${KLASS}, {P}! SÄTT DIG I DEN LEDIGA BÄNKEN.`); setTimeout(() => { if (P.scene === 'klass') kidSay(rnd(0, 2), 'HEJ {P}!'); }, 1500); nextChat = performance.now() + 5500; setTimeout(() => { if (!modalUp() && !P.seated) guideForstaGangen(); }, 900); }
 }
 
 // ================= knapparna under bilden =================
@@ -1731,6 +1732,7 @@ $('sk-below').addEventListener('click', (e) => {
   else if (a === 'class') { if (P.seated) standUp(); classDialog(); }
   else if (a === 'bag') oppnaRyggsack(uppdragKvar() ? 'uppdrag' : 'album');
   else if (a === 'help') openModal('❓ Pixelskolan', `<p>${esc(HELP)}</p><p class="sp">${IN_APP ? 'Allt sparas i appen på den här enheten.' : 'Allt sparas i den här webbläsaren. <a href="plan.html">Om Pixelskolan och planen</a>'}</p>`, [
+    { label: '📖 Guiden', hidden: P.seated, onClick: () => visaGuide(0) },
     { label: '👪 För föräldrar', hidden: P.seated, onClick: parentsDialog },   // aldrig mitt i en lektion
     { label: 'Okej', cls: 'btn-go', onClick: closeModal },
   ]);
