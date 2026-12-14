@@ -54,3 +54,8 @@ Rekommenderade val (ingen fråga till Carl):
 - **Inskick 85675411** (WAITING_FOR_REVIEW, AFTER_APPROVAL): version 1.3 + köpen startpaket, fyranpaket, allt, pengar3000.
 - **Eventet «Årskurs 4 öppnar» i ett eget inskick 9ef33a85** (WAITING_FOR_REVIEW). Apple kräver deepLink vid inskick, men bygge 4 saknar URL-schema. Rekommenderat val: länken går till webbversionen (https://8bitcat.github.io/pixelskolan/), som i Jupiter Incident. `pixelskolan://` (CFBundleURLTypes) ligger nu i ios-linux/mall/Info.plist och följer med nästa bygge, och då byts länken.
 - 2026-12-14 22:38 · **1.3 är ute i App Store.** Inget nytt inskick nu (rekommenderat val): att bara lägga till `pixelskolan://` är inte värt en granskning. Händelsen går med webblänken till 16 jan. Schemat följer med nästa riktiga version.
+- 2026-12-14 23:40 · **Djuplänken in i appen (Carl: «gör om så att det funkar med appen»).** Länken `pixelskolan://arskurs4` registreras som URL-schema, och @capacitor/app tar emot den (djuplank.js). Appen öppnar då rutan «Nytt i Pixelskolan» om årskurs 4, för den som redan har en figur. Provet E i utbyggnad-prov är grönt, bild 16-djuplank.png.
+  - Webben 1.5.1 är ute som självuppdatering.
+  - App 1.3.1, bygge 5: VALID, och TestFlight IN_BETA_TESTING med Carl INSTALLED.
+  - Inskick 011e4566, AFTER_APPROVAL.
+  - **Händelsens deepLink byts till `pixelskolan://arskurs4` när 1.3.1 är ute** (`lank` i app/tools/asc-event.mjs + `asc-event.mjs skapa ak4`). Byts den innan går länken inte att öppna för den som har 1.3.
