@@ -21,6 +21,13 @@ import { makeView, drawView } from './utsikt.js';
 import { UNITS, UNIT_H, makeUnit, drawUnitLive } from './smabutiker.js';
 import { betygEfterLektion } from './betyg.js';
 import { foraldrarHtml, butik, PIXELSKOLAN_ID } from './flerspel.js';
+// 1.5: årskurs 4, husdjuren, albumet, kritlådan, uppdragen och prestationerna (utbyggnad.js), Game Center,
+// påminnelser och extrapaketen (bara i appen, bakom föräldraspärren)
+import { LEVELS4 } from './uppgifter4.js';
+import { kopplaSkolan, nollstall, nyttMarke, settNu, djurTick, djurIKlassen, djurTraff, kritFarg, REGNBAGE, efterLektion, efterOvning, vidStart, raderHtml, oppnaRyggsack, nyheterEnGang, uppdragKvar } from './utbyggnad.js';
+import { gcStart } from './gamecenter.js';
+import { notisStart, fragaNu, fragaHtml, kopplaFraga, notiserPa, slaPa, slaAv, notiserFinns } from './notiser.js';
+import { kopStart, kopplaKop, butikFinns, oppnaExtrapaket } from './kop.js';
 
 const W = 384, H = 216, WALL_Y = 92;
 // i iOS-appen (Capacitor) finns ingen tillbakaknapp: länkar ut ur spelet visas inte där
@@ -125,8 +132,8 @@ function load() {
     if (!s || !s.ME || !s.ME.name) return false;
     ME = cleanAvatar(s.ME); CLASS = (s.CLASS || []).map(cleanAvatar); TEACHER = cleanAvatar(s.TEACHER);
     if (CLASS.length !== 7) return false;
-    ({ STARS = 0, LESSONS = 0, PLACED = [] } = s); D.lvl = { ...LVL0, ...(s.lvl || {}) }; D.best = s.best && typeof s.best === 'object' ? s.best : {}; D.plays = s.plays && typeof s.plays === 'object' ? s.plays : {}; D.tabell = Math.max(1, Math.min(10, s.tabell | 0 || 5)); D.hist = s.hist && typeof s.hist === 'object' ? s.hist : {}; KLASS = cleanKlass(s.KLASS) || '3A';
-    D.grade = s.grade === 2 || s.grade === 3 ? s.grade : gradeOf(KLASS) && gradeOf(KLASS) <= 2 ? 2 : 3;
+    ({ STARS = 0, LESSONS = 0, PLACED = [] } = s); D.lvl = { ...LVL0, ...(s.lvl || {}) }; D.best = s.best && typeof s.best === 'object' ? s.best : {}; D.plays = s.plays && typeof s.plays === 'object' ? s.plays : {}; D.tabell = Math.max(1, Math.min(12, s.tabell | 0 || 5)); D.hist = s.hist && typeof s.hist === 'object' ? s.hist : {}; KLASS = cleanKlass(s.KLASS) || '3A';
+    D.grade = s.grade === 2 || s.grade === 3 || s.grade === 4 ? s.grade : gradeOf(KLASS) && gradeOf(KLASS) <= 2 ? 2 : 3;
     PLACED = (Array.isArray(PLACED) ? PLACED : []).filter((p) => p && typeof p.k === 'string');   // (stjärnbutikens gamla möbler följer inte med)
     BLING = (Array.isArray(s.BLING) ? s.BLING : []).filter((d) => d && (d.kind === 'neck' || d.kind === 'bag' || d.kind === 'beads' || d.kind === 'phone') && d.look && typeof d.name === 'string');
     HEJA = (Array.isArray(s.HEJA) ? s.HEJA : []).filter((d) => d && (d.kind === 'drakt' || d.kind === 'hand') && d.look && typeof d.name === 'string');
@@ -432,20 +439,21 @@ const sceneW = (sc) => (sc === 'galleria' ? FL().w : W);
 function setKlass(v) {
   const k = cleanKlass(v); if (!k || k === KLASS) return;
   const g = gradeOf(k); KLASS = k;
-  if (g) D.grade = g <= 2 ? 2 : 3;   // siffran i klassen väljer årskursen (1:an räknas som 2, 4:an och uppåt som 3)
+  if (g) D.grade = g <= 2 ? 2 : g === 3 ? 3 : 4;   // siffran i klassen väljer årskursen (1:an räknas som 2, 5:an och uppåt som 4)
   BG.klass = paintClass(); updatePill(); save(); gradeButtons();
 }
-// årskursen 2 eller 3: siffran i klassens namn följer med (3A → 2A)
+// årskursen 2, 3 eller 4: siffran i klassens namn följer med (3A → 2A)
 function setGrade(g) {
-  D.grade = g === 2 ? 2 : 3;
+  D.grade = g === 2 ? 2 : g === 4 ? 4 : 3;
+  if (D.grade === 4) settNu('ak4');
   const rest = KLASS.replace(/^\d+/, ''); KLASS = cleanKlass(`${D.grade}${rest || 'A'}`);
   BG.klass = paintClass(); updatePill(); save(); gradeButtons();
   const inp = document.querySelector('#modal [data-klass]'); if (inp) inp.value = KLASS;
 }
 function gradeButtons() { document.querySelectorAll('#modal [data-grade]').forEach((b) => b.classList.toggle('btn-gold', +b.dataset.grade === D.grade)); }
-function gradeDialog(then) {   // allra först i ett nytt spel: årskurs 2 eller 3
+function gradeDialog(then) {   // allra först i ett nytt spel: årskurs 2, 3 eller 4
   const dlg = openModal('🏫 Välkommen till Pixelskolan', `<p class="sk-big">Vilken årskurs går du i?</p><p class="sp">Uppgifterna följer läroplanen för årskursen du väljer. Du kan byta senare under Figur och klass.</p>
-    <div class="sk-grade">${[2, 3].map((g) => `<button type="button" class="btn sk-gr" data-grade="${g}"><b>${g}</b><span>Årskurs ${g}</span></button>`).join('')}</div>`, [], { closable: false });
+    <div class="sk-grade">${[2, 3, 4].map((g) => `<button type="button" class="btn sk-gr" data-grade="${g}"><b>${g}</b><span>Årskurs ${g}</span></button>`).join('')}</div>`, [], { closable: false });
   dlg.querySelectorAll('[data-grade]').forEach((b) => (b.onclick = () => { setGrade(+b.dataset.grade); closeModal(); then(); }));
 }
 // möbler från Möbeljätten i ditt rum: { k, v, c, x, y } (x = vänsterkant, y = fotlinje; väggsaker hänger på väggen)
@@ -518,6 +526,7 @@ function update(dt) {
     for (const h of FL().houses) { const by = !RIDE && Math.abs(P.x - h.door.x) < 16 && P.y < GBASE + 20; h.open += ((by ? 1 : 0) - h.open) * Math.min(1, dt * 8); }   // dörrarna glider upp som i staden
     if (RIDE) { rideTick(dt); return; }
   }
+  if (P.scene === 'klass') djurTick(dt);
   if (!P.path.length) return;
   const [tx, ty] = P.path[0], dx = tx - P.x, dy = ty - P.y, d = Math.hypot(dx, dy), step = 58 * dt;
   if (Math.abs(dx) > Math.abs(dy) + 0.5) P.dir = dx > 0 ? 'right' : 'left'; else if (d > 0.5) P.dir = dy > 0 ? 'down' : 'up';
@@ -584,7 +593,7 @@ function drawArrow(t) {
   [[-1, 3], [-1, 3], [-3, 7], [-2, 5], [-1, 3], [0, 1]].forEach(([dx, w2], i) => fill(x + dx, ay + i, w2, 1, i < 2 ? '#ffe27a' : '#ffd23f'));
 }
 // ---------- närbilden: tavlan i stort ----------
-const CHALK = { ...BIG, '×': { rows: ['.....', '.....', '#...#', '.#.#.', '..#..', '.#.#.', '#...#'], up: [], w: 5 }, '·': { rows: ['..', '..', '..', '##', '##', '..', '..'], up: [], w: 2 }, '_': { rows: ['....', '....', '....', '....', '....', '....', '####'], up: [], w: 4 }, '−': BIG['-'] };
+const CHALK = { ...BIG, '×': { rows: ['.....', '.....', '#...#', '.#.#.', '..#..', '.#.#.', '#...#'], up: [], w: 5 }, '·': { rows: ['..', '..', '..', '##', '##', '..', '..'], up: [], w: 2 }, '_': { rows: ['....', '....', '....', '....', '....', '....', '####'], up: [], w: 4 }, '−': BIG['-'], ',': { rows: ['..', '..', '..', '..', '##', '.#', '#.'], up: [], w: 2 } };   // (kommat: tydligare än en punkt, decimaltalen i åk 4)
 const CW = '#e8ece4', CBL = '#a8d8f0', CY = '#f8e878', CG = '#8fe0a2';
 let cuVis = 124, pillB = 15;
 function measureVis(reset) {   // lektionsrutans överkant i bildens pixlar (rutan under bilden ⇒ hela höjden)
@@ -616,14 +625,18 @@ function clockFace(cx, cy, R, [h, m]) {
 }
 function chalkClose(b) {
   const q = D.q, bw = b.x1 - b.x0, bh = b.y1 - b.y0;
-  const ch = (s, x, y, k = 1, col = CW) => ctxText(ctx, CHALK, s, x, y, col, k);
+  const KF = kritFarg();   // kritan ur kritlådan (utbyggnad.js): en färg eller 'regnbage' (en färg per bokstav)
+  const ch = (s, x, y, k = 1, col = KF) => {
+    if (col !== 'regnbage') return ctxText(ctx, CHALK, s, x, y, col, k);
+    let xx = x, i = 0; for (const c of String(s)) { if (c !== ' ') ctxText(ctx, CHALK, c, xx, y, REGNBAGE[i++ % REGNBAGE.length], k); xx += textW(CHALK, c, k) + k; }
+  };
   const k2 = (s, maxW) => (textW(CHALK, s, 2) <= maxW ? 2 : 1);
   if (chalkMode(b, ch)) return;
   const now = performance.now(), mode = inputOf(q), blink = reduce || Math.floor(now / 450) % 2 === 0;
   // rutan för svaret: det man skrivit (med blinkande markör), rätt svar i gult, ett fel svar i rött
   const slot = !mode || !q ? null : D.solved ? { s: ansText(q), col: CY } : D.bad ? { s: D.typed, col: '#ff9a8a' } : { s: D.typed ? D.typed + (blink ? '_' : '') : (blink ? '_' : '?'), col: D.typed ? CW : CY };
   const SLOT_RE = /(^|\s)\?(\s|$)/;
-  const chS = (str, x, y, k, col = CW, calc = false) => {   // en rad med rutan (en ensam ?) utbytt mot svaret i egen färg
+  const chS = (str, x, y, k, col = KF, calc = false) => {   // en rad med rutan (en ensam ?) utbytt mot svaret i egen färg
     const m = slot && SLOT_RE.exec(str);
     if (!m) { ch(calc && D.solved && !mode ? str.replace('?', String(q.ans)) : str, x, y, k, col); return false; }
     const i = m.index + m[1].length, a = str.slice(0, i), z = str.slice(i + 1);
@@ -700,18 +713,18 @@ function chalkClose(b) {
       const n = v.groups, perRow = Math.min(n, 10), cw = 15;
       for (let i = 0; i < n; i++) coinBox(b.x0 + 12 + (i % perRow) * cw, top + 1 + Math.floor(i / perRow) * cw, v.t);
       const y2 = top + 1 + Math.ceil(n / perRow) * cw + 4, sum = q.sum;
-      chS(sum, b.x0 + 12, y2, k2(wS(sum), bw - 24), CW, true);
-      chS(pr, b.x0 + 12, y2 + (textW(CHALK, wS(sum), 2) <= bw - 24 ? 18 : 11), k2(wS(pr), bw - 24), D.solved ? CY : CW, true);
+      chS(sum, b.x0 + 12, y2, k2(wS(sum), bw - 24), KF, true);
+      chS(pr, b.x0 + 12, y2 + (textW(CHALK, wS(sum), 2) <= bw - 24 ? 18 : 11), k2(wS(pr), bw - 24), D.solved ? CY : KF, true);
     } else {
       const k = k2(wS(pr), bw - 70);
-      chS(pr, b.x0 + 12, mid - ((7 * k) >> 1), k, D.solved ? CY : CW, true);
+      chS(pr, b.x0 + 12, mid - ((7 * k) >> 1), k, D.solved ? CY : KF, true);
       crab(b.x1 - 44, mid - 10); if (!D.solved) ch('?', b.x1 - 50, mid - 18, 1, CY);
     }
   } else {   // räkneuppgift i stor krita (+ tiorutan)
     const pr = q.prompt.replace(/−/g, '-');
     const tf = v.frame !== undefined, cs = Math.max(9, Math.min(18, Math.floor((bot - top - 4) / 2.4)));
     const fw = tf ? cs * 5 + 1 : 0, k = k2(wS(pr) + '0', bw - 24 - (tf ? fw + 20 : 0));
-    chS(pr, b.x0 + 12, mid - ((7 * k) >> 1), k, D.solved ? CY : CW, true);
+    chS(pr, b.x0 + 12, mid - ((7 * k) >> 1), k, D.solved ? CY : KF, true);
     if (tf) tenFrame(b.x1 - 12 - fw, mid - cs, cs, v.frame);
   }
 }
@@ -950,6 +963,7 @@ function draw(now) {
     list.push(...STATIC_K);
     KIDSEATS.forEach(([r, x], i) => list.push({ fy: ROWS[r] - 1, draw: (c) => drawPerson(c, x, ROWS[r] - 1, CLASS[i].look, 'up', Math.floor(t * 0.7 + i * 1.7) % 9 === 0 ? 6 : 5) }));
     list.push({ fy: TEACH.y, draw: (c) => drawPerson(c, TEACH.x, TEACH.y, TEACHER.look, 'down', Math.sin(t * 1.3) > 0.92 ? 4 : 0) });
+    list.push(...djurIKlassen(t));   // klassens husdjur (utbyggnad.js)
   } else if (sc === 'galleria') {
     const f = FL();
     if (SHOPLIB) {
@@ -1159,19 +1173,24 @@ function endLesson() {
   const firstTry = LES.results.filter((r) => r === 'star').length, earned = 1 + (firstTry >= 3 ? 1 : 0) + (firstTry === 5 ? 1 : 0);
   const { L, i: li, key } = levelOf(D.tab), bk = (D.best[key] ||= {}), better = earned > (bk[li] | 0);
   const setupStars = LES.setup | 0, id = `${key}:${li}`, per = payFor(id), kr = (earned + setupStars) * per;   // (+ en stjärna per rätt uppställning)
+  const ny = !D.plays[id];   // (dagens uppdrag «Prova en nivå du aldrig har gjort»)
   played(id);
   bk[li] = Math.max(bk[li] | 0, earned);
-  STARS += earned + setupStars; G.money += kr; LESSONS++; D.rast = true; doorGlow = true; save(); updatePill();
+  STARS += earned + setupStars; G.money += kr; LESSONS++; D.rast = true; doorGlow = true;
+  // klistermärken, dagens uppdrag, nya husdjur och prestationer (utbyggnad.js) – kronorna läggs i plånboken där
+  const rader = efterLektion({ tab: D.tab, grade: D.grade, stj: earned + setupStars, forsta: firstTry, ny });
+  save(); updatePill();
   loadShops().catch(() => {});
   panel.hidden = true;
   teacherSay(`RAST! DU FICK ${earned} ${earned > 1 ? 'STJÄRNOR' : 'STJÄRNA'}, {P}.`);
   setTimeout(() => kidSay(rnd(0, 2), pick(RAST_LINES)), 1200);
-  openModal('🔔 Rast!', `<div class="who"><div class="sk-face"></div><div><p class="sk-big">${firstTry} av 5 rätt på första försöket.</p><p>Du fick <b>${earned} ${starIco}</b>${setupStars ? ` och <b>${setupStars} ${starIco}</b> till för att du ställde upp rätt` : ''}. Varje stjärna blir ${per} kr: <b>${fmt(kr)}</b> i plånboken. Nu har du ${fmt(G.money)}.</p>${payNote(per)}<p>Nivå ${li}, ${esc(L[li - 1].name)}: ${starsHtml(bk[li])}${better ? ' <b>Nytt rekord!</b>' : ''}</p><p class="sp">Galleria Stjärnan ligger bakom den blå dörren bredvid ${esc(TEACHER.name)}: kläder, skor, leksaker och möbler på tre våningar.</p></div></div>`, [
+  openModal('🔔 Rast!', `<div class="who"><div class="sk-face"></div><div><p class="sk-big">${firstTry} av 5 rätt på första försöket.</p><p>Du fick <b>${earned} ${starIco}</b>${setupStars ? ` och <b>${setupStars} ${starIco}</b> till för att du ställde upp rätt` : ''}. Varje stjärna blir ${per} kr: <b>${fmt(kr)}</b> i plånboken. Nu har du ${fmt(G.money)}.</p>${payNote(per)}<p>Nivå ${li}, ${esc(L[li - 1].name)}: ${starsHtml(bk[li])}${better ? ' <b>Nytt rekord!</b>' : ''}</p>${raderHtml(rader)}${fragaNu(LESSONS) ? fragaHtml() : ''}<p class="sp">Galleria Stjärnan ligger bakom den blå dörren bredvid ${esc(TEACHER.name)}: kläder, skor, leksaker och möbler på tre våningar.</p></div></div>`, [
     { label: 'En lektion till', onClick: () => { closeModal(); D.rast = false; LES = { results: [] }; newQ(); teacherSay('EN LEKTION TILL? VAD BRA, {P}!'); } },
     ...(li < L.length ? [{ label: `Nästa nivå: ${L[li].name}`, onClick: () => { closeModal(); D.rast = false; D.lvl[key] = li + 1; save(); LES = { results: [] }; newQ(); teacherSay(`NIVÅ ${li + 1}: ${L[li].name.toUpperCase()}!`); } }] : []),
     { label: 'Gå till gallerian', cls: 'btn-go', onClick: () => { closeModal(); standUp(); goGalleria(); } },
   ]);
   const face = document.querySelector('#modal .sk-face'); if (face) face.append(portrait(myLook(), '#d8cdb8'));
+  const m = document.getElementById('modal'); if (m) kopplaFraga(m);
   betygEfterLektion({ stjarnor: earned, lektioner: LESSONS });   // ⭐ Apples betygsruta, bara efter några veckor (betyg.js)
 }
 
@@ -1551,6 +1570,7 @@ function hit(x, y) {
   const s = P.scene;
   if (s === 'klass' && P.seated) { const b = cuBoard(cuVis); return x >= b.x0 - 4 && x <= b.x1 + 4 && y >= b.y0 - 4 && y <= b.y1 + 8 ? { t: 'board' } : null; }
   if (s === 'klass') {
+    const pet = djurTraff(x, y); if (pet) return { t: 'pet', pet };
     if (!P.seated && x >= SEAT.x - 14 && x <= SEAT.x + 14 && y >= ROWS[SEAT.r] - 48 && y <= ROWS[SEAT.r]) return { t: 'seat' };
     if (x >= TEACH.x - 8 && x <= TEACH.x + 8 && y >= TEACH.y - 34 && y <= TEACH.y) return { t: 'teacher' };
     for (let i = 0; i < KIDSEATS.length; i++) { const [r, kx] = KIDSEATS[i], kf = ROWS[r]; if (x >= kx - 8 && x <= kx + 8 && y >= kf - 30 && y <= kf - 6) return { t: 'kid', i }; }
@@ -1603,6 +1623,7 @@ cv.addEventListener('click', (e) => {
   if (SHOP || !ME || modalUp()) return;
   const [x, y] = toWorld(e), h = hit(x, y); if (!h) return;
   if (h.t === 'seat') goSit();
+  else if (h.t === 'pet') say('pet', h.pet.at, null, `${h.pet.d.namn.split(' ').pop()}: ${pick(h.pet.d.sager)}`);
   else if (h.t === 'teacher') teacherSay(P.seated ? 'TITTA PÅ TAVLAN, {P}!' : D.rast ? 'DET ÄR RAST! GALLERIAN ÄR BAKOM DÖRREN.' : 'SÄTT DIG I DEN LEDIGA BÄNKEN SÅ BÖRJAR VI.');
   else if (h.t === 'kid') kidSay(h.i, pick(D.rast ? RAST_LINES : P.seated ? LESSON_LINES : FREE_LINES));
   else if (h.t === 'board' && D.g && P.seated && gridTap(x, y)) { /* en ruta i uppställningen */ }
@@ -1650,7 +1671,7 @@ function classDialog() {
   const dlg = openModal('🏫 Din klass', `<div class="sk-me"><div class="sk-por" data-por="me"></div><div><div class="sk-lbl">Din figur</div><p class="sk-big">${esc(ME?.name || '')}</p>
       <div class="sk-btns"><button type="button" class="btn btn-small" data-me="edit">✏️ Ändra</button><button type="button" class="btn btn-small" data-me="redo">↺ Gör om figuren</button></div></div></div>
     <div class="sk-lbl">Vilken årskurs går du i?</div>
-    <div class="sk-grade sk-grade-s">${[2, 3].map((g) => `<button type="button" class="btn${g === D.grade ? ' btn-gold' : ''}" data-grade="${g}">Årskurs ${g}</button>`).join('')}</div>
+    <div class="sk-grade sk-grade-s">${[2, 3, 4].map((g) => `<button type="button" class="btn${g === D.grade ? ' btn-gold' : ''}" data-grade="${g}">Årskurs ${g}${g === 4 ? nyttMarke('ak4') : ''}</button>`).join('')}</div>
     <div class="sk-lbl">Vilken klass går du i?</div>
     <div class="sk-klass"><input type="text" maxlength="4" value="${esc(KLASS)}" data-klass aria-label="Din klass" autocomplete="off" spellcheck="false" autocapitalize="characters"><span class="sp">Till exempel 3A eller 2B. Det står på dörren och på tavlan.</span></div>
     <p class="sp">Döp fröken och klasskompisarna. Ändra öppnar samma figurskapare som för din egen figur.</p>
@@ -1691,7 +1712,7 @@ function renderBelow() {
   else if (SHOP && SHOP.id === 'bling') p = `Du är i DRÖMLAND. Smyckena ligger i glasmontrarna, väskorna på väggen. Vid borden designar du ett eget halsband eller en egen väska, i pärlbaren trär du ett halsband pärla för pärla och vid strykbordet sätter du strykmärken på väskan, tröjan eller byxorna och byter färg på dem. Längst bort finns mössorna och mobilskalen du designar själv. I spegeln byter du det du har. Du har ${fmt(G.money)}.`;
   else if (SHOP && SHOP.id === 'cheer') p = `Du är i HEJA HEJA. Klubbarnas dräkter hänger till vänster – vid bordet DESIGNA DRÄKT väljer du modell, klubb (symbolen på magen) och färger. Pompomerna gör du vid bordet till höger, rosetterna och tiarorna står på hyllan och sakerna att hålla i hänger längst bort. Ställ dig på mattan och heja! Du har ${fmt(G.money)}.`;
   else if (SHOP) p = `Du är i ${SHOPLABEL[SHOP.id].charAt(0) + SHOPLABEL[SHOP.id].slice(1).toLowerCase()}, Snabbfilens egen butik. Klicka på det du vill titta på. Dörren tar dig ut i gallerian igen. Du har ${fmt(G.money)}.`;
-  else if (P.scene === 'klass') { p = P.seated ? 'Du sitter i bänken och ser tavlan på nära håll. Skriv svaret med knapparna i rutan – det hamnar på tavlan – och tryck på den gröna Klar. Efter fem uppgifter blir det rast.' : `Klicka på den lediga bänken för att börja. Efter fem uppgifter blir det rast, och varje stjärna blir upp till ${KR_PER_STJARNA} kr – en nivå du gjort många gånger ger mindre, så prova gärna en svårare. Den blå dörren leder till Galleria Stjärnan.`; if (!P.seated) b += btn('sit', '🪑 Sätt dig', 'btn-go'); b += btn('shop', '🏬 Gallerian') + btn('class', '🧑 Figur och klass'); }
+  else if (P.scene === 'klass') { p = P.seated ? 'Du sitter i bänken och ser tavlan på nära håll. Skriv svaret med knapparna i rutan – det hamnar på tavlan – och tryck på den gröna Klar. Efter fem uppgifter blir det rast.' : `Klicka på den lediga bänken för att börja. Efter fem uppgifter blir det rast, och varje stjärna blir upp till ${KR_PER_STJARNA} kr – en nivå du gjort många gånger ger mindre, så prova gärna en svårare. Den blå dörren leder till Galleria Stjärnan.`; if (!P.seated) b += btn('sit', '🪑 Sätt dig', 'btn-go'); b += btn('bag', `🎒 Ryggsäcken${nyttMarke('ryggsack')}`, 'sk-bag') + btn('shop', '🏬 Gallerian') + btn('class', `🧑 Figur och klass${nyttMarke('ak4')}`); }
   else if (P.scene === 'galleria') { p = FLOOR === 0 ? 'Entréplanet. Åk rulltrappan eller hissen upp: plan 1 har klädaffären, skobutiken och DRÖMLAND, plan 2 Leksakslådan och Möbeljätten. Dörrarna leder till skolan och hem.' : `Plan ${FLOOR}. Klicka på en butik för att gå in. Rulltrapporna och hissen tar dig mellan våningarna.`; b += btn('toclass', '🏫 Skolan') + btn('home', '🏠 Hem'); }
   else { p = 'Klicka på klädskåpet för att byta kläder. Möblerna från Möbeljätten står i förrådet: välj en och klicka på golvet (tavlor och lampor på väggen).'; b += btn('shop', '🏬 Gallerian') + btn('toclass', '🏫 Skolan'); }
   if (!IN_APP && !P.seated) b += `<a class="btn btn-small sk-as" href="${butik(PIXELSKOLAN_ID, 'pixelskolan-webb')}" target="_blank" rel="noopener" title="Hämta Pixelskolan i App Store"><span class="l">Hämta i </span>App Store</a>`;
@@ -1708,15 +1729,25 @@ $('sk-below').addEventListener('click', (e) => {
   else if (a === 'home') goScene('hem', 'galleria');
   else if (a === 'mute') { toggleMute(); musicTick(); renderBelow(); }
   else if (a === 'class') { if (P.seated) standUp(); classDialog(); }
+  else if (a === 'bag') oppnaRyggsack(uppdragKvar() ? 'uppdrag' : 'album');
   else if (a === 'help') openModal('❓ Pixelskolan', `<p>${esc(HELP)}</p><p class="sp">${IN_APP ? 'Allt sparas i appen på den här enheten.' : 'Allt sparas i den här webbläsaren. <a href="plan.html">Om Pixelskolan och planen</a>'}</p>`, [
     { label: '👪 För föräldrar', hidden: P.seated, onClick: parentsDialog },   // aldrig mitt i en lektion
     { label: 'Okej', cls: 'btn-go', onClick: closeModal },
   ]);
-  else if (a === 'reset') { if (!confirm('Börja om från början? Din figur, klass och allt du köpt försvinner.')) return; try { localStorage.removeItem(SAVE_KEY); } catch { /* lagring avstängd */ } fresh(); doorGlow = false; goScene('klass', null); renderBelow(); gradeDialog(startCreator); }
+  else if (a === 'reset') { if (!confirm('Börja om från början? Din figur, klass och allt du köpt försvinner.')) return; try { localStorage.removeItem(SAVE_KEY); } catch { /* lagring avstängd */ } nollstall(); fresh(); doorGlow = false; goScene('klass', null); renderBelow(); gradeDialog(startCreator); }
 });
 
 // 👪 föräldrasidan (flerspel.js): vad appen tränar och «Fler spel från 8bitcat». Nås via ?-knappen utanför lektionerna.
-function parentsDialog() { openModal('👪 För föräldrar', foraldrarHtml({ inApp: IN_APP }), [{ label: 'Stäng', cls: 'btn-go', onClick: closeModal }]); }
+// 1.5: Extrapaketen (kop.js, bara i appen 1.3+, bakom föräldraspärren) och påminnelserna av/på (notiser.js)
+function parentsDialog() {
+  const harButik = butikFinns(), notis = notiserFinns();
+  const notisRad = notis ? `<p class="sp sk-notisrad">🔔 Påminnelser att träna (högst en om dagen, kl. 16): <b>${notiserPa() ? 'på' : 'av'}</b>.</p>` : '';
+  openModal('👪 För föräldrar', foraldrarHtml({ inApp: IN_APP, butik: harButik }) + notisRad, [
+    ...(harButik ? [{ label: '🛍️ Extrapaket', onClick: () => oppnaExtrapaket() }] : []),
+    ...(notis ? [{ label: notiserPa() ? '🔕 Stäng av påminnelser' : '🔔 Slå på påminnelser', onClick: async () => { if (notiserPa()) await slaAv(); else await slaPa(); parentsDialog(); } }] : []),
+    { label: 'Stäng', cls: 'btn-go', onClick: closeModal },
+  ]);
+}
 
 // ================= uppgifterna (uppgifter.js) =================
 // Alla moment ur planens lista (matte, svenska, engelska, NO/SO, klockan) ligger som nivåer i uppgifter.js.
@@ -1745,8 +1776,14 @@ function genGanger(t) {
 // 1–10 i åk 3, plus blandat (tabellen styr även huvudräkningen och meddelandet).
 const gangerLv = (max) => [...Array.from({ length: max }, (_, i) => i + 1), 0].map((t) => ({ name: t ? `${t}:ans tabell` : `Blandat 1–${max}`, t, gen: () => genGanger(t || rnd(1, max)) }));
 // läsförståelsen med längre texter (lasning.js) läggs sist i svenska, så att de sparade stjärnorna står kvar
-const LEVELS = { 2: { ...UPP, svenska: [...UPP.svenska, ...READ_LEVELS[2]], ganger: gangerLv(5) }, 3: { ...LEVELS3, svenska: [...LEVELS3.svenska, ...READ_LEVELS[3]], ganger: gangerLv(10) } };
-const LVKEY = (tab) => (D.grade === 3 ? tab + '3' : tab);   // åk 2 behåller de gamla nycklarna (sparade stjärnor)
+// Åk 4 (1.5): de svåra tabellerna 6–9, 11 och 12, blandat 1–12 och division med tabellerna
+function genDivTab() {
+  const t = rnd(2, 12), k = rnd(1, 12), n = k * t;
+  return { topic: 'DIVISION MED TABELLERNA', prompt: `${n} / ${t} = ?`, say: `${n} delat med ${t}`, ans: k, opts: numOpts(k, 2), hint: `Vilket tal gånger ${t} blir ${n}? Tänk på ${t}:ans tabell.`, done: `${n} / ${t} = ${k}, för ${k} · ${t} = ${n}.` };
+}
+const gangerLv4 = [...[6, 7, 8, 9, 11, 12].map((t) => ({ name: `${t}:ans tabell`, t, gen: () => genGanger(t) })), { name: 'Blandat 1–12', t: 0, gen: () => genGanger(rnd(2, 12)) }, { name: 'Division med tabellerna', t: 0, gen: genDivTab }];
+const LEVELS = { 2: { ...UPP, svenska: [...UPP.svenska, ...READ_LEVELS[2]], ganger: gangerLv(5) }, 3: { ...LEVELS3, svenska: [...LEVELS3.svenska, ...READ_LEVELS[3]], ganger: gangerLv(10) }, 4: { ...LEVELS4, ganger: gangerLv4 } };
+const LVKEY = (tab) => (D.grade === 2 ? tab : tab + D.grade);   // åk 2 behåller de gamla nycklarna (sparade stjärnor), åk 3 = matte3 …, åk 4 = matte4 …
 const levelOf = (tab) => { const L = LEVELS[D.grade][tab], key = LVKEY(tab), i = Math.max(1, Math.min(L.length, D.lvl[key] | 0 || 1)); return { L, i, lv: L[i - 1], key }; };
 const starsHtml = (n) => `<span class="lv-stars" aria-label="${n} av 3 stjärnor">${[0, 1, 2].map((k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span>`;
 function levelsDialog() {
@@ -1801,7 +1838,7 @@ function finishDrill() {
   const earned = 1 + (R.ok >= 23 ? 1 : 0) + (better && isFinite(best) ? 1 : 0);
   DRILL = null; MODE = 'lesson';
   const rows = hist.map((h, i) => `<tr><td>${'ABCDEF'[i]}</td><td>${esc(h.d)}</td><td>${h.ok === 25 ? 'Alla' : h.ok}</td><td>${fmtTime(h.ms)}</td></tr>`).join('');
-  giveReward(earned, `${R.ok} av 25 rätt på ${fmtTime(ms)}.`, `${better && isFinite(best) ? `<p><b>Nytt rekord!</b> Förra bästa tiden var ${fmtTime(best)}.</p>` : ''}<table class="sk-hist"><tr><th></th><th>Datum</th><th>Antal rätt</th><th>Tid</th></tr>${rows}</table>`, 'HUVUDRÄKNING KLAR', null, `drill:${D.tabell}`);
+  giveReward(earned, `${R.ok} av 25 rätt på ${fmtTime(ms)}.`, `${better && isFinite(best) ? `<p><b>Nytt rekord!</b> Förra bästa tiden var ${fmtTime(best)}.</p>` : ''}<table class="sk-hist"><tr><th></th><th>Datum</th><th>Antal rätt</th><th>Tid</th></tr>${rows}</table>`, 'HUVUDRÄKNING KLAR', null, `drill:${D.tabell}`, R.ok === 25);
 }
 
 // ---------- kapten Rödskäggs hemliga meddelande ----------
@@ -1888,10 +1925,12 @@ function chalkMode(b, ch) {
   }
   return false;
 }
-function giveReward(earned, lead, more, boardWord, after, id = null) {
+function giveReward(earned, lead, more, boardWord, after, id = null, allaRatt = false) {
   const per = id ? payFor(id) : KR_PER_STJARNA, kr = earned * per;
   if (id) played(id);
-  STARS += earned; G.money += kr; LESSONS++; D.rast = true; doorGlow = true; save(); updatePill(); loadShops().catch(() => {});
+  STARS += earned; G.money += kr; LESSONS++; D.rast = true; doorGlow = true;
+  more += raderHtml(efterOvning(id && id.startsWith('secret') ? 'secret' : 'drill', { allaRatt }));   // dagens uppdrag och prestationerna
+  save(); updatePill(); loadShops().catch(() => {});
   panel.hidden = true;
   teacherSay(`${boardWord}! DU FICK ${earned} ${earned > 1 ? 'STJÄRNOR' : 'STJÄRNA'}, {P}.`);
   openModal('🔔 Rast!', `<div class="who"><div class="sk-face"></div><div><p class="sk-big">${lead}</p>${more}<p>Du fick <b>${earned} ${starIco}</b> = <b>${fmt(kr)}</b> i plånboken. Nu har du ${fmt(G.money)}.</p>${payNote(per)}</div></div>`, [
@@ -1917,9 +1956,16 @@ if (hasSave) grantWorn(ME.look);
 lockWardrobe(true);
 setTimeout(() => loadShops().catch(() => {}), 1500);   // gallerian laddas i bakgrunden
 D.q = levelOf('matte').lv.gen();
+// 1.5: utbyggnaden (utbyggnad.js) använder skolans plånbok, stjärnor och sparande
+const kronor = (n) => { G.money = Math.max(0, G.money + n); G.save(); updatePill(); };
+kopplaSkolan({ pengar: () => G.money, ge: kronor, stjarnor: () => STARS, lektioner: () => LESSONS, sparat: save, andrat: () => renderBelow(),
+  nivaer: (g) => Object.entries(D.best).filter(([k]) => (g === 2 ? !/\d$/.test(k) : k.endsWith(String(g)))).map(([, v]) => Object.values(v || {})) });
+kopplaKop({ ge: kronor });
 fit(); buildGrid(); updatePill(); renderBelow();
-if (hasSave) { saveAvatar(ME); nextChat = performance.now() + 2500; setTimeout(() => teacherSay('VÄLKOMMEN TILLBAKA, {P}!'), 600); }
-else gradeDialog(startCreator);
+vidStart();
+if (hasSave) { saveAvatar(ME); nextChat = performance.now() + 2500; setTimeout(() => teacherSay('VÄLKOMMEN TILLBAKA, {P}!'), 600); setTimeout(() => { if (!modalUp()) nyheterEnGang(true); }, 1400); }
+else { nyheterEnGang(false); gradeDialog(startCreator); }
+gcStart(); notisStart(); kopStart();   // (appen 1.3+: Game Center, påminnelserna och köpen – på webben gör de ingenting)
 if (window.ResizeObserver) new ResizeObserver(fit).observe(frame); else window.addEventListener('resize', fit);
 let last = performance.now();
 let pillT = 0;
@@ -1929,5 +1975,6 @@ window.__ps = {
   state: () => ({ scene: P.scene, seated: P.seated, x: P.x, y: P.y, stars: STARS, money: G.money, wardrobe: G.wardrobe.length, toys: Object.keys(G.toys || {}).length, storage: G.storage.length, placed: PLACED, floor: FLOOR, shop: SHOP && SHOP.id, ride: RIDE && (RIDE.kind + ':' + (RIDE.st || RIDE.d)), me: ME && ME.name, kid: ME && ME.look.kid, ans: D.q && D.q.opts ? D.q.opts.findIndex((o) => o.value === D.q.ans) : -1, input: inputOf(D.q), typed: D.typed, want: D.q && inputOf(D.q) ? ansText(D.q) : null, grade: D.grade, klass: KLASS, lesson: LES.results.length, panel: !panel.hidden, modal: modalUp(), bubbles: BUBS.map((b) => b.str), cam: camX, npcs: P.scene === 'galleria' && SHOPLIB ? crowdFor(FL()).map((n) => [Math.round(n.x), Math.round(n.y), n.mode]) : [] }),
   give: (n) => { G.money += n; G.save(); updatePill(); }, goScene, walkTo, enterShop, rideUp, rideDown, liftTo: (n) => { P.x = LIFT_X + 13; P.y = GBASE + 9; RIDE = { kind: 'lift', st: 'open', t: 0, to: n }; },
   end: (results) => { LES = { results: results || ['star', 'star', 'star', 'star', 'star'] }; endLesson(); }, lessons: (n) => { LESSONS = n; },   // (tools/betyg-prov.cjs)
+  stars: (n) => { STARS = n; save(); updatePill(); }, sit: () => goSit(), stand: () => { if (P.seated) standUp(); D.rast = false; },   // (tools/utbyggnad-prov.cjs)
   lib: () => !!SHOPLIB, hit, G, cam: (x) => { CAM_OVR = x; }, floor: (n) => { switchFloor(n); P.x = LIFT_X + 13; P.y = GBASE + 12; }, floorW: () => FL().w, lvl: (tab, i) => { D.tab = tab; D.lvl[LVKEY(tab)] = i; LES = { results: [] }; newQ(); }, levels: () => Object.fromEntries(Object.entries(LEVELS[D.grade]).map(([k, L]) => [k, L.length])), grade: (g) => setGrade(g), type: (k) => typeKey(k), q: () => D.q, g: () => D.g && { ...D.g, rects: D.g.rects.slice() }, les: () => ({ ...LES }), plays: () => D.plays, pay: (id) => payFor(id), clk: () => D.clk, read: () => LES.read && { id: LES.read.id, i: LES.read.i, n: LES.read.qs.length, title: LES.read.title }, text: (hl) => openText(false, hl | 0),
 };

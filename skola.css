@@ -199,3 +199,47 @@
 .sf .sk-fler-app small { display: block; font-size: var(--f1); line-height: 1.2; opacity: .8; margin-top: 2px; }
 .sf a.sk-hamta, .sf a.sk-as { text-decoration: none; display: inline-block; }
 @media (max-height: 520px) and (orientation: landscape) { .sf a.sk-as .l { display: none; } .sf a.sk-as { text-align: center; } }
+
+/* ---------- 1.5: årskurs 4, Ryggsäcken (husdjur, album, kritor, uppdrag, prestationer), extrapaket ---------- */
+.sf .sk-nytt { display: inline-block; margin-left: 5px; padding: 1px 4px; background: #d62a2a; color: #fff; border: 2px solid var(--ink); font-size: var(--f1); font-weight: bold; line-height: 1; letter-spacing: 1px; vertical-align: middle; }
+.sf .sk-rygg .sk-flikar { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 8px; }
+.sf .sk-uppdrag, .sf .sk-pres { display: grid; gap: 6px; margin: 6px 0; }
+.sf .sk-pres { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.sf .sk-upp, .sf .sk-pr { display: flex; gap: 8px; align-items: center; background: #fff; border: 3px solid var(--ink); padding: 6px 8px; font-size: var(--f2); line-height: 1.1; }
+.sf .sk-upp > b, .sf .sk-pr > b { font-size: var(--f3); flex: none; width: 1.3em; text-align: center; }
+.sf .sk-upp small, .sf .sk-pr small { display: block; font-size: var(--f1); color: var(--muted); margin-top: 2px; }
+.sf .sk-upp.klar, .sf .sk-pr.klar { background: #eaf8e4; }
+.sf .sk-pr:not(.klar) { opacity: .75; }
+.sf .sk-sida { margin: 8px 0; }
+.sf .sk-sida h3 { font: var(--f2) var(--head); color: var(--red); text-transform: uppercase; letter-spacing: 1px; margin: 0 0 4px; }
+.sf .sk-marken { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; background: #fff6dc; border: 3px solid var(--ink); padding: 6px; }
+.sf .sk-marke { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.sf .sk-marke img { width: 52px; height: 52px; image-rendering: pixelated; }
+.sf .sk-marke.tom span { display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 3px dashed #c8b88a; color: #b8a878; font: var(--f3) var(--head); margin: 3px; }
+.sf .sk-marke figcaption { font-size: var(--f1); line-height: 1; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.sf .sk-djur, .sf .sk-kritor { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; margin: 6px 0; }
+.sf .sk-dj, .sf .sk-kr { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 6px; text-align: center; white-space: normal; }
+.sf .btn.sk-dj b, .sf .btn.sk-kr b { font-size: var(--f1); line-height: 1.1; overflow-wrap: anywhere; }
+.sf .sk-dj small, .sf .sk-kr small { font-size: var(--f1); line-height: 1.1; opacity: .85; }
+.sf .sk-dj.on, .sf .sk-kr.on { background: var(--gold); }
+.sf .sk-dj.last { filter: grayscale(1); opacity: .6; }
+.sf .sk-dj .sk-nytt { position: absolute; top: 3px; right: 3px; margin: 0; }
+.sf .sk-dj-bild { display: flex; align-items: flex-end; justify-content: center; height: 42px; font-size: 32px; line-height: 1; }
+.sf .sk-dj-bild canvas { image-rendering: pixelated; max-height: 42px; }
+.sf .sk-kr-prov { display: block; background: #2f4a3a; border: 3px solid #6b4a2a; padding: 4px 8px; font: var(--f3) var(--head); font-style: normal; letter-spacing: 2px; color: #e8ece4; }
+.sf .sk-rast-nytt { margin: 6px 0; border-top: 3px dotted var(--ink); padding-top: 4px; }
+.sf .sk-rast-nytt p { margin: 3px 0; font-size: var(--f2); line-height: 1.1; }
+.sf .sk-ny-marke { display: inline-flex; align-items: center; gap: 6px; }
+.sf .sk-ny-marke img { width: 40px; height: 40px; image-rendering: pixelated; flex: none; }
+.sf .sk-notisfraga { background: #fffbe8; border: 3px solid var(--ink); padding: 6px 8px; font-size: var(--f2); line-height: 1.3; }
+.sf .sk-nyheter { margin: 6px 0; padding-left: 1.2em; font-size: var(--f2); line-height: 1.15; }
+.sf .sk-nyheter li { margin: 4px 0; }
+.sf .sk-paket { display: flex; align-items: center; gap: 10px; background: #fff; border: 3px solid var(--ink); padding: 6px 8px; margin: 6px 0; }
+.sf .sk-pk-ik { font-size: 30px; flex: none; }
+.sf .sk-pk-txt { flex: 1; min-width: 0; font-size: var(--f2); line-height: 1.1; }
+.sf .sk-pk-txt small { display: block; font-size: var(--f1); color: var(--muted); margin-top: 2px; }
+.sf .sk-pk-marke { font-style: normal; font-size: var(--f1); background: var(--gold); border: 2px solid var(--ink); padding: 0 4px; }
+.sf .sk-paket .ok { color: var(--green); font-size: var(--f2); white-space: nowrap; }
+.sf input.sk-sparr { font: var(--f3) var(--font); width: 7em; text-align: center; border: 3px solid var(--ink); background: #fffbe8; padding: 2px 4px; }
+.sf .sk-sparr-fel { color: var(--red2); }
+@media (max-width: 560px) { .sf .sk-marken { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

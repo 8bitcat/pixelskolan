@@ -1,0 +1,49 @@
+# Pixelskolan – beslut
+
+## 1.5 / appen 1.3 – Expansion E1–E6 «Årskurs 4» (2026-12-14)
+
+Startsignal från Kontrolltornet (Carls klick): utbyggnad i alla dimensioner E1–E6 i samma version.
+Innehållet släpps som självuppdatering (webben 1.5.0, når appen 1.2 direkt). De nya pluginen (köp,
+påminnelser, Game Center) kräver appen 1.3, som byggs hemma och skickas in.
+
+Rekommenderade val (ingen fråga till Carl):
+
+- **E1 Ny värld:** *Årskurs 4* med 59 nivåer (51 i `uppgifter4.js` + 8 i Gånger: tabellerna 6–9, 11, 12,
+  blandat 1–12, division med tabellerna). Åk 2 har 60 och åk 3 81 nivåer, så +42 %. Svårigheten stiger
+  inom varje ämne (talen till 10 000 → ekvationer och problemlösning i flera steg). Väljs i början och
+  under 🧑 Figur och klass; sparas som `matte4`, `ganger4` … (åk 2 och 3 rörs inte). Underrubriken i
+  App Store blir «Gångertabell & klockan åk 2–4».
+- **E2 Nya figurer:** sex husdjur som låses upp med stjärnor (10, 30, 60, 100, 150, 220 ⭐) och bor i
+  klassrummet, plus draken Glöd (hela albumet) och katten Morris (Fyrans paket). Pixelkartor i koden,
+  ingen GPU-kö behövdes.
+- **E3 Samlingar och kosmetika:** klistermärkesalbumet (24 märken, 4 sidor; full sida 1 000 kr, hela
+  albumet Regnbågskritan + draken + 3 000 kr) och kritlådan (8 kritor som färgar tavlan, 4 köps för
+  kronor i spelet).
+- **E4 Köp:** fyra nya köp, bara i appen 1.3 och **bara på föräldrasidan bakom en föräldraspärr**
+  (tvåsiffrigt gånger tvåsiffrigt). Startpaketet 0,99 USD, Fyrans paket 2,99 USD («Populärast»),
+  Allt-paketet 4,99 USD («Bäst värde»), Pengapåse 0,99 USD (förbrukningsbar). Inga befintliga köp fanns,
+  så inget pris ändras. *Avsteg från grundreglerna:* ingen startpaketsruta vid start (G2) och ingen
+  19,99-nivå – Pixelskolan är en läxapp för barn i åk 2–4 (marknadsföringslagen, Apples 1.3 och G7).
+  Ingen figur säger «köp». Allt lärande är gratis.
+- **E5 Uppdrag och Game Center:** tre dagliga uppdrag (300–400 kr, alla tre +500 kr och ett märke),
+  12 prestationer (även i Game Center) och topplistan «Flest stjärnor». In-App Event «Årskurs 4 öppnar»
+  (MAJOR_UPDATE) lanserar utbyggnaden.
+- **E6 Nytt:** NYTT-märken på Ryggsäcken, flikarna, nya djur och Årskurs 4; «🎉 Nytt i Pixelskolan»
+  en gång för den som spelat förut; lokala påminnelser (frågan i rastrutan efter andra lektionen, högst en
+  om dagen kl. 16, av/på på föräldrasidan); «Nyheter i versionen» på svenska (appens enda språk).
+- **Ljud:** de befintliga ljuden (`play('ok')`, `play('click')`) räcker. Inget nytt ljud i kön.
+- **Statistik (grundregel 10):** läggs inte till. Det skulle ändra App Privacy («ingen insamling av data»)
+  i en barnapp. Game Center och påminnelserna lämnar inget till oss.
+- **Kommat på tavlan:** kritans komma var två pixlar och såg ut som en punkt. Nu tre pixlar med en
+  tydlig svans (decimaltalen i åk 4).
+
+### Provspel (Playwright, `tools/utbyggnad-prov.cjs`, 32 av 32 ✓) och `tools/ak4-prov.mjs` (51 nivåer × 400 uppgifter, 0 fel)
+
+| | |
+|---|---|
+| ![](docs/utbyggnad-1.5/02-ak4-ekvation.png) Åk 4: ekvationer | ![](docs/utbyggnad-1.5/03-ak4-division.png) Gånger: division med tabellerna |
+| ![](docs/utbyggnad-1.5/05-rast-klistermarke.png) Rasten: nytt klistermärke | ![](docs/utbyggnad-1.5/06-ryggsack-album.png) Albumet |
+| ![](docs/utbyggnad-1.5/07-husdjur.png) Husdjuren | ![](docs/utbyggnad-1.5/08-kaninen-i-klassrummet.png) Kaninen i klassrummet |
+| ![](docs/utbyggnad-1.5/06-ryggsack-kritor.png) Kritlådan | ![](docs/utbyggnad-1.5/06-ryggsack-uppdrag.png) Dagens uppdrag |
+| ![](docs/utbyggnad-1.5/09-notisfraga.png) Frågan om påminnelser | ![](docs/utbyggnad-1.5/11-sparr.png) Föräldraspärren |
+| ![](docs/utbyggnad-1.5/12-extrapaket.png) Extrapaketen | ![](docs/utbyggnad-1.5/13-nyheter.png) Nytt i Pixelskolan |
