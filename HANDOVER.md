@@ -1,21 +1,15 @@
-# Överlämning – Pixelskolan: Matte & läxor (2026-12-14, kväll)
+# Överlämning – Pixelskolan: Matte & läxor (2026-12-15, natt)
 
 ## Läget nu
-- **App Store:** 1.3 är ute (READY_FOR_SALE sedan 14 dec 22:38). Den innehåller utbyggnaden «Årskurs 4» (E1–E6), 4 köp bakom föräldraspärren, Game Center, påminnelser och guiden.
-- **Hos Apple:** 1.3.1, bygge 5. Inskick `011e4566-6cd3-4d96-87f2-4b136af9a957`, WAITING_FOR_REVIEW, AFTER_APPROVAL. Det enda nya är djuplänken `pixelskolan://arskurs4`, som öppnar appen och rutan «Nytt i Pixelskolan».
-- **Webben:** 1.5.1 är ute som självuppdatering (tagg v1.5.1, paketet på GitHub-releasen).
-- **TestFlight:** bygge 5 är IN_BETA_TESTING och Carl har det installerat (INSTALLED).
-- **In-App Event** «Årskurs 4 öppnar» (6847172389), 17 dec–16 jan. Den har webblänken `https://8bitcat.github.io/pixelskolan/` tills 1.3.1 är ute.
+- **App Store:** 1.3.1 är ute (bygge 5, med djuplänken `pixelskolan://arskurs4`). Före den 1.3 med «Årskurs 4» (E1–E6), 4 köp bakom föräldraspärren, Game Center, påminnelser och guiden.
+- **Webben:** 1.5.1 är ute som självuppdatering (tagg v1.5.1).
+- **In-App Event** «Årskurs 4 öppnar» (6847172389): APPROVED, 16 dec–16 jan, med webblänken `https://8bitcat.github.io/pixelskolan/`. Länken går inte att byta, eftersom Apple låser deepLink när händelsen är godkänd (se BESLUT 2026-12-15).
 
 ## Väntar på
-- **Apple:** granskningen av 1.3.1. Inget väntar i byggkön eller på grafikkortet.
+- Inget. Inget hos Apple, i byggkön eller på grafikkortet.
 
-## Nästa steg (när 1.3.1 är READY_FOR_SALE)
-1. I `app/tools/asc-event.mjs` (EVENTS.ak4): ändra `lank` till `'pixelskolan://arskurs4'`.
-2. Kör `node app/tools/asc-event.mjs skapa ak4`. Kräver Apple ny granskning av händelsen, skicka den med `asc-event.mjs skicka ak4`.
-3. Skriv en rad i BESLUT.md och committa.
-   - Byt inte länken innan 1.3.1 är ute. 1.3 saknar URL-schemat, så länken går inte att öppna där.
-4. Blir 1.3.1 avslagen: rätta, bygg nästa bygge (se nedan) och skicka in igen.
+## Nästa steg
+- Inget planerat. Nästa händelse i `app/tools/asc-event.mjs` ska få `lank: 'pixelskolan://…'` från början.
 
 ## Så görs det
 - **Bygge:** först `node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs ny --ko bygg --session <namn> --jobb "…" --tid "~15 min"`, som ger `bygg:<nr>`. Sedan `jobb.mjs kor bygg:<nr> -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/pixelskolan/ios-linux/bygg.sh ps <version>`.
