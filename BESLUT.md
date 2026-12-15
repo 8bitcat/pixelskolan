@@ -60,3 +60,10 @@ Rekommenderade val (ingen fråga till Carl):
   - Inskick 011e4566, AFTER_APPROVAL.
   - **Händelsens deepLink byts till `pixelskolan://arskurs4` när 1.3.1 är ute** (`lank` i app/tools/asc-event.mjs + `asc-event.mjs skapa ak4`). Byts den innan går länken inte att öppna för den som har 1.3.
 - 2026-12-15 02:15 · **1.3.1 är ute i App Store.** Händelsens länk kunde inte bytas: «Årskurs 4 öppnar» (6847172389) är APPROVED, och Apple tillåter då bara ändring av tider och prioritet (409 UPDATE_APP_EVENT_LIMITED_UPDATE_ALLOWED). Rekommenderat val: händelsen går som den är, med webblänken, 16 dec–16 jan. Att göra en ny händelse med djuplänken skulle kräva ny granskning och ge två likadana händelser samtidigt. Inget nytt inskick behövs. Nästa händelse får `pixelskolan://` från början.
+- 2026-12-15 02:45 · **Tornets uppdrag «🔗 Dela + Fler spel».** Pixelskolan räknas som utbildning, så bara delningen gäller, och rutan bara för att den redan fanns.
+  - **Dela:** appen delar ingenting (ingen dela-knapp, ingen länk till någon annan). Inget att rätta. `flerspel8.js` är inkopierad oförändrad, så `flerspel8.dela({ id: '6821125548', … })` finns om en delning byggs.
+  - **Fler spel:** rutan låg öppet på föräldrasidan, som barnen når via ?. Den ligger nu bakom föräldraspärren (`sparr.js`, samma spärr som Extrapaketen) under knappen «🎮 Fler spel». Listan hämtas med `flerspel8.hamta` (appar.8bitcat.io, bara spel som är ute). Inbyggd reservlista utan nät.
+  - **Rekommenderat val om åldern:** tjänsten säger inget om åldersgränsen. Därför visas bara appar med 4+ i App Store (`ALDER_OK` i flerspel.js, kollat 15 dec). Imperium (9+) åker ut. Ett nytt spel kommer med först när det läggs in där.
+  - Ingen CSP i index.html, så inget att lägga till där.
+  - Prov: `tools/betyg-prov.cjs` ALLT GRÖNT (spärren, fel svar, hämtad lista, utan nät), `tools/utbyggnad-prov.cjs` ALLT OK. Bilder i `docs/flerspel-1.5.2/`.
+  - Släpps som självuppdatering 1.5.2. Granskningsnoten i app/appstore.md följer med nästa version.

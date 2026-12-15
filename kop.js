@@ -9,6 +9,7 @@
 import { openModal, closeModal, toast, esc } from './sf/js/core/ui.js';
 import { play } from './sf/js/core/sound.js';
 import { gePaket } from './utbyggnad.js';
+import { vuxenSparr } from './sparr.js';
 
 const SKU = 'io.eightbitcat.pixelskolan.';
 export const PAKET = [
@@ -91,13 +92,7 @@ export function kopStart() {
 // ---------- föräldraspärren ----------
 export function oppnaExtrapaket() {
   if (!butikFinns()) { toast('Extrapaketen finns i iOS-appen.'); return; }
-  const a = 13 + Math.floor(Math.random() * 7), b = 13 + Math.floor(Math.random() * 7);
-  const dlg = openModal('🔒 För vuxna', `<p>Extrapaketen kostar riktiga pengar. Be en vuxen svara på frågan:</p><p class="sk-big">Hur mycket är ${a} · ${b}?</p>
-    <p><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" class="sk-sparr" aria-label="Svaret" autocomplete="off"></p><p class="sp sk-sparr-fel" hidden>Fel svar. Fråga en vuxen.</p>`, [
-    { label: 'Avbryt', onClick: closeModal },
-    { label: 'Fortsätt', cls: 'btn-go', onClick: () => { const v = +dlg.querySelector('.sk-sparr').value; if (v === a * b) { rita(); hamtaPriser().then(() => rita()).catch(() => rita(null, true)); } else dlg.querySelector('.sk-sparr-fel').hidden = false; } },
-  ]);
-  setTimeout(() => dlg.querySelector('.sk-sparr')?.focus(), 50);
+  vuxenSparr('Extrapaketen kostar riktiga pengar.', () => { rita(); hamtaPriser().then(() => rita()).catch(() => rita(null, true)); });
 }
 const TITEL = '🛍️ Extrapaket';
 function rita(laddar = null, fel = false) {

@@ -1,28 +1,51 @@
-// 👪 FÖR FÖRÄLDRAR + «Fler spel från 8bitcat» (Carl 2026-12-07, steg 2 för fler nedladdningar). Rutan ligger i
-// föräldrasidan (?-knappen → För föräldrar), aldrig mitt i lektionerna. Ikonerna ligger i assets/flerspel/
-// (hämtade från itunes.apple.com/lookup, artworkUrl512, 120 px), så rutan fungerar utan nät. Namnen är butikens
-// svenska namn. Länkarna bär kampanjkoden ct=pixelskolan-flerspel; i appen öppnar Capacitor dem i App Store.
+// 👪 FÖR FÖRÄLDRAR + «Fler spel från 8bitcat» (Carl 2026-12-07, steg 2 för fler nedladdningar). Föräldrasidan
+// nås via ?-knappen, aldrig mitt i lektionerna.
+// 2026-12-15 (tornet «🔗 Dela + Fler spel»): rutan med de andra spelen leder ut ur appen till App Store, så den ligger
+// nu bakom föräldraspärren (sparr.js, som Extrapaketen). Listan hämtas med flerspel8.hamta (appar.8bitcat.io, bara
+// spel som är ute just nu) och visar bara appar med åldersgränsen 4+ (ALDER_OK, kollat i App Store 15 dec). Tjänsten
+// säger inget om åldern, så ett nytt spel kommer med först när det står här. Utan nät: den inbyggda listan med ikonerna
+// i assets/flerspel/. Pixelskolan delar inget (ingen dela-knapp finns).
+import './flerspel8.js';
+import { openModal, closeModal, esc } from './sf/js/core/ui.js';
+import { vuxenSparr } from './sparr.js';
+
 export const PIXELSKOLAN_ID = '6821125548';
+const BUNDLE = 'io.eightbitcat.pixelskolan';
+const CT = 'pixelskolan-flerspel';
 export const butik = (id, ct) => `https://apps.apple.com/app/id${id}?pt=129555837&ct=${encodeURIComponent(ct)}&mt=8`;
 
+// inbyggd lista (reserv utan nät) – ikonerna ligger i appen
 export const FLER_SPEL = [
-  { id: '6818844405', ikon: 'pixelcity', namn: 'Pixelcity', text: 'Livet i pixelstaden: jobb, hem, kläder och vänner.' },
-  { id: '6839119728', ikon: 'mobilfabriken', namn: 'Mobilfabriken', text: 'Bygg mobiltelefoner och ett företag från 2007.' },
-  { id: '6840295031', ikon: 'imperium', namn: 'Imperium: Lagar & Nationer', text: 'Bygg en nation med lagar, forskning och erövringar.' },
-  { id: '6841989640', ikon: 'momiji', namn: 'Momiji: Lär dig japanska', text: 'Tecken, ord och skrivlektioner, steg för steg.' },
-];
+  { id: '6818844405', bundle: 'io.eightbitcat.pixelcity', ikon: 'assets/flerspel/pixelcity.png', namn: 'Pixelcity', text: 'Livet i pixelstaden: jobb, hem, kläder och vänner.' },
+  { id: '6839119728', bundle: 'io.eightbitcat.mobilfabriken', ikon: 'assets/flerspel/mobilfabriken.png', namn: 'Mobilfabriken', text: 'Bygg mobiltelefoner och ett företag från 2007.' },
+  { id: '6841989640', bundle: 'io.eightbitcat.momiji', ikon: 'assets/flerspel/momiji.png', namn: 'Momiji: Lär dig japanska', text: 'Tecken, ord och skrivlektioner, steg för steg.' },
+].map((a) => ({ ...a, url: butik(a.id, CT) }));
+const TEXT = Object.fromEntries(FLER_SPEL.map((a) => [a.id, a.text]));
 
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// 4+ i App Store (trackContentRating, 15 dec). Imperium (9+) och spel med högre gräns visas inte i en barnapp.
+export const ALDER_OK = new Set(['io.eightbitcat.pixelcity', 'io.eightbitcat.mobilfabriken', 'io.eightbitcat.momiji',
+  'io.eightbitcat.pixelpizza', 'io.eightbitcat.schooltycoon', 'io.eightbitcat.kitebelltower', 'io.eightbitcat.raingutter']);
 
-export function flerSpelHtml(ct = 'pixelskolan-flerspel') {
-  return `<div class="sk-fler"><h3>Fler spel från 8bitcat</h3><div class="sk-fler-lista">${FLER_SPEL.map((a) =>
-    `<a class="sk-fler-app" href="${butik(a.id, ct)}" target="_blank" rel="noopener" data-app="${a.id}"><img src="assets/flerspel/${a.ikon}.png" alt="" width="60" height="60"><span><b>${esc(a.namn)}</b><small>${esc(a.text)}</small></span></a>`).join('')}</div></div>`;
+const rad = (a) => `<a class="sk-fler-app" href="${esc(a.url)}" target="_blank" rel="noopener" data-app="${esc(a.id)}"><img src="${esc(a.ikon)}" alt="" width="60" height="60" onerror="this.style.visibility='hidden'"><span><b>${esc(a.namn)}</b><small>${esc(TEXT[a.id] || a.genre || '')}</small></span></a>`;
+const lista = (appar) => appar.filter((a) => ALDER_OK.has(a.bundle) && a.bundle !== BUNDLE && /apps\.apple\.com\//.test(a.url || '')).map(rad).join('');
+
+// efter spärren: den inbyggda listan direkt, sedan den hämtade när den kommer
+function visaFlerSpel() {
+  const dlg = openModal('🎮 Fler spel från 8bitcat', `<p class="sp">Våra andra appar för barn, i App Store.</p><div class="sk-fler"><div class="sk-fler-lista">${lista(FLER_SPEL)}</div></div>`, [
+    { label: 'Stäng', cls: 'btn-go', onClick: closeModal },
+  ]);
+  window.flerspel8.hamta({ app: 'pixelskolan', bundle: BUNDLE, reserv: FLER_SPEL }).then((appar) => {
+    const html = lista(appar || []), el = dlg.querySelector('.sk-fler-lista');
+    if (html && el && dlg.isConnected) el.innerHTML = html;
+  }).catch(() => { /* den inbyggda listan står kvar */ });
+}
+export function oppnaFlerSpel() {
+  vuxenSparr('Här finns länkar till App Store.', visaFlerSpel);
 }
 
-// föräldrasidan: vad appen tränar, att inget samlas in, och rutan med de andra spelen
+// föräldrasidan: vad appen tränar och att inget samlas in. «Fler spel» är en knapp (skola.js) bakom spärren.
 export function foraldrarHtml({ inApp = false, butik: harButik = false } = {}) {
   return `<p>Pixelskolan tränar det barnen får i läxa i årskurs 2, 3 och 4: plus och minus, uppställning, gångertabellerna, division, decimaltal och bråk, klockan, stavning, läsförståelse, engelska och NO/SO. Fem uppgifter per lektion, sedan rast i gallerian.</p>
-    <p class="sp">Inga konton, ingen reklam och ingen insamling av data. ${inApp ? 'Allt sparas i appen på den här enheten.' : 'Allt sparas i den här webbläsaren.'}${harButik ? ' Allt lärande är gratis. Under Extrapaket finns frivilliga köp (kronor till gallerian och saker att pynta med) bakom en spärr som bara vuxna klarar. Inget i spelet ber barnen att köpa.' : ''}</p>
-    ${inApp ? '' : `<p><a class="btn btn-go sk-hamta" href="${butik(PIXELSKOLAN_ID, 'pixelskolan-webb')}" target="_blank" rel="noopener">Hämta i App Store</a></p>`}
-    ${flerSpelHtml()}`;
+    <p class="sp">Inga konton, ingen reklam och ingen insamling av data. ${inApp ? 'Allt sparas i appen på den här enheten.' : 'Allt sparas i den här webbläsaren.'}${harButik ? ' Allt lärande är gratis. Under Extrapaket finns frivilliga köp (kronor till gallerian och saker att pynta med) bakom en spärr som bara vuxna klarar. Inget i spelet ber barnen att köpa.' : ''} Under Fler spel finns våra andra appar, bakom samma sorts spärr.</p>
+    ${inApp ? '' : `<p><a class="btn btn-go sk-hamta" href="${butik(PIXELSKOLAN_ID, 'pixelskolan-webb')}" target="_blank" rel="noopener">Hämta i App Store</a></p>`}`;
 }

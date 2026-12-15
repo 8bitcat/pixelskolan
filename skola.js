@@ -20,7 +20,7 @@ import { SLOTS, wornItem } from './sf/js/data/wardrobe.js';
 import { makeView, drawView } from './utsikt.js';
 import { UNITS, UNIT_H, makeUnit, drawUnitLive } from './smabutiker.js';
 import { betygEfterLektion } from './betyg.js';
-import { foraldrarHtml, butik, PIXELSKOLAN_ID } from './flerspel.js';
+import { foraldrarHtml, butik, PIXELSKOLAN_ID, oppnaFlerSpel } from './flerspel.js';
 // 1.5: årskurs 4, husdjuren, albumet, kritlådan, uppdragen och prestationerna (utbyggnad.js), Game Center,
 // påminnelser och extrapaketen (bara i appen, bakom föräldraspärren)
 import { LEVELS4 } from './uppgifter4.js';
@@ -1748,6 +1748,7 @@ function parentsDialog() {
   openModal('👪 För föräldrar', foraldrarHtml({ inApp: IN_APP, butik: harButik }) + notisRad, [
     ...(harButik ? [{ label: '🛍️ Extrapaket', onClick: () => oppnaExtrapaket() }] : []),
     ...(notis ? [{ label: notiserPa() ? '🔕 Stäng av påminnelser' : '🔔 Slå på påminnelser', onClick: async () => { if (notiserPa()) await slaAv(); else await slaPa(); parentsDialog(); } }] : []),
+    { label: '🎮 Fler spel', onClick: oppnaFlerSpel },   // bakom föräldraspärren (länkar ut till App Store)
     { label: 'Stäng', cls: 'btn-go', onClick: closeModal },
   ]);
 }
