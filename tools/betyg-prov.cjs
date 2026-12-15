@@ -43,16 +43,18 @@ const lektion = async (p, results) => { await p.evaluate((r) => window.__ps.end(
   // E: föräldrasidan i appen
   for (const [namn, size] of [['ipad', { width: 1180, height: 820 }], ['iphone', { width: 844, height: 390 }]]) {
     const p = await sida(browser, { size });
-    // ipad: tjänsten svarar (med Pixelskolan, Imperium 9+ och ett påhittat 17+-spel som ska sållas bort); iphone: inget nät
+    // ipad: tjänsten svarar (med Pixelskolan, Imperium 9+ och påhittade 9+ och 12+ som ska sållas bort; Cafe Tycoon 4+ finns inte i ALDER_OK men ska med); iphone: inget nät
     const ik = 'https://is1-ssl.mzstatic.com/image/thumb/x/512x512bb.jpg', u = (id) => `https://apps.apple.com/se/app/id${id}?pt=129555837&ct=pixelskolan-flerspel&mt=8`;
     await p.route('https://*.mzstatic.com/**', (r) => r.fulfill({ path: require('path').join(__dirname, '..', 'assets', 'flerspel', 'pixelcity.png') }));
     await p.route('https://appar.8bitcat.io/**', (r) => namn === 'iphone' ? r.abort() : r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ appar: [
-      { id: '6846673422', bundle: 'io.eightbitcat.pixelpizza', namn: 'Pizzeria Tycoon: Pixel Pizza', genre: 'Casual', ikon: ik, url: u('6846673422') },
-      { id: '9990000017', bundle: 'io.eightbitcat.vuxenspel', namn: 'Vuxenspel', genre: 'Action', ikon: ik, url: u('9990000017') },
-      { id: '6840295031', bundle: 'io.eightbitcat.imperium', namn: 'Imperium', genre: 'Strategi', ikon: ik, url: u('6840295031') },
-      { id: '6818844405', bundle: 'io.eightbitcat.pixelcity', namn: 'Pixelcity', genre: 'Simulering', ikon: ik, url: u('6818844405') },
-      { id: '6821125548', bundle: 'io.eightbitcat.pixelskolan', namn: 'Pixelskolan', genre: 'Utbildning', ikon: ik, url: u('6821125548') },
-      { id: '6841989640', bundle: 'io.eightbitcat.momiji', namn: 'Momiji', genre: 'Utbildning', ikon: ik, url: u('6841989640') },
+      { id: '6846673422', bundle: 'io.eightbitcat.pixelpizza', alder: '4+', namn: 'Pizzeria Tycoon: Pixel Pizza', genre: 'Casual', ikon: ik, url: u('6846673422') },
+      { id: '9990000017', bundle: 'io.eightbitcat.vuxenspel', alder: '12+', namn: 'Vuxenspel', genre: 'Action', ikon: ik, url: u('9990000017') },
+      { id: '6840295031', bundle: 'io.eightbitcat.imperium', alder: '9+', namn: 'Imperium', genre: 'Strategi', ikon: ik, url: u('6840295031') },
+      { id: '6818844405', bundle: 'io.eightbitcat.pixelcity', alder: '4+', namn: 'Pixelcity', genre: 'Simulering', ikon: ik, url: u('6818844405') },
+      { id: '6821125548', bundle: 'io.eightbitcat.pixelskolan', alder: '4+', namn: 'Pixelskolan', genre: 'Utbildning', ikon: ik, url: u('6821125548') },
+      { id: '6841989640', bundle: 'io.eightbitcat.momiji', alder: '4+', namn: 'Momiji', genre: 'Utbildning', ikon: ik, url: u('6841989640') },
+      { id: '6846571385', bundle: 'io.eightbitcat.cafetycoon', alder: '4+', namn: 'Cafe Tycoon', genre: 'Simulering', ikon: ik, url: u('6846571385') },
+      { id: '9990000009', bundle: 'io.eightbitcat.pixelpizza2', alder: '9+', namn: 'Nio plus', genre: 'Casual', ikon: ik, url: u('9990000009') },
     ] }) }));
     await p.click('#sk-below [data-b="help"]'); await p.waitForTimeout(200);
     const knapp = p.locator('#modal .dlg-foot .btn', { hasText: 'För föräldrar' });
@@ -71,8 +73,8 @@ const lektion = async (p, results) => { await p.evaluate((r) => window.__ps.end(
     await p.fill('#modal .sk-sparr', String(x * y)); await p.locator('#modal .dlg-foot .btn', { hasText: 'Fortsätt' }).click(); await p.waitForTimeout(800);
     const lankar = await p.$$eval('#modal .sk-fler-app', (as) => as.map((a) => a.href));
     ok(lankar.length > 0 && lankar.every((h) => /^https:\/\/apps\.apple\.com\/.*id\d+/.test(h) && /ct=pixelskolan-flerspel/.test(h)), `E ${namn}: App Store-länkar med kampanjkod (${lankar.length})`);
-    ok(!lankar.some((h) => /id6821125548|id6840295031|id9990000017/.test(h)), `E ${namn}: varken Pixelskolan, Imperium (9+) eller ett 17+-spel`);
-    if (namn === 'ipad') ok(lankar.some((h) => /id6846673422/.test(h)) && lankar.length === 3, `E ${namn}: den hämtade listan (Pixel Pizza med, 3 st)`);
+    ok(!lankar.some((h) => /id6821125548|id6840295031|id999000001?[79]/.test(h)), `E ${namn}: varken Pixelskolan, 9+ eller 12+`);
+    if (namn === 'ipad') ok(lankar.some((h) => /id6846673422/.test(h)) && lankar.some((h) => /id6846571385/.test(h)) && lankar.length === 4, `E ${namn}: den hämtade listan sållad på alder (Pixel Pizza och Cafe Tycoon med, 4 st)`);
     else {
       const bilder = await p.$$eval('#modal .sk-fler-app img', (im) => im.map((i) => i.complete && i.naturalWidth));
       ok(lankar.length === 3 && bilder.every((w) => w === 120), `E ${namn}: utan nät den inbyggda listan med egna ikoner ${bilder}`);

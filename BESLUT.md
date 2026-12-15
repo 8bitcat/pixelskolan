@@ -67,3 +67,4 @@ Rekommenderade val (ingen fråga till Carl):
   - Ingen CSP i index.html, så inget att lägga till där.
   - Prov: `tools/betyg-prov.cjs` ALLT GRÖNT (spärren, fel svar, hämtad lista, utan nät), `tools/utbyggnad-prov.cjs` ALLT OK. Bilder i `docs/flerspel-1.5.2/`.
   - Släpps som självuppdatering 1.5.2. Granskningsnoten i app/appstore.md följer med nästa version.
+- 2026-12-15 03:15 · **Fler spel sållas på tjänstens åldersgräns.** Tjänsten /flerspel skickar nu `alder` på varje spel (tornets förslag, genomfört). `flerspel8.js` får inte ändras och skickar inte `maxalder`, så Pixelskolan sållar själv på `alder === '4+'`, med samma resultat. ALDER_OK gäller bara när fältet saknas (reservlistan, en sparad lista från före 15 dec). Nya 4+-spel kommer nu med av sig själva: i dag 22 st, bild `docs/flerspel-1.5.2/flerspel-live-iphone.png`. Prov: betyg-prov ALLT GRÖNT, med ett 4+-spel utanför ALDER_OK som ska med och 9+ och 12+ som ska bort. Släpps som självuppdatering 1.5.3.

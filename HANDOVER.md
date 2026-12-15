@@ -2,14 +2,14 @@
 
 ## Läget nu
 - **App Store:** 1.3.1 är ute (bygge 5, med djuplänken `pixelskolan://arskurs4`). Före den 1.3 med «Årskurs 4» (E1–E6), 4 köp bakom föräldraspärren, Game Center, påminnelser och guiden.
-- **Webben och appens självuppdatering:** 1.5.2 är ute (tagg v1.5.2). «🎮 Fler spel» på föräldrasidan ligger bakom föräldraspärren, och listan hämtas från appar.8bitcat.io och visar bara appar med 4+ (`ALDER_OK` i flerspel.js). Appen delar ingenting.
+- **Webben och appens självuppdatering:** 1.5.3 är ute (tagg v1.5.3). «🎮 Fler spel» på föräldrasidan ligger bakom föräldraspärren, och listan hämtas från appar.8bitcat.io och visar bara appar med 4+ (fältet `alder` från tjänsten, `ALDER_OK` i flerspel.js när det saknas). Appen delar ingenting.
 - **In-App Event** «Årskurs 4 öppnar» (6847172389): APPROVED, 16 dec–16 jan, med webblänken `https://8bitcat.github.io/pixelskolan/`. Länken går inte att byta, eftersom Apple låser deepLink när händelsen är godkänd (se BESLUT 2026-12-15).
 
 ## Väntar på
 - Inget. Inget hos Apple, i byggkön eller på grafikkortet.
 
 ## Nästa steg
-- Inget planerat. Ett nytt 4+-spel som ska synas under Fler spel läggs till i `ALDER_OK` (flerspel.js). Nästa händelse i `app/tools/asc-event.mjs` ska få `lank: 'pixelskolan://…'` från början.
+- Inget planerat. Nya 4+-spel kommer med under Fler spel av sig själva. Nästa händelse i `app/tools/asc-event.mjs` ska få `lank: 'pixelskolan://…'` från början.
 
 ## Så görs det
 - **Bygge:** först `node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs ny --ko bygg --session <namn> --jobb "…" --tid "~15 min"`, som ger `bygg:<nr>`. Sedan `jobb.mjs kor bygg:<nr> -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/pixelskolan/ios-linux/bygg.sh ps <version>`.

@@ -2,9 +2,8 @@
 // nås via ?-knappen, aldrig mitt i lektionerna.
 // 2026-12-15 (tornet «🔗 Dela + Fler spel»): rutan med de andra spelen leder ut ur appen till App Store, så den ligger
 // nu bakom föräldraspärren (sparr.js, som Extrapaketen). Listan hämtas med flerspel8.hamta (appar.8bitcat.io, bara
-// spel som är ute just nu) och visar bara appar med åldersgränsen 4+ (ALDER_OK, kollat i App Store 15 dec). Tjänsten
-// säger inget om åldern, så ett nytt spel kommer med först när det står här. Utan nät: den inbyggda listan med ikonerna
-// i assets/flerspel/. Pixelskolan delar inget (ingen dela-knapp finns).
+// spel som är ute just nu) och visar bara appar med åldersgränsen 4+ (fältet alder från tjänsten; ALDER_OK när det
+// saknas). Utan nät: den inbyggda listan med ikonerna i assets/flerspel/. Pixelskolan delar inget (ingen dela-knapp finns).
 import './flerspel8.js';
 import { openModal, closeModal, esc } from './sf/js/core/ui.js';
 import { vuxenSparr } from './sparr.js';
@@ -27,7 +26,10 @@ export const ALDER_OK = new Set(['io.eightbitcat.pixelcity', 'io.eightbitcat.mob
   'io.eightbitcat.pixelpizza', 'io.eightbitcat.schooltycoon', 'io.eightbitcat.kitebelltower', 'io.eightbitcat.raingutter']);
 
 const rad = (a) => `<a class="sk-fler-app" href="${esc(a.url)}" target="_blank" rel="noopener" data-app="${esc(a.id)}"><img src="${esc(a.ikon)}" alt="" width="60" height="60" onerror="this.style.visibility='hidden'"><span><b>${esc(a.namn)}</b><small>${esc(TEXT[a.id] || a.genre || '')}</small></span></a>`;
-const lista = (appar) => appar.filter((a) => ALDER_OK.has(a.bundle) && a.bundle !== BUNDLE && /apps\.apple\.com\//.test(a.url || '')).map(rad).join('');
+// 15 dec: tjänsten skickar åldersgränsen (alder: «4+», «9+», «12+»). Bara 4+ visas. flerspel8.js får inte ändras och
+// skickar inte maxalder, så samma sållning görs här. Saknas fältet (reservlistan, en sparad lista från före 15 dec): ALDER_OK.
+const fyraPlus = (a) => (a.alder ? a.alder === '4+' : ALDER_OK.has(a.bundle));
+const lista = (appar) => appar.filter((a) => fyraPlus(a) && a.bundle !== BUNDLE && /apps\.apple\.com\//.test(a.url || '')).map(rad).join('');
 
 // efter spärren: den inbyggda listan direkt, sedan den hämtade när den kommer
 function visaFlerSpel() {
