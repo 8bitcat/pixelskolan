@@ -59,3 +59,4 @@ Rekommenderade val (ingen fråga till Carl):
   - App 1.3.1, bygge 5: VALID, och TestFlight IN_BETA_TESTING med Carl INSTALLED.
   - Inskick 011e4566, AFTER_APPROVAL.
   - **Händelsens deepLink byts till `pixelskolan://arskurs4` när 1.3.1 är ute** (`lank` i app/tools/asc-event.mjs + `asc-event.mjs skapa ak4`). Byts den innan går länken inte att öppna för den som har 1.3.
+- 2026-12-15 02:15 · **1.3.1 är ute i App Store.** Händelsens länk kunde inte bytas: «Årskurs 4 öppnar» (6847172389) är APPROVED, och Apple tillåter då bara ändring av tider och prioritet (409 UPDATE_APP_EVENT_LIMITED_UPDATE_ALLOWED). Rekommenderat val: händelsen går som den är, med webblänken, 16 dec–16 jan. Att göra en ny händelse med djuplänken skulle kräva ny granskning och ge två likadana händelser samtidigt. Inget nytt inskick behövs. Nästa händelse får `pixelskolan://` från början.
