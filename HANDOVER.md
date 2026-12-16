@@ -1,4 +1,12 @@
-# Överlämning – Pixelskolan: Matte & läxor (2026-12-15, natt)
+# Överlämning – Pixelskolan: Matte & läxor (2026-12-16)
+
+## 16 dec: ljudfixen
+- **Självuppdatering 1.5.4 är ute:** musiken spelas på iPhone (status 0 från Capacitors filserver, f23ba48). Prov: `tools/ljud-status0-prov.cjs`.
+- Effekterna är syntetiserade och var aldrig drabbade. Inget nytt App Store-bygge behövs.
+- **Kvar:** Carl lyssnar på telefonen (appen hämtar 1.5.4 vid start).
+
+---
+
 
 ## Läget nu
 - **App Store:** 1.3.1 är ute (bygge 5).
