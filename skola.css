@@ -386,3 +386,7 @@
 .sf .sk-flyg-kr { font: var(--f2) var(--head); color: #ffd23f; text-shadow: 2px 2px 0 #4d0c10; margin: 0; white-space: nowrap; }
 .sf #sk-pill.sk-pill-pop { animation: sk-pop .45s steps(4); z-index: 96; }
 @media (max-height: 520px) and (orientation: landscape) { .sf .sk-flyg-kr { font-size: 16px; } }
+
+/* lektionsrutan glider upp när figuren satt sig (rapporten 17 dec a6) */
+.sf #skolpanel.sk-glid { animation: sk-glid .38s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes sk-glid { from { transform: translateY(115%); } to { transform: none; } }
