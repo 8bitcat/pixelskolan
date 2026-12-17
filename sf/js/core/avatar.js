@@ -357,6 +357,7 @@ const TABS = [
   { id: 'size', icon: '📏', label: 'Storlek', title: 'Ålder och kroppsbyggnad' },
 ];
 const OLD_TAB = { face: 'face', phones: 'hat' }; // gamla sparade flikar
+const TABS_FIRST = 8; // låga skärmar: de första åtta flikarna syns, resten ligger under «⋯ Mer»
 // vilka fält varje flik visar (för färgfält som posterna anger i `uses`)
 const TAB_FIELDS = {
   hair: ['style'], hairColor: ['hairFx'], eyes: ['eyes'], brows: ['brows'], mouth: ['mouth', 'nose'], makeup: ['makeup'],
@@ -515,7 +516,7 @@ export function openAvatarEditor({ onDone, onCancel, fresh = false, salon = null
       <div class="av-marker"><div class="av-lbl">Namnskylt</div><div class="av-mk"></div></div>
     </div>
     <div class="av-main">
-      <div class="av-tabs" role="tablist">${TABS.map((t) => `<button class="av-tab" role="tab" data-tab="${t.id}" title="${esc(t.title)}"><i>${t.icon}</i><span>${esc(t.label)}</span></button>`).join('')}</div>
+      <div class="av-tabs" role="tablist">${TABS.map((t, i) => `<button class="av-tab${i >= TABS_FIRST ? ' av-extra' : ''}" role="tab" data-tab="${t.id}" title="${esc(t.title)}"><i>${t.icon}</i><span>${esc(t.label)}</span></button>`).join('')}<button class="av-tab av-mer" data-mer title="Fler flikar och namnskyltens färg" aria-expanded="false"><i>⋯</i><span>Mer</span></button></div>
       <div class="av-panel" role="tabpanel"></div>
     </div>
   </div>`;
@@ -640,6 +641,14 @@ export function openAvatarEditor({ onDone, onCancel, fresh = false, salon = null
   // ---------- flikar + val ----------
   const tabsEl = $('.av-tabs');
   tabsEl.onclick = (e) => {
+    // «⋯ Mer» (låga skärmar, rapporten 17 dec u1): visar resten av flikarna och namnskyltens färger
+    if (e.target.closest('[data-mer]')) {
+      const alla = !tabsEl.classList.contains('alla'), mkBox = $('.av-marker');
+      tabsEl.classList.toggle('alla', alla); dlg.classList.toggle('av-alla', alla); e.target.closest('[data-mer]').setAttribute('aria-expanded', alla);
+      // namnskyltens färger flyttas in under flikarna, där de syns utan att man rullar vänsterspalten
+      if (mkBox) { if (alla) tabsEl.after(mkBox); else $('.av-side').append(mkBox); }
+      return;
+    }
     const b = e.target.closest('[data-tab]'); if (!b) return;
     tab = lastTab = b.dataset.tab; panel.scrollTop = 0; renderPanel();
   };

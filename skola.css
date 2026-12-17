@@ -261,3 +261,6 @@
 /* rapporten 17 dec (u2/a2): beskeden lägger sig i rutornas rubrikrad i stället för över första raden */
 .sf #toasts { top: max(6px, env(safe-area-inset-top)); }
 .sf .toast { font-size: var(--f1); padding: 4px 10px; }
+
+/* rapporten 17 dec (u1): stängknappen ✕ i rutornas rubrik är minst 44 punkter bred och 40 hög, utan att rubriken växer */
+.sf .dlg .dlg-head .btn.x { min-width: 44px; min-height: 40px; font-size: var(--f2); padding: 0; margin: -8px -8px -8px auto; display: inline-flex; align-items: center; justify-content: center; }

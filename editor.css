@@ -44,5 +44,24 @@
   .sf .dlg-avatar .av-panel .av-sw { width: 30px; height: 30px; }
 }
 @media (max-height: 540px) and (min-width: 640px) {
-  .sf .dlg-avatar .av-tabs { grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 3px; } /* bara ikoner här */
+  /* rapporten 17 dec (u1): åtta flikar med text + «⋯ Mer», namnet överst i vänsterspalten */
+  .sf .dlg-avatar .av-tabs { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 3px; }
+  .sf .dlg-avatar .av-tab { flex-direction: column; gap: 1px; padding: 3px 1px 2px; min-height: 40px; line-height: 1; }
+  .sf .dlg-avatar .av-tab i { font-size: var(--f2); font-style: normal; line-height: 1; }
+  .sf .dlg-avatar .av-tab span { display: block; font-size: var(--f1); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sf .dlg-avatar .av-tabs:not(.alla) .av-extra:not(.on) { display: none; }
+  .sf .dlg-avatar .av-tabs.alla .av-mer { background: #fff4c7; }
+  .sf .dlg-avatar .av { grid-template-columns: 164px minmax(0, 1fr); }
+  .sf .dlg-avatar .av-side .av-id { order: -1; }
+  .sf .dlg-avatar .av-main > .av-marker { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
+  .sf .dlg-avatar .av-main > .av-marker .av-lbl { margin: 0; }
+  .sf .dlg-avatar .av-main > .av-marker .av-mk { display: flex; flex-wrap: wrap; gap: 5px; }
+  .sf .dlg-avatar .av-main > .av-marker .av-sw { width: 34px; height: 34px; }
+  .sf .dlg-avatar .av-side .av-face { display: none; }
+  .sf .dlg-avatar:not(.av-alla) .av-marker { display: none; }
+  .sf .dlg-avatar .av-namerow input { min-height: 36px; }
+  .sf .dlg-avatar .av-namerow .btn { min-width: 40px; min-height: 36px; }
 }
+/* «⋯ Mer» behövs bara på låga skärmar */
+@media not all and (max-height: 540px) and (min-width: 640px) { .sf .dlg-avatar .av-mer { display: none; } }
+@media (max-width: 639px) { .sf .dlg-avatar .av-mer { display: none; } }
