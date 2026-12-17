@@ -301,3 +301,35 @@
 
 /* rapporten 17 dec (u5): listens knappar på telefonen liggande är 36 höga, med plats för texten */
 @media (max-height: 520px) and (orientation: landscape) { .sf #sk-below .sk-bbtns .btn-small { min-height: 36px; white-space: normal; line-height: 1.05; } }
+
+/* rapporten 17 dec (u6): «▼ mer» när något ligger under rutans kant */
+.sf .sk-mer { position: sticky; bottom: 0; z-index: 3; display: none; width: max-content; margin: 4px auto 0; padding: 4px 12px 3px; font: var(--f1) var(--head); letter-spacing: .5px;
+  background: var(--ink); color: #fff8ec; border: 2px solid #fff8ec; cursor: pointer; column-span: all; grid-column: 1 / -1; }
+.sf .sk-mer.syns { display: block; animation: sk-mer 1.2s steps(2) infinite; }
+@keyframes sk-mer { 50% { transform: translateY(2px); } }
+@media (prefers-reduced-motion: reduce) { .sf .sk-mer.syns { animation: none; } }
+/* långa rutor på låga skärmar: bredare ruta, mindre text och två kolumner */
+@media (max-height: 540px) {
+  .sf #modal { padding: 6px; }
+  .sf .dlg:not(.dlg-avatar) { width: min(780px, 100%); }
+  .sf .dlg:not(.dlg-avatar) > .dlg-head { padding: 3px 10px; }
+  .sf .dlg:not(.dlg-avatar) > .dlg-head h2 { font-size: var(--f2); }
+  .sf .dlg:not(.dlg-avatar) > .dlg-body { padding: 8px 12px; }
+  .sf .dlg:not(.dlg-avatar) > .dlg-foot { padding: 0 12px 8px; }
+  .sf .dlg-body > .sp, .sf .dlg-body > p { font-size: 14px; line-height: 1.25; margin: 0 0 6px; }
+  .sf .dlg-body:has(> .sk-paket) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; align-content: start; }
+  .sf .dlg-body:has(> .sk-paket) > :not(.sk-paket) { grid-column: 1 / -1; }
+  .sf .dlg-body > .sk-paket { margin: 0; }
+  .sf .sk-uppdrag { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .sf .sk-uppdrag .sk-upp { margin: 0; }
+  .sf .sk-foraldrar > .dlg-body { columns: 2; column-gap: 18px; }
+  .sf .sk-foraldrar > .dlg-body > p { break-inside: avoid-column; }
+  .sf .sk-paket .sk-pk-txt b { font-size: 16px; }
+  .sf .sk-paket .sk-pk-marke { white-space: nowrap; }
+  /* nivåkorten: numret bredvid namnet, stjärnorna och kronorna på samma rad */
+  .sf .sk-lv { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 3px 6px; padding: 4px 6px; }
+  .sf .sk-lv b { font-size: 18px; grid-row: 1 / span 2; }
+  .sf .sk-lv span { grid-column: 2 / -1; grid-row: 1; white-space: normal; line-height: 1.1; }
+  .sf .sk-lv > :nth-child(3) { grid-column: 2; grid-row: 2; }
+  .sf .sk-lv .sk-pay { grid-column: 3; grid-row: 2; justify-self: start; }
+}

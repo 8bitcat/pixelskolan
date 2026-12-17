@@ -1759,6 +1759,19 @@ $('sk-below').addEventListener('click', (e) => {
 
 // 👪 föräldrasidan (flerspel.js): vad appen tränar och «Fler spel från 8bitcat». Nås via ?-knappen utanför lektionerna.
 // 1.5: Extrapaketen (kop.js, bara i appen 1.3+, bakom föräldraspärren) och påminnelserna av/på (notiser.js)
+// «▼ mer» (rapporten 17 dec u6): en ruta som rullar visar att det finns mer under kanten; ett tryck rullar ner
+function merTips() {
+  const bd = document.querySelector('#modal .dlg > .dlg-body'); if (!bd) return;
+  if (bd._kolla) { bd._kolla(); return; }
+  const tip = document.createElement('div'); tip.className = 'sk-mer'; tip.textContent = '▼ mer'; tip.setAttribute('aria-hidden', 'true');
+  tip.onclick = () => bd.scrollBy({ top: Math.round(bd.clientHeight * 0.7), behavior: 'smooth' });
+  bd._kolla = () => { const vis = tip.classList.contains('syns'); const kvar = bd.scrollHeight - bd.scrollTop - bd.clientHeight - (vis ? tip.offsetHeight : 0); tip.classList.toggle('syns', kvar > 14); };
+  bd.append(tip);
+  bd.addEventListener('scroll', bd._kolla, { passive: true });
+  new ResizeObserver(() => bd._kolla()).observe(bd);
+  setTimeout(bd._kolla, 60); bd._kolla();
+}
+new MutationObserver(() => merTips()).observe($('modal'), { childList: true, subtree: true });
 // ↺ Börja om (förut alltid synlig i listen; nu på föräldrasidan bakom spärren, rapporten u5)
 function borjaOm() {
   vuxenSparr('Börja om från början? Figuren, klassen, stjärnorna och allt som köpts för kronor försvinner.', () => {
@@ -1775,7 +1788,7 @@ function parentsDialog() {
     { label: '🎮 Fler spel', onClick: oppnaFlerSpel },   // bakom föräldraspärren (länkar ut till App Store)
     { label: '↺ Börja om', onClick: borjaOm },
     { label: 'Stäng', cls: 'btn-go', onClick: closeModal },
-  ]);
+  ]).classList.add('sk-foraldrar');
 }
 
 // ================= uppgifterna (uppgifter.js) =================
