@@ -35,9 +35,9 @@ export const quiz = (topic, list) => () => {
 };
 
 // ======================= MATTE =======================
-function tio() { const a = rnd(1, 9); return { topic: 'TIOKOMPISAR', prompt: `${a} + ? = 10`, say: `${a} plus hur mycket blir tio?`, ans: 10 - a, opts: numOpts(10 - a, 3), visual: { frame: a }, hint: `Titta på tavlan: ${a} rutor är fyllda. Hur många är tomma?`, done: `${a} och ${10 - a} är tiokompisar.` }; }
-function tvilling() { const a = rnd(2, 10); return { topic: 'TVILLINGAR', prompt: `${a} + ${a} = ?`, say: `${a} plus ${a}`, ans: 2 * a, opts: numOpts(2 * a, 2), hint: `Tvillingar är samma tal två gånger. Räkna ${a} steg från ${a}.`, done: `${a} + ${a} = ${2 * a}.` }; }
-function plus20() { const a = rnd(6, 9), b = rnd(11 - a, 9), up = 10 - a; return { topic: 'PLUS ÖVER TIOTALET', prompt: `${a} + ${b} = ?`, say: `${a} plus ${b}`, ans: a + b, opts: numOpts(a + b, 2), hint: `Ta dig till tio först: ${a} + ${up} = 10. Sedan ${b - up} till.`, done: `${a} + ${up} = 10, och 10 + ${b - up} = ${a + b}.` }; }
+export function tio() { const a = rnd(1, 9); return { topic: 'TIOKOMPISAR', prompt: `${a} + ? = 10`, say: `${a} plus hur mycket blir tio?`, ans: 10 - a, opts: numOpts(10 - a, 3), visual: { frame: a }, hint: `Titta på tavlan: ${a} rutor är fyllda. Hur många är tomma?`, done: `${a} och ${10 - a} är tiokompisar.` }; }
+export function tvilling() { const a = rnd(2, 10); return { topic: 'TVILLINGAR', prompt: `${a} + ${a} = ?`, say: `${a} plus ${a}`, ans: 2 * a, opts: numOpts(2 * a, 2), hint: `Tvillingar är samma tal två gånger. Räkna ${a} steg från ${a}.`, done: `${a} + ${a} = ${2 * a}.` }; }
+export function plus20() { const a = rnd(6, 9), b = rnd(11 - a, 9), up = 10 - a; return { topic: 'PLUS ÖVER TIOTALET', prompt: `${a} + ${b} = ?`, say: `${a} plus ${b}`, ans: a + b, opts: numOpts(a + b, 2), hint: `Ta dig till tio först: ${a} + ${up} = 10. Sedan ${b - up} till.`, done: `${a} + ${up} = 10, och 10 + ${b - up} = ${a + b}.` }; }
 function minus20() { const a = rnd(11, 18), down = a - 10, b = rnd(down + 1, 9); return { topic: 'MINUS ÖVER TIOTALET', prompt: `${a} − ${b} = ?`, say: `${a} minus ${b}`, ans: a - b, opts: numOpts(a - b, 2), hint: `Gå ner till tio först: ${a} − ${down} = 10. Sedan ${b - down} till.`, done: `${a} − ${down} = 10, och 10 − ${b - down} = ${a - b}.` }; }
 function dubbelt() {
   if (Math.random() < 0.5) { const n = rnd(2, 10); return { topic: 'DUBBELT', board: { big: `DUBBELT AV ${n}`, lines: ['= ?'], after: `= ${2 * n}` }, say: `Dubbelt av ${n}`, ans: 2 * n, opts: numOpts(2 * n, 2), hint: `Dubbelt är samma tal två gånger: ${n} + ${n}.`, done: `Dubbelt av ${n} är ${2 * n}.` }; }
@@ -125,8 +125,8 @@ const minuteHint = (m) => (m === 0 ? 'Hel timme: den långa visaren pekar rakt u
   : 'Varje siffra på urtavlan är fem minuter för den långa visaren. Räkna från tolvan: 5, 10, 15 …');
 export function stallKlockan(l, digital = false) {
   const pm = digital && Math.random() < 0.6, h = digital ? (pm ? rnd(1, 11) : rnd(6, 12)) : rnd(1, 12), m = pick(l === 1 ? [0, 30] : l === 2 ? [0, 15, 30, 45] : MIN5), p = phrase(h, m), hh = pm ? h + 12 : h;   // (digitalt: dagtid, aldrig mitt i natten)
-  const what = digital ? `${pad(hh)}:${pad(m)}` : p;
-  return { topic: 'STÄLL KLOCKAN', input: 'clock', step: l === 1 ? 30 : l === 2 ? 15 : 5, set: [h % 12, m], question: `STÄLL KLOCKAN PÅ ${what.toUpperCase()}`, say: `Ställ klockan på ${digital ? `${hh} och ${m} minuter` : p}.`, ans: p, visual: { clock: [12, 0] },
+  const what = digital ? `${pad(hh)}:${pad(m)}` : p.replace(/^klockan /, '');   // («ställ klockan på sex», inte «på klockan sex»)
+  return { topic: 'STÄLL KLOCKAN', input: 'clock', step: l === 1 ? 30 : l === 2 ? 15 : 5, set: [h % 12, m], question: `STÄLL KLOCKAN PÅ ${what.toUpperCase()}`, say: `Ställ klockan på ${digital ? `${hh} och ${m} minuter` : what}.`, ans: p, visual: { clock: [12, 0] },
     hint: (pm ? `${pad(hh)} på eftermiddagen är ${h} på urtavlan: dra bort 12. ` : '') + minuteHint(m) + ' Flytta visarna med knapparna eller tryck på urtavlan.', done: `${cap(p)}${digital ? ` = ${pad(hh)}:${pad(m)}` : ''}.` };
 }
 const clockWrong = (h, m, right) => { const out = []; for (const [a, b] of [[h - 1, m], [h, (60 - m) % 60], [h + 1, m], [h, (m + 30) % 60], [h + 1, (m + 15) % 60]]) { const p = phrase(a, b); if (p !== right && !out.includes(p)) out.push(p); if (out.length === 2) break; } return out; };
@@ -149,7 +149,7 @@ function digital() {
 
 // ======================= SVENSKA =======================
 const RIM = [['katt', 'hatt'], ['hus', 'mus'], ['bil', 'pil'], ['sol', 'stol'], ['ko', 'sko'], ['fisk', 'disk'], ['säng', 'äng'], ['bok', 'krok'], ['mås', 'lås'], ['sten', 'ben'], ['hand', 'sand'], ['tåg', 'våg'], ['ljus', 'hus'], ['räv', 'väv'], ['gris', 'is'], ['mat', 'fat'], ['boll', 'troll'], ['glass', 'pass']];
-function rim() {
+export function rim() {
   const [w, r] = pick(RIM), others = RIM.filter(([a, b]) => a !== w && b !== r && !b.endsWith(r.slice(-2)) && !a.endsWith(r.slice(-2))).map(([a]) => a);
   return { topic: 'RIM', board: { big: w.toUpperCase(), lines: ['VAD RIMMAR?'], after: `${w.toUpperCase()} - ${r.toUpperCase()}` }, say: `Vad rimmar på ${w}?`, ans: r, opts: textOpts(r, others), hint: `Ord som rimmar slutar likadant. Säg ${w} högt och lyssna på slutet.`, done: `${cap(w)} och ${r} rimmar.` };
 }

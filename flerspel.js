@@ -49,7 +49,7 @@ export function oppnaFlerSpel() {
 // delas med telefonens delningsruta (eller ett mejl där den saknas). Länken har ct=tipsa så att vi ser hämtningarna.
 export function oppnaTipsa(tillbaka) {
   vuxenSparr('Här finns länkar till App Store.', () => {
-    const recension = butik(PIXELSKOLAN_ID, 'betyg').replace('?', '?action=write-review&'), lank = butik(PIXELSKOLAN_ID, 'tipsa'), text = 'Pixelskolan tränar läxorna i åk 2–4: matte, gångertabellerna, klockan, stavning, engelska och NO/SO. Utan reklam och utan konton.';
+    const recension = butik(PIXELSKOLAN_ID, 'betyg').replace('?', '?action=write-review&'), lank = butik(PIXELSKOLAN_ID, 'tipsa'), text = 'Pixelskolan tränar läxorna i åk 1–4: matte, gångertabellerna, klockan, stavning, engelska och NO/SO. Utan reklam och utan konton.';
     const dela = typeof navigator.share === 'function';
     const dlg = openModal('💛 Tycker ni om Pixelskolan?', `<p>Ett betyg i App Store hjälper andra föräldrar att hitta appen. Det tar en halv minut.</p>
       <p><a class="btn btn-go" href="${recension}" target="_blank" rel="noopener">⭐ Betygsätt i App Store</a></p>
@@ -64,7 +64,7 @@ export function oppnaTipsa(tillbaka) {
 
 // föräldrasidan: vad appen tränar och att inget samlas in. «Fler spel» är en knapp (skola.js) bakom spärren.
 export function foraldrarHtml({ inApp = false, butik: harButik = false } = {}) {
-  return `<p>Pixelskolan tränar det barnen får i läxa i årskurs 2, 3 och 4: plus och minus, uppställning, gångertabellerna, division, decimaltal och bråk, klockan, stavning, läsförståelse, engelska och NO/SO. Fem uppgifter per lektion, sedan rast i gallerian.</p>
+  return `<p>Pixelskolan tränar det barnen får i läxa i årskurs 1, 2, 3 och 4: talen till 20, bokstäverna, plus och minus, uppställning, gångertabellerna, division, decimaltal och bråk, klockan, stavning, läsförståelse, engelska och NO/SO. Fem uppgifter per lektion, sedan rast i gallerian.</p>
     <p class="sp">Inga konton, ingen reklam och ingen insamling av data. ${inApp ? 'Allt sparas i appen på den här enheten.' : 'Allt sparas i den här webbläsaren.'}${harButik ? ' Allt lärande är gratis. Under Extrapaket finns frivilliga köp (kronor till gallerian och saker att pynta med) bakom en spärr som bara vuxna klarar. Inget i spelet ber barnen att köpa.' : ''} Under Fler spel finns våra andra appar, bakom samma sorts spärr.</p>
     ${inApp ? '' : `<p><a class="btn btn-go sk-hamta" href="${butik(PIXELSKOLAN_ID, 'pixelskolan-webb')}" target="_blank" rel="noopener">Hämta i App Store</a></p>`}`;
 }

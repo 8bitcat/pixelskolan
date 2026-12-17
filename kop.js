@@ -84,6 +84,8 @@ export async function aterstall({ tyst = false } = {}) {
   } catch { if (!tyst) toast('Det gick inte att återställa just nu.', 'bad'); return 0; }
 }
 export function kopStart() {
+  // (s7) köpen gäller hela familjen: ett syskon som börjar eller byts in får paketens kritor och katt direkt
+  for (const pk of PAKET) if (pk.typ === 'evig' && ager(pk)) leverera(pk, { pengar: false });
   const p = P(); if (!p) return;
   try { p.addListener?.('transactionUpdated', (tx) => { const v = bokfor(tx); if (v) { play('ok'); toast(`${v.icon} ${v.namn} är klart – tack!`, 'good'); } }); } catch { /* ok */ }
   setTimeout(() => aterstall({ tyst: true }).catch(() => {}), 5000);

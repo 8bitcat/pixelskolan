@@ -33,7 +33,7 @@ const las = () => {
 const spara = () => { try { localStorage.setItem(KEY, JSON.stringify(las())); } catch { /* lagring avstängd */ } };
 export const utLage = () => JSON.parse(JSON.stringify(las()));   // (proven)
 // helt nya spelare får inga NYTT-märken (allt är nytt för dem; rapporten 17 dec u5)
-const NY_SETT = { nyheter15: 1, ak4: 1, ryggsack: 1, flik_uppdrag: 1, flik_album: 1, flik_djur: 1, flik_kritor: 1, flik_pres: 1 };
+const NY_SETT = { nyheter15: 1, ak4: 1, ak1: 1, ryggsack: 1, flik_uppdrag: 1, flik_album: 1, flik_djur: 1, flik_kritor: 1, flik_pres: 1 };
 export function nollstall() { S = tom(); S.sett = { ...NY_SETT }; spara(); }
 export function nySpelare() { las().sett = { ...las().sett, ...NY_SETT }; spara(); }
 

@@ -4,6 +4,7 @@
 // På rasten leder den blå dörren ut på STORGATAN med Snabbfilens riktiga butiker: klädaffären,
 // skobutiken, Leksakslådan och Möbeljätten (scenerna och fasaderna ur spelet, pengarna i spelets
 // Game-objekt). Lektionerna ger pengar i plånboken: 100 kr per stjärna.
+import './elever.js';   // allra FÖRST: byter syskonens sparfiler vid start, innan något läser dem (rapporten s7)
 import './iso.js';   // FÖRST: egen lagring, så att skolan aldrig skriver i Snabbfilens figur eller sparfil
 import { drawPerson, makeLookRich, portrait } from './sf/js/core/people.js';
 import { Pix, SMALL, BIG, ctxText, textW, text as pixText, mix, mul, hash, bayer, css } from './sf/js/core/floor-pix.js';
@@ -26,8 +27,10 @@ import { loggaLektion, loggaFel, loggaRatt, repetition, veckan, nollstallMinne }
 // 1.5: årskurs 4, husdjuren, albumet, kritlådan, uppdragen och prestationerna (utbyggnad.js), Game Center,
 // påminnelser och extrapaketen (bara i appen, bakom föräldraspärren)
 import { LEVELS4 } from './uppgifter4.js';
+import { LEVELS1 } from './uppgifter1.js';   // (s8) årskurs 1
 import { kopplaSkolan, nollstall, nySpelare, nyttMarke, settNu, djurTick, djurIKlassen, djurTraff, djurHalsa, kritFarg, REGNBAGE, efterLektion, efterOvning, laxan, sattLaxa, LAXA_KR, veckansOrd, sattOrd, ordKlart, nivatestErbjud, nivatestKlart, julLyser, julLage, oppnaJulkalender, vidStart, raderHtml, oppnaRyggsack, nyheterEnGang, visaNyheter, uppdragKvar, forstaUppdrag, ryggsackLyser } from './utbyggnad.js';
 import { djuplankStart } from './djuplank.js';
+import { elever, bytElev, taBortElev, antalElever, nyssBytt, MAX_ELEVER } from './elever.js';
 import { gcStart } from './gamecenter.js';
 import { notisStart, fragaNu, fragaHtml, kopplaFraga, notiserPa, slaPa, slaAv, notiserFinns } from './notiser.js';
 import { kopStart, kopplaKop, butikFinns, oppnaExtrapaket } from './kop.js';
@@ -137,7 +140,7 @@ function load() {
     ME = cleanAvatar(s.ME); CLASS = (s.CLASS || []).map(cleanAvatar); TEACHER = cleanAvatar(s.TEACHER);
     if (CLASS.length !== 7) return false;
     ({ STARS = 0, LESSONS = 0, PLACED = [] } = s); D.lvl = { ...LVL0, ...(s.lvl || {}) }; D.best = s.best && typeof s.best === 'object' ? s.best : {}; D.plays = s.plays && typeof s.plays === 'object' ? s.plays : {}; D.tabell = Math.max(1, Math.min(12, s.tabell | 0 || 5)); D.hist = s.hist && typeof s.hist === 'object' ? s.hist : {}; KLASS = cleanKlass(s.KLASS) || '3A';
-    D.grade = s.grade === 2 || s.grade === 3 || s.grade === 4 ? s.grade : gradeOf(KLASS) && gradeOf(KLASS) <= 2 ? 2 : 3;
+    D.grade = s.grade === 1 || s.grade === 2 || s.grade === 3 || s.grade === 4 ? s.grade : gradeOf(KLASS) && gradeOf(KLASS) <= 2 ? 2 : 3;
     PLACED = (Array.isArray(PLACED) ? PLACED : []).filter((p) => p && typeof p.k === 'string');   // (stjärnbutikens gamla möbler följer inte med)
     BLING = (Array.isArray(s.BLING) ? s.BLING : []).filter((d) => d && (d.kind === 'neck' || d.kind === 'bag' || d.kind === 'beads' || d.kind === 'phone') && d.look && typeof d.name === 'string');
     HEJA = (Array.isArray(s.HEJA) ? s.HEJA : []).filter((d) => d && (d.kind === 'drakt' || d.kind === 'hand') && d.look && typeof d.name === 'string');
@@ -443,21 +446,24 @@ const sceneW = (sc) => (sc === 'galleria' ? FL().w : W);
 function setKlass(v) {
   const k = cleanKlass(v); if (!k || k === KLASS) return;
   const g = gradeOf(k); KLASS = k;
-  if (g) D.grade = g <= 2 ? 2 : g === 3 ? 3 : 4;   // siffran i klassen väljer årskursen (1:an räknas som 2, 5:an och uppåt som 4)
+  if (g) D.grade = g === 1 ? 1 : g === 2 ? 2 : g === 3 ? 3 : 4;   // siffran i klassen väljer årskursen (5:an och uppåt räknas som 4)
+  tabNamn();
   BG.klass = paintClass(); updatePill(); save(); gradeButtons();
 }
-// årskursen 2, 3 eller 4: siffran i klassens namn följer med (3A → 2A)
+// årskursen 1, 2, 3 eller 4: siffran i klassens namn följer med (3A → 2A)
 function setGrade(g) {
-  D.grade = g === 2 ? 2 : g === 4 ? 4 : 3;
+  D.grade = g === 1 ? 1 : g === 2 ? 2 : g === 4 ? 4 : 3;
   if (D.grade === 4) settNu('ak4');
+  if (D.grade === 1) settNu('ak1');
+  tabNamn();
   const rest = KLASS.replace(/^\d+/, ''); KLASS = cleanKlass(`${D.grade}${rest || 'A'}`);
   BG.klass = paintClass(); updatePill(); save(); gradeButtons();
   const inp = document.querySelector('#modal [data-klass]'); if (inp) inp.value = KLASS;
 }
 function gradeButtons() { document.querySelectorAll('#modal [data-grade]').forEach((b) => b.classList.toggle('btn-gold', +b.dataset.grade === D.grade)); }
-function gradeDialog(then) {   // allra först i ett nytt spel: årskurs 2, 3 eller 4
+function gradeDialog(then) {   // allra först i ett nytt spel: årskurs 1, 2, 3 eller 4
   const dlg = openModal('🏫 Välkommen till Pixelskolan', `<p class="sk-big">Vilken årskurs går du i?</p><p class="sp">Uppgifterna följer läroplanen för årskursen du väljer. Du kan byta senare under Figur och klass.</p>
-    <div class="sk-grade">${[2, 3, 4].map((g) => `<button type="button" class="btn sk-gr" data-grade="${g}"><b>${g}</b><span>Årskurs ${g}</span></button>`).join('')}</div>`, [], { closable: false });
+    <div class="sk-grade">${[1, 2, 3, 4].map((g) => `<button type="button" class="btn sk-gr" data-grade="${g}"><b>${g}</b><span>Årskurs ${g}</span></button>`).join('')}</div>`, [], { closable: false });
   dlg.querySelectorAll('[data-grade]').forEach((b) => (b.onclick = () => { setGrade(+b.dataset.grade); closeModal(); then(); }));
 }
 // möbler från Möbeljätten i ditt rum: { k, v, c, x, y } (x = vänsterkant, y = fotlinje; väggsaker hänger på väggen)
@@ -597,7 +603,7 @@ function drawArrow(t, x = SEAT.x, y0 = ROWS[SEAT.r] - 46, label = 'LEDIG') {
   [[-1, 3], [-1, 3], [-3, 7], [-2, 5], [-1, 3], [0, 1]].forEach(([dx, w2], i) => fill(x + dx, ay + i, w2, 1, i < 2 ? '#ffe27a' : '#ffd23f'));
 }
 // ---------- närbilden: tavlan i stort ----------
-const CHALK = { ...BIG, '×': { rows: ['.....', '.....', '#...#', '.#.#.', '..#..', '.#.#.', '#...#'], up: [], w: 5 }, '·': { rows: ['..', '..', '..', '##', '##', '..', '..'], up: [], w: 2 }, '_': { rows: ['....', '....', '....', '....', '....', '....', '####'], up: [], w: 4 }, '−': BIG['-'], ',': { rows: ['..', '..', '..', '..', '##', '.#', '#.'], up: [], w: 2 } };   // (kommat: tydligare än en punkt, decimaltalen i åk 4)
+const CHALK = { ...BIG, '×': { rows: ['.....', '.....', '#...#', '.#.#.', '..#..', '.#.#.', '#...#'], up: [], w: 5 }, '·': { rows: ['..', '..', '..', '##', '##', '..', '..'], up: [], w: 2 }, '_': { rows: ['....', '....', '....', '....', '....', '....', '####'], up: [], w: 4 }, '−': BIG['-'], '<': { rows: ['....#', '...#.', '..#..', '.#...', '..#..', '...#.', '....#'], up: [], w: 5 }, '>': { rows: ['#....', '.#...', '..#..', '...#.', '..#..', '.#...', '#....'], up: [], w: 5 }, ',': { rows: ['..', '..', '..', '..', '##', '.#', '#.'], up: [], w: 2 } };   // (kommat: tydligare än en punkt, decimaltalen i åk 4)
 const CW = '#e8ece4', CBL = '#a8d8f0', CY = '#f8e878', CG = '#8fe0a2';
 let cuVis = 124, pillB = 15;
 function measureVis(reset) {   // lektionsrutans överkant i bildens pixlar (rutan under bilden ⇒ hela höjden)
@@ -693,11 +699,16 @@ function chalkClose(b) {
   } else if (q.look) {   // skriv ordet: ordet syns tills man börjar skriva (titta, täck, skriv)
     const x = b.x0 + 12, tw = bw - 24, show = !D.typed || D.bad || D.solved;
     let y = top + 1;
+    // låg tavla (liggande iPhone): får ordet, en rad och svarsrutan inte plats under varandra står rutan till höger om ordet
+    const kL = k2(q.look, tw), lite = show && !D.solved && bot - top < 22 + 10 + 17;
     if (show) {
-      ch(q.look, x, y, k2(q.look, tw), D.solved ? CY : CW); y += 22;
-      for (const r of (D.solved ? ['RÄTT STAVAT!'] : D.bad ? ['TITTA IGEN OCH SKRIV EN GÅNG TILL.'] : q.board.lines)) { ch(r, x, y, 1, CBL); y += 10; }
+      ch(q.look, x, y, kL, D.solved ? CY : CW);
+      if (lite) chS('?', x + textW(CHALK, q.look, kL) + 16, y, k2(wS('?') + '0', tw));
+      y += 22;
+      const rader = D.solved ? ['RÄTT STAVAT!'] : D.bad ? ['TITTA IGEN OCH SKRIV EN GÅNG TILL.'] : q.board.lines, ryms = Math.max(1, Math.floor((bot - top - 22 - (D.solved || lite ? 0 : 17)) / 10));
+      for (const r of rader.slice(0, ryms)) { ch(r, x, y, 1, CBL); y += 10; }
     } else { ch('ORDET ÄR GÖMT. SKRIV DET:', x, y + 2, 1, CBL); y += 14; }
-    if (!D.solved) chS('?', x, y + 2, k2(wS('?') + '0', tw));
+    if (!D.solved && !lite) chS('?', x, y + 2, k2(wS('?') + '0', tw));
   } else if (q.board) {   // text på tavlan (svenska, engelska, NO/SO, de nya matteuppgifterna) + ev. bild till höger
     const R = Math.max(18, Math.min(56, Math.floor((bh - 12) / 2)));
     const rw = v.shape ? 2 * R + 10 : v.pie ? 2 * R : v.chart ? Math.min(170, Math.floor(bw * 0.45)) : v.clocks ? Math.min(212, Math.floor(bw * 0.56)) : 0;
@@ -1052,6 +1063,8 @@ function fit() {
 const panel = $('skolpanel');
 const TABS = [['matte', 'Matte'], ['ganger', 'Gånger'], ['klocka', 'Klockan'], ['svenska', 'Svenska'], ['engelska', 'Engelska'], ['no', 'NO/SO']];
 const TABNAME = { matte: 'MATTE', ganger: 'GÅNGER', klocka: 'KLOCKAN', svenska: 'SVENSKA', engelska: 'ENGELSKA', no: 'NO OCH SO' };
+// (s8) i åk 1 heter fliken Gånger «Skutt»: talrader i 2-, 5- och 10-skutt, dubbelt och hälften
+function tabNamn() { const ett = D.grade === 1; TABS[1][1] = ett ? 'Skutt' : 'Gånger'; TABNAME.ganger = ett ? 'SKUTT' : 'GÅNGER'; }
 let LES = { results: [] };
 function lessonPanel() {
   const q = D.q, n = LES.results.length;
@@ -1061,7 +1074,7 @@ function lessonPanel() {
     <div class="dlg-body">
       <div class="sp-row"><button type="button" class="btn btn-small btn-gold sp-amnen" data-sp="amnen" aria-expanded="false">📚 ${esc(TABS.find((x) => x[0] === D.tab)[1])} ▾</button><span class="sp-flikar">${TABS.map(([k, l]) => `<button type="button" class="btn btn-small${D.tab === k ? ' btn-gold' : ''}${laxan()?.tab === k ? ' laxa' : ''}" data-tab="${k}">${l}</button>`).join('')}</span><span class="sp-topic">${esc(q.topic)}</span><span class="sp-spacer"></span>${q.read ? '<button type="button" class="btn btn-small btn-gold" data-sp="text">📖 Texten</button>' : ''}${NIVT ? '<button type="button" class="btn btn-small" data-sp="quit">Avbryt testet</button>' : ORDF ? '<button type="button" class="btn btn-small" data-sp="quit">Avbryt förhöret</button>' : '<button type="button" class="btn btn-small btn-gold" data-sp="levels">🎯 Nivåer</button>'}${'speechSynthesis' in window ? `<button type="button" class="btn btn-small${ORDF ? ' btn-gold' : ''}" data-sp="say">${ORDF ? '🔊 ' : ''}Läs upp</button>` : ''}<button type="button" class="btn btn-small" data-sp="stand">Res dig</button></div>
       ${ORDF || NIVT ? '' : D.tab === 'svenska' && vo ? `<div class="sp-row sp-tab"><span class="sp-topic">Veckans ord (${vo.lista.length})${vo.bast != null ? `, bästa ${vo.bast} av ${vo.lista.length}` : ''}:</span><button type="button" class="btn btn-small${vo.ny ? ' btn-gold sk-lyser' : ''}" data-mode="ord">✏️ Stavningsförhör</button></div>` : ''}
-      ${D.tab === 'ganger' && !NIVT ? `<div class="sp-row sp-tab"><span class="sp-topic">Tabell ${D.tabell}:</span><button type="button" class="btn btn-small" data-mode="drill">⏱ Huvudräkning</button><button type="button" class="btn btn-small" data-mode="secret">🏴‍☠️ Hemligt meddelande</button></div>` : ''}
+      ${D.tab === 'ganger' && !NIVT && D.grade !== 1 ? `<div class="sp-row sp-tab"><span class="sp-topic">Tabell ${D.tabell}:</span><button type="button" class="btn btn-small" data-mode="drill">⏱ Huvudräkning</button><button type="button" class="btn btn-small" data-mode="secret">🏴‍☠️ Hemligt meddelande</button></div>` : ''}
       ${mode ? keysHtml(mode) : `<div class="sp-row sp-answers">${q.opts.map((o, i) => `<button type="button" class="btn" data-ans="${i}">${esc(o.label)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</button>`).join('')}</div>`}
       <p class="sp-fb" aria-live="polite">${mode ? esc(D.g ? gridTip() : mode === 'clock' ? 'Flytta visarna med knapparna – eller tryck på urtavlan: ytterkanten flyttar den långa visaren och mitten den korta. Tryck sedan på Klar.' : q.rtl ? 'Skriv entalen först: siffrorna hamnar från höger, som när du räknar på papper. Tryck sedan på Klar.' : mode === 'time' ? 'Skriv klockslaget, till exempel 14:30, och tryck på Klar.' : mode === 'word' ? 'Skriv med bokstäverna och tryck på Klar.' : 'Skriv svaret med siffrorna och tryck på Klar.') : ''}</p>
     </div>`;
@@ -1766,9 +1779,9 @@ let DOP_OPPEN = false;
 function classDialog() {
   const card = (av, i, role) => `<div class="sk-kid"><div class="sk-por" data-por="${i}"></div><input type="text" maxlength="${role === 't' ? 16 : 12}" value="${esc(av.name)}" data-name="${i}" aria-label="${role === 't' ? 'Frökens namn' : `Klasskompis ${i + 1}`}" autocomplete="off" spellcheck="false"><div class="sk-btns"><button type="button" class="btn btn-small" data-edit="${i}">Ändra</button><button type="button" class="btn btn-small" data-rand="${i}">Slumpa</button></div></div>`;
   const dlg = openModal('🏫 Din klass', `<div class="sk-me"><div class="sk-por" data-por="me"></div><div><div class="sk-lbl">Din figur</div><p class="sk-big">${esc(ME?.name || '')}</p>
-      <div class="sk-btns"><button type="button" class="btn btn-small" data-me="edit">✏️ Ändra</button><button type="button" class="btn btn-small" data-me="redo">↺ Gör om figuren</button></div></div></div>
+      <div class="sk-btns"><button type="button" class="btn btn-small" data-me="edit">✏️ Ändra</button><button type="button" class="btn btn-small" data-me="redo">↺ Gör om figuren</button>${antalElever() > 1 ? '<button type="button" class="btn btn-small" data-me="elev">👥 Byt elev</button>' : ''}</div></div></div>
     <div class="sk-lbl">Vilken årskurs går du i?</div>
-    <div class="sk-grade sk-grade-s">${[2, 3, 4].map((g) => `<button type="button" class="btn${g === D.grade ? ' btn-gold' : ''}" data-grade="${g}">Årskurs ${g}${g === 4 ? nyttMarke('ak4') : ''}</button>`).join('')}</div>
+    <div class="sk-grade sk-grade-s">${[1, 2, 3, 4].map((g) => `<button type="button" class="btn${g === D.grade ? ' btn-gold' : ''}" data-grade="${g}">Årskurs ${g}${g === 4 ? nyttMarke('ak4') : g === 1 ? nyttMarke('ak1') : ''}</button>`).join('')}</div>
     <div class="sk-lbl">Vilken klass går du i?</div>
     <div class="sk-klass"><input type="text" maxlength="4" value="${esc(KLASS)}" data-klass aria-label="Din klass" autocomplete="off" spellcheck="false" autocapitalize="characters"><span class="sp">Till exempel 3A eller 2B. Det står på dörren och på tavlan.</span></div>
     ${DOP_OPPEN ? `<p class="sp sk-dop-text">Döp fröken och klasskompisarna. Ändra öppnar samma figurskapare som för din egen figur.</p>
@@ -1783,6 +1796,7 @@ function classDialog() {
   dlg.querySelectorAll('[data-grade]').forEach((b) => (b.onclick = () => setGrade(+b.dataset.grade)));
   dlg.querySelector('[data-me="edit"]').onclick = () => editPlayer(() => classDialog());
   dlg.querySelector('[data-me="redo"]').onclick = () => redoFigure();
+  dlg.querySelector('[data-me="elev"]')?.addEventListener('click', () => elevDialog());
   dlg.querySelector('[data-klass]')?.addEventListener('input', (e) => setKlass(e.target.value));
   dlg.querySelectorAll('[data-por]').forEach((d) => d.append(portrait(avOf(d.dataset.por).look, '#d8cdb8')));
   dlg.querySelectorAll('[data-name]').forEach((inp) => inp.addEventListener('input', () => { const i = inp.dataset.name, v = inp.value.replace(/\s+/g, ' ').trim(); const av = avOf(i); av.name = v || (i === 't' ? 'Fröken' : `Kompis ${+i + 1}`); }));
@@ -1885,6 +1899,34 @@ function laxaDialog(tab = laxan()?.tab || D.tab, niva = laxan()?.niva || levelOf
   dlg.querySelectorAll('[data-lt]').forEach((b) => (b.onclick = () => laxaDialog(b.dataset.lt, 1)));
   dlg.querySelectorAll('[data-ln]').forEach((b) => (b.onclick = () => laxaDialog(tab, +b.dataset.ln)));
 }
+// 👥 Syskon på samma enhet (rapporten s7): välj vem som spelar. Bytet laddar om spelet (elever.js).
+function elevDialog({ start = false, vuxen = false } = {}) {
+  const L = elever(), plats = L.length < MAX_ELEVER;
+  const kort = L.map((e) => `<button type="button" class="sk-elev${e.aktiv ? ' sk-elev-nu' : ''}" data-elev="${e.i}"><span class="sk-por" data-epor="${e.i}"></span><b>${esc(e.namn)}</b><span class="sp">${e.grade ? `Årskurs ${e.grade}` : 'Ny elev'}${e.aktiv ? ' · spelar nu' : ''}</span></button>`).join('');
+  const ta = vuxen ? L.filter((e) => !e.aktiv).map((e) => `<button type="button" class="btn btn-small" data-ta="${e.i}">🗑️ Ta bort ${esc(e.namn)}</button>`).join('') : '';
+  const text = start ? 'Tryck på den som ska spela nu.' : vuxen ? `Upp till ${MAX_ELEVER} elever på samma enhet. Var och en har sin egen figur, årskurs, plånbok, album och läxa. Köpen gäller alla.` : 'Tryck på den som ska spela. Allt sparas för var och en.';
+  const dlg = openModal(start ? '👥 Vem spelar?' : '👥 Syskon', `<p class="sp">${text}</p><div class="sk-elever">${kort}</div>${ta ? `<div class="sk-btns sk-elev-ta">${ta}</div>` : ''}${plats || vuxen ? '' : `<p class="sp">Alla ${MAX_ELEVER} platser är tagna.</p>`}`, [
+    ...(plats ? [{ label: '➕ Lägg till syskon', onClick: () => (vuxen ? nyElev() : vuxenSparr('Lägga till ett syskon? Det nya barnet gör sin egen figur och väljer årskurs.', nyElev)) }] : []),
+    { label: vuxen ? 'Tillbaka' : start ? `Spela som ${esc(L.find((e) => e.aktiv)?.namn || '')}` : 'Stäng', cls: 'btn-go', onClick: () => (vuxen ? parentsDialog() : closeModal()) },
+  ]);
+  dlg.classList.add('sk-elevruta');
+  dlg.querySelectorAll('[data-epor]').forEach((d) => { const e = L[+d.dataset.epor]; try { if (e.look) d.append(portrait(cleanAvatar({ id: 'elev' + e.i, name: e.namn, look: e.look }).look, '#d8cdb8')); else d.textContent = '✨'; } catch { d.textContent = '🙂'; } });
+  dlg.querySelectorAll('[data-elev]').forEach((b) => (b.onclick = () => valjElev(L[+b.dataset.elev])));
+  dlg.querySelectorAll('[data-ta]').forEach((b) => (b.onclick = () => { const e = L[+b.dataset.ta];
+    openModal(`🗑️ Ta bort ${esc(e.namn)}?`, `<p>Figuren, plånboken, albumet och allt ${esc(e.namn)} har gjort i Pixelskolan försvinner. Det går inte att ångra.</p>`, [
+      { label: 'Avbryt', onClick: () => elevDialog({ vuxen: true }) },
+      { label: 'Ta bort', cls: 'btn-red', onClick: () => { if (taBortElev(e.i)) toast(`${e.namn} är borttagen.`); elevDialog({ vuxen: true }); } },
+    ]); }));
+}
+function valjElev(e) {
+  if (!e || e.aktiv) { closeModal(); return; }
+  save(); closeModal(); toast(`👋 Byter till ${e.namn} …`);
+  if (!bytElev(e.i)) toast('Det gick inte att byta just nu.', 'bad');
+}
+function nyElev() {
+  save(); closeModal(); toast('✨ Ett nytt syskon börjar …');
+  if (!bytElev('ny')) toast('Det gick inte att lägga till ett syskon just nu.', 'bad');
+}
 // ↺ Börja om (förut alltid synlig i listen; nu på föräldrasidan bakom spärren, rapporten u5)
 function borjaOm() {
   vuxenSparr('Börja om från början? Figuren, klassen, stjärnorna och allt som köpts för kronor försvinner.', () => {
@@ -1895,13 +1937,15 @@ function borjaOm() {
 function parentsDialog() {
   const harButik = butikFinns(), notis = notiserFinns();
   const notisRad = notis ? `<p class="sp sk-notisrad">🔔 Påminnelser att träna (högst en om dagen, kl. 16): <b>${notiserPa() ? 'på' : 'av'}</b>.</p>` : '';
-  openModal('👪 För föräldrar', foraldrarHtml({ inApp: IN_APP, butik: harButik }) + notisRad, [
+  const syskonRad = `<p class="sp">👥 Syskon: upp till ${MAX_ELEVER} elever på samma enhet, var och en med egen figur, årskurs och plånbok.</p>`;
+  openModal('👪 För föräldrar', foraldrarHtml({ inApp: IN_APP, butik: harButik }) + syskonRad + notisRad, [
     ...(harButik ? [{ label: '🛍️ Extrapaket', onClick: () => oppnaExtrapaket() }] : []),
     ...(notis ? [{ label: notiserPa() ? '🔕 Stäng av påminnelser' : '🔔 Slå på påminnelser', onClick: async () => { if (notiserPa()) await slaAv(); else await slaPa(); parentsDialog(); } }] : []),
     { label: '📊 Veckans rapport', onClick: rapportDialog },   // (s1: bara på enheten)
     { label: '✏️ Veckans ord', onClick: () => vuxenSparr('Skriv in veckans ord.', () => ordDialog()) },   // (s4)
     { label: '📝 Veckans läxa', onClick: () => vuxenSparr('Välj vad barnet ska öva den här veckan.', () => laxaDialog()) },   // (s2)
     { label: '💛 Betygsätt och tipsa', onClick: () => oppnaTipsa(parentsDialog) },   // (p4)
+    { label: `👥 Syskon${antalElever() > 1 ? ` (${antalElever()})` : ''}`, onClick: () => elevDialog({ vuxen: true }) },   // (s7)
     { label: '🎮 Fler spel', onClick: oppnaFlerSpel },   // bakom föräldraspärren (länkar ut till App Store)
     { label: '↺ Börja om', onClick: borjaOm },
     { label: 'Stäng', cls: 'btn-go', onClick: closeModal },
@@ -1941,8 +1985,8 @@ function genDivTab() {
   return { topic: 'DIVISION MED TABELLERNA', prompt: `${n} / ${t} = ?`, say: `${n} delat med ${t}`, ans: k, opts: numOpts(k, 2), hint: `Vilket tal gånger ${t} blir ${n}? Tänk på ${t}:ans tabell.`, done: `${n} / ${t} = ${k}, för ${k} · ${t} = ${n}.` };
 }
 const gangerLv4 = [...[6, 7, 8, 9, 11, 12].map((t) => ({ name: `${t}:ans tabell`, t, gen: () => genGanger(t) })), { name: 'Blandat 1–12', t: 0, gen: () => genGanger(rnd(2, 12)) }, { name: 'Division med tabellerna', t: 0, gen: genDivTab }];
-const LEVELS = { 2: { ...UPP, svenska: [...UPP.svenska, ...READ_LEVELS[2]], ganger: gangerLv(5) }, 3: { ...LEVELS3, svenska: [...LEVELS3.svenska, ...READ_LEVELS[3]], ganger: gangerLv(10) }, 4: { ...LEVELS4, ganger: gangerLv4 } };
-const LVKEY = (tab) => (D.grade === 2 ? tab : tab + D.grade);   // åk 2 behåller de gamla nycklarna (sparade stjärnor), åk 3 = matte3 …, åk 4 = matte4 …
+const LEVELS = { 1: LEVELS1, 2: { ...UPP, svenska: [...UPP.svenska, ...READ_LEVELS[2]], ganger: gangerLv(5) }, 3: { ...LEVELS3, svenska: [...LEVELS3.svenska, ...READ_LEVELS[3]], ganger: gangerLv(10) }, 4: { ...LEVELS4, ganger: gangerLv4 } };
+const LVKEY = (tab) => (D.grade === 2 ? tab : tab + D.grade);   // åk 2 behåller de gamla nycklarna (sparade stjärnor), åk 1 = matte1 …, åk 3 = matte3 …, åk 4 = matte4 …
 const levelOf = (tab) => { const L = LEVELS[D.grade][tab], key = LVKEY(tab), i = Math.max(1, Math.min(L.length, D.lvl[key] | 0 || 1)); return { L, i, lv: L[i - 1], key }; };
 const starsHtml = (n) => `<span class="lv-stars" aria-label="${n} av 3 stjärnor">${[0, 1, 2].map((k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span>`;
 function levelsDialog() {
@@ -2192,6 +2236,7 @@ function speak(s, lang = 'sv-SE') { try { if (!('speechSynthesis' in window)) re
 
 // ================= start =================
 const hasSave = load();
+tabNamn();
 if (KLASS !== '2B') BG.klass = paintClass();
 if (hasSave) grantWorn(ME.look);
 lockWardrobe(true);
@@ -2225,6 +2270,7 @@ kopplaSkolan({ inflytt: (hem) => { if (P.scene !== 'klass' || P.seated || !ME) r
 kopplaKop({ ge: kronor });
 fit(); buildGrid(); updatePill(); renderBelow();
 vidStart();
+if (hasSave && antalElever() > 1 && !nyssBytt()) elevDialog({ start: true });   // (s7) vem spelar?
 if (hasSave) { saveAvatar(ME); nextChat = performance.now() + 2500; setTimeout(() => teacherSay('VÄLKOMMEN TILLBAKA, {P}!'), 600); const fu = forstaUppdrag(); if (fu) setTimeout(() => { if (P.scene === 'klass' && !P.seated) teacherSay(`DAGENS UPPDRAG: ${fu.toUpperCase()}. TITTA I RYGGSÄCKEN!`); }, 3600); if (veckansOrd()?.ny) setTimeout(() => { if (P.scene === 'klass' && !P.seated) teacherSay('DU HAR FÅTT VECKANS ORD! FÖRHÖRET FINNS PÅ SVENSKAN.'); }, fu ? 12500 : 8000); const jl = julLyser(); if (jl) setTimeout(() => { if (P.scene === 'klass' && !P.seated) teacherSay(`LUCKA ${jl} I JULKALENDERN VÄNTAR PÅ DIG!`); }, fu ? 8000 : 3600); setTimeout(() => { if (!modalUp()) nyheterEnGang(true); }, 1400); }
 else { nySpelare(); nyheterEnGang(false); gradeDialog(startCreator); }
 gcStart(); notisStart(); kopStart();   // (appen 1.3+: Game Center, påminnelserna och köpen – på webben gör de ingenting)
@@ -2244,7 +2290,8 @@ window.__ps = {
   state: () => ({ scene: P.scene, seated: P.seated, x: P.x, y: P.y, stars: STARS, money: G.money, wardrobe: G.wardrobe.length, toys: Object.keys(G.toys || {}).length, storage: G.storage.length, placed: PLACED, floor: FLOOR, shop: SHOP && SHOP.id, ride: RIDE && (RIDE.kind + ':' + (RIDE.st || RIDE.d)), me: ME && ME.name, kid: ME && ME.look.kid, ans: D.q && D.q.opts ? D.q.opts.findIndex((o) => o.value === D.q.ans) : -1, input: inputOf(D.q), typed: D.typed, want: D.q && inputOf(D.q) ? ansText(D.q) : null, grade: D.grade, klass: KLASS, lesson: LES.results.length, panel: !panel.hidden, modal: modalUp(), bubbles: BUBS.map((b) => b.str), cam: camX, npcs: P.scene === 'galleria' && SHOPLIB ? crowdFor(FL()).map((n) => [Math.round(n.x), Math.round(n.y), n.mode]) : [] }),
   give: (n) => { G.money += n; G.save(); updatePill(); }, goScene, walkTo, enterShop, rideUp, rideDown, liftTo: (n) => { P.x = LIFT_X + 13; P.y = GBASE + 9; RIDE = { kind: 'lift', st: 'open', t: 0, to: n }; },
   end: (results) => { LES = { results: results || ['star', 'star', 'star', 'star', 'star'] }; endLesson(); }, lessons: (n) => { LESSONS = n; },   // (tools/betyg-prov.cjs)
-  svara: (ok = true) => answer(null, null, ok),   // (proven: svara rätt eller fel oavsett uppgiftstyp)
+  svara: (ok = true) => answer(null, null, ok),
+  elever, nyElev: () => bytElev('ny'), byt: (i) => { save(); return bytElev(i); }, elevDialog,   // (s7)   // (proven: svara rätt eller fel oavsett uppgiftstyp)
   stars: (n) => { STARS = n; save(); updatePill(); }, sit: () => goSit(), stand: () => { if (P.seated) standUp(); D.rast = false; },   // (tools/utbyggnad-prov.cjs)
   lib: () => !!SHOPLIB, hit, G, cam: (x) => { CAM_OVR = x; }, floor: (n) => { switchFloor(n); P.x = LIFT_X + 13; P.y = GBASE + 12; }, floorW: () => FL().w, lvl: (tab, i) => { D.tab = tab; D.lvl[LVKEY(tab)] = i; LES = { results: [] }; newQ(); }, levels: () => Object.fromEntries(Object.entries(LEVELS[D.grade]).map(([k, L]) => [k, L.length])), grade: (g) => setGrade(g), type: (k) => typeKey(k), q: () => D.q, g: () => D.g && { ...D.g, rects: D.g.rects.slice() }, les: () => ({ ...LES }), plays: () => D.plays, pay: (id) => payFor(id), clk: () => D.clk, read: () => LES.read && { id: LES.read.id, i: LES.read.i, n: LES.read.qs.length, title: LES.read.title }, text: (hl) => openText(false, hl | 0),
 };

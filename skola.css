@@ -121,7 +121,7 @@
 .sf .sk-pay { font-size: var(--f1); line-height: 1; background: #f0d048; border: 2px solid var(--ink); padding: 1px 4px 0; }
 .sf .sk-pay.low { background: #f4d8c8; color: var(--muted); }
 .sf .sk-grade { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0 4px; }
-.sf .sk-gr { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 150px; padding: 14px 22px; }
+.sf .sk-gr { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 120px; padding: 14px 16px; }   /* (s8: fyra årskurser) */
 .sf .sk-gr b { font: var(--f4) var(--head); color: var(--red); line-height: 1; }
 .sf .sk-gr span { font-size: var(--f2); }
 .sf .sk-grade-s { margin: 0 0 4px; gap: 8px; }
@@ -442,3 +442,13 @@
 /* ✏️ Veckans ord (rapporten s4) */
 .sf .sk-ord-text { width: 100%; box-sizing: border-box; font: inherit; font-size: var(--f2); border: 3px solid var(--ink); background: #fff; padding: 6px 8px; resize: vertical; min-height: 120px; }
 @media (max-height: 540px) { .sf .sk-ord-text { min-height: 84px; font-size: 18px; } }
+
+/* 👥 syskonen (rapporten s7) */
+.sf .sk-elever { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; margin: 6px 0; }
+.sf .sk-elev { display: flex; flex-direction: column; align-items: center; gap: 3px; background: #fff; border: 3px solid var(--ink); padding: 8px 6px; font: var(--f2) var(--font); color: var(--ink); cursor: pointer; min-height: 44px; }
+.sf .sk-elev b { font-size: var(--f2); }
+.sf .sk-elev .sk-por { display: flex; align-items: center; justify-content: center; min-height: 72px; font-size: 32px; }
+.sf .sk-elev-nu { background: #fff3c4; box-shadow: inset 0 0 0 3px #e0a92e; }
+.sf .sk-elev:active { transform: translateY(2px); }
+.sf .sk-elev-ta { justify-content: center; flex-wrap: wrap; }
+@media (max-height: 460px) { .sf .sk-elev .sk-por canvas { width: 45px; height: 54px; } .sf .sk-elev .sk-por { min-height: 54px; } .sf .sk-elev { padding: 4px; } }
