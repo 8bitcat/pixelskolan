@@ -1,4 +1,30 @@
-# Överlämning – Pixelskolan: Matte & läxor (2026-12-16)
+# Överlämning – Pixelskolan: Matte & läxor (2026-12-17)
+
+## 17 dec: hela rapporten är genomförd (29 av 29 förslag; p6 Apple Ads hoppades, kräver Carls ja)
+- **Rapporten:** https://kingensdator.taildec823.ts.net/rapport/pixelskolan/
+- **App Store:** 1.4 (bygge 6) är inskickad, AFTER_APPROVAL (inskick 5a1be185), status WAITING_FOR_REVIEW.
+  - Innehåll: nya App Store-bilder med rubriker (p1), förhandsfilm (p5) och nya texter.
+  - TestFlight: bygge 6 är IN_BETA_TESTING och Carl är INSTALLED.
+  - Appen finns bara i Sverige och Finland (p2). Tillbaka till alla länder utom Kina: `asc-app.mjs lander`.
+- **In-App Event «Jullovskalendern»** (6848756494) väntar på granskning. Länken är `pixelskolan://julkalendern` och händelsen går 20 dec–6 jan.
+- **Självuppdatering 1.6.0 är ute:** årskurs 1 (s8) och syskon (s7). Före den släpptes 1.5.8 (s1–s6, p4, a4–a6) och 1.5.9 (djuplänken p3).
+- **Nytt i koden:**
+  - `elever.js`: syskonen. Importeras före iso.js och byter sparfilerna vid start.
+  - `uppgifter1.js`: åk 1, 51 nivåer.
+  - `minne.js`: rapporten och repetitionerna.
+  - Läxa, julkalender, veckans ord och nivåtest ligger i `utbyggnad.js` och `skola.js`.
+- **Prov:**
+  - `tools/syskon-prov.cjs`: 17 ✓.
+  - `tools/ak1-prov.mjs`: 51 nivåer, 0 fel.
+  - `tools/utbyggnad-prov.cjs`: 40 ✓.
+  - `tools/betyg-prov.cjs`: ALLT GRÖNT.
+  - Alla körs med BASE `http://127.0.0.1:8824/`. Prov-skripten lägger själva till index.html.
+- **Väntar på:**
+  - Apples granskning av 1.4 och av händelsen.
+  - 1.4 innehåller redan självuppdateringen, så 1.6.0 kommer till alla via OTA.
+- **Nästa gång en appversion görs:** App Store-texterna säger «åk 2, 3 och 4». Ändra till 1–4 och nämn syskonen (app/appstore.md).
+
+---
 
 ## 16 dec: ljudfixen
 - **Självuppdatering 1.5.4 är ute:** musiken spelas på iPhone (status 0 från Capacitors filserver, f23ba48). Prov: `tools/ljud-status0-prov.cjs`.
