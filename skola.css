@@ -362,3 +362,8 @@
 .sf #sk-below .btn.sk-lyser { outline: 3px solid var(--gold); outline-offset: 1px; animation: sk-lyser 1s steps(2) infinite; }
 @keyframes sk-lyser { 50% { outline-color: #fff8ec; background: #fff4c7; } }
 @media (prefers-reduced-motion: reduce) { .sf #sk-below .btn.sk-lyser { animation: none; } }
+
+/* hemma (rapporten 17 dec m3): knappen till Möbeljätten i det tomma förrådet och den första möbeln som lyser */
+.sf .dp-empty .sk-till-mobler { display: block; margin-top: 8px; min-height: 36px; width: 100%; }
+.sf #decor-panel .dp-item.sk-lyser { outline: 3px solid var(--gold); outline-offset: -3px; animation: sk-lyser 1s steps(2) infinite; }
+@media (prefers-reduced-motion: reduce) { .sf #decor-panel .dp-item.sk-lyser { animation: none; } }

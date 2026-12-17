@@ -589,9 +589,9 @@ function chalkBoard(t) {
   } else { ch(q.visual.word, bx + 8, by + 15, 2); ch(D.solved ? CLS[q.ans].label : 'VILKEN ORDKLASS?', bx + 8, by + 32, 1, D.solved ? '#f8e878' : '#e8ece4'); }
   if (D.solved) ch('RÄTT!', BOARD.x1 - 5 - textW(SMALL, 'RÄTT!'), by + 4, 1, '#8fe0a2');
 }
-function drawArrow(t) {
-  const bob = reduce ? 0 : (Math.sin(t * 4) > 0 ? 0 : 1), x = SEAT.x, ly = ROWS[SEAT.r] - 46 + bob, w = textW(SMALL, 'LEDIG') + 6;
-  fill(x - (w >> 1), ly, w, 9, '#17151a'); ctxText(ctx, SMALL, 'LEDIG', x - (w >> 1) + 3, ly + 2, '#ffd23f');
+function drawArrow(t, x = SEAT.x, y0 = ROWS[SEAT.r] - 46, label = 'LEDIG') {
+  const bob = reduce ? 0 : (Math.sin(t * 4) > 0 ? 0 : 1), ly = y0 + bob, w = textW(SMALL, label) + 6;
+  fill(x - (w >> 1), ly, w, 9, '#17151a'); ctxText(ctx, SMALL, label, x - (w >> 1) + 3, ly + 2, '#ffd23f');
   const ay = ly + 11; [[-1, 3], [-1, 3], [-3, 7], [-2, 5], [-1, 3], [0, 1]].forEach(([dx, w2], i) => { fill(x + dx - 1, ay + i, w2 + 2, 1, '#5a3a08'); });
   [[-1, 3], [-1, 3], [-3, 7], [-2, 5], [-1, 3], [0, 1]].forEach(([dx, w2], i) => fill(x + dx, ay + i, w2, 1, i < 2 ? '#ffe27a' : '#ffd23f'));
 }
@@ -1003,6 +1003,8 @@ function draw(now) {
   if (sc === 'klass' && !D.rast && ME) drawArrow(t);
   if (sc === 'galleria' && !SHOPLIB) { const s = 'GALLERIAN ÖPPNAR …', w = textW(SMALL, s) + 8; fill(camX + (W - w >> 1), 100, w, 11, '#17151a'); ctxText(ctx, SMALL, s, camX + (W - w >> 1) + 4, 103, '#ffd23f'); }
   if (sc === 'galleria' && hover?.label && mouse && !RIDE) { const s = hover.label, w = textW(SMALL, s) + 6, lx = Math.max(camX + 2, Math.min(camX + W - w - 2, Math.round(mouse[0] - w / 2))); fill(lx, Math.max(2, Math.round(mouse[1]) - 16), w, 9, '#17151a'); ctxText(ctx, SMALL, s, lx + 3, Math.max(2, Math.round(mouse[1]) - 16) + 2, '#ffd23f'); }
+  // första möbeln (rapporten 17 dec m3): en pil visar var den kan stå, tills man har ställt ut något
+  if (sc === 'hem' && placing != null && !PLACED.length && G.storage[placing]) { const wall = isWallFurn(G.storage[placing].k); drawArrow(t, 200, wall ? 34 : 128, wall ? 'PÅ VÄGGEN' : 'PÅ GOLVET'); }
   if (sc === 'hem' && placing != null && mouse && SHOPLIB) {
     const it = G.storage[placing], a = it && furnOf(it);
     if (a) { const x = Math.round(mouse[0] - a.sw / 2), y = Math.round(mouse[1] + (isWallFurn(it.k) ? a.sh / 2 : 0)); ctx.globalAlpha = canPlace(it, x, y) ? 0.65 : 0.25; SHOPLIB.room.drawArt(ctx, a, x, y - a.sh); ctx.globalAlpha = 1; }
@@ -1535,9 +1537,11 @@ function homeStore() {
   if (P.scene !== 'hem' || SHOP) { homePanel.hidden = true; return; }
   const store = SHOPLIB ? G.storage : [];
   const nm = (it) => esc(SHOPLIB.room.nameOf(it.k));
-  homePanel.innerHTML = `<div class="dp-head">Förrådet</div><div id="decor-storage">${store.length ? store.map((it, i) => `<button type="button" class="dp-item${placing === i ? ' on' : ''}" data-place="${i}"><span class="sk-ico" data-ico="${i}"></span><span>${nm(it)}<small>${placing === i ? (isWallFurn(it.k) ? 'klicka på väggen' : 'klicka på golvet') : 'ställ ut'}</small></span></button>`).join('') : `<div class="dp-empty">${SHOPLIB ? 'Tomt. Möbler från Möbeljätten i gallerian hamnar här.' : 'Laddar …'}</div>`}</div>${PLACED.length ? '<div class="dp-foot"><small>Klicka på en möbel i rummet för att flytta den.</small></div>' : ''}`;
+  homePanel.innerHTML = `<div class="dp-head">Förrådet</div><div id="decor-storage">${store.length ? store.map((it, i) => `<button type="button" class="dp-item${placing === i ? ' on' : ''}" data-place="${i}"><span class="sk-ico" data-ico="${i}"></span><span>${nm(it)}<small>${placing === i ? (isWallFurn(it.k) ? 'klicka på väggen' : 'klicka på golvet') : 'ställ ut'}</small></span></button>`).join('') : `<div class="dp-empty">${SHOPLIB ? 'Tomt. Köp en möbel i Möbeljätten, så hamnar den här.<button type="button" class="btn btn-small btn-go sk-till-mobler" data-mobler>🛋️ Till Möbeljätten</button>' : 'Laddar …'}</div>`}</div>${PLACED.length ? '<div class="dp-foot"><small>Klicka på en möbel i rummet för att flytta den.</small></div>' : ''}`;
   homePanel.querySelectorAll('[data-ico]').forEach((s) => s.append(furnIcon(store[+s.dataset.ico])));
   homePanel.querySelectorAll('[data-place]').forEach((b) => (b.onclick = () => { const i = +b.dataset.place; placing = placing === i ? null : i; homeStore(); }));
+  homePanel.querySelector('[data-mobler]')?.addEventListener('click', () => enterShop('mobler'));
+  if (store.length && !PLACED.length && placing == null) homePanel.querySelector('[data-place="0"]')?.classList.add('sk-lyser');   // (m3: första möbeln lyser)
   homePanel.hidden = false;
 }
 function canPlace(it, x, y) {
