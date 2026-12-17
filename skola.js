@@ -1210,6 +1210,28 @@ window.addEventListener('keydown', (e) => {
   e.preventDefault();
 });
 const starIco = '<span class="sk-star" aria-label="stjärnor"></span>';
+// rasten (rapporten 17 dec a3): stjärnorna tänds en i taget med ett ljud, kronorna räknas upp och flyger till plånboken
+function rastFirande(m, kr) {
+  if (reduce || !m) return;
+  const stj = [...m.querySelectorAll('.dlg-body .lv-stars i.on')], b = m.querySelector('.sk-kr-rakna');
+  stj.forEach((i) => i.classList.remove('on'));
+  stj.forEach((i, k) => setTimeout(() => { if (!i.isConnected) return; i.classList.add('on', 'pop'); play('coin'); }, 350 + k * 380));
+  const start = 350 + stj.length * 380 + 150;
+  if (!b || !kr) return;
+  b.textContent = fmt(0);
+  setTimeout(() => {
+    const t0 = performance.now(), D_MS = 700;
+    const steg = (now) => { if (!b.isConnected) return; const f = Math.min(1, (now - t0) / D_MS); b.textContent = fmt(Math.round(kr * f / 10) * 10); if (f < 1) requestAnimationFrame(steg); else flygKronor(b, kr); };
+    requestAnimationFrame(steg);
+  }, start);
+}
+function flygKronor(fran, kr) {
+  const mal = $('sk-kr'); if (!mal || !fran.isConnected) return;
+  const a = fran.getBoundingClientRect(), z = mal.getBoundingClientRect(), el = document.createElement('span');
+  el.className = 'sk-flyg sk-flyg-kr'; el.textContent = `+${fmt(kr)}`; $('sf').append(el);
+  const an = el.animate([{ transform: `translate(${a.left}px, ${a.top}px) scale(1.2)`, opacity: 1 }, { transform: `translate(${z.left}px, ${z.top}px) scale(.8)`, opacity: .9 }], { duration: 700, easing: 'ease-in' });
+  an.onfinish = () => { el.remove(); play('buy'); const pill = $('sk-pill'); pill?.classList.remove('sk-pill-pop'); void pill?.offsetWidth; pill?.classList.add('sk-pill-pop'); };
+}
 function endLesson() {
   guideHandelse('lektion');
   const firstTry = LES.results.filter((r) => r === 'star').length, earned = 1 + (firstTry >= 3 ? 1 : 0) + (firstTry === 5 ? 1 : 0);
@@ -1226,13 +1248,14 @@ function endLesson() {
   panel.hidden = true;
   teacherSay(`RAST! DU FICK ${earned} ${earned > 1 ? 'STJÄRNOR' : 'STJÄRNA'}, {P}.`);
   setTimeout(() => kidSay(rnd(0, 2), pick(RAST_LINES)), 1200);
-  openModal('🔔 Rast!', `<div class="who"><div class="sk-face"></div><div><p class="sk-big">${firstTry} av 5 rätt på första försöket.</p><p>Du fick <b>${earned} ${starIco}</b>${setupStars ? ` och <b>${setupStars} ${starIco}</b> till för att du ställde upp rätt` : ''}. Varje stjärna blir ${per} kr: <b>${fmt(kr)}</b> i plånboken. Nu har du ${fmt(G.money)}.</p>${payNote(per)}<p>Nivå ${li}, ${esc(L[li - 1].name)}: ${starsHtml(bk[li])}${better ? ' <b>Nytt rekord!</b>' : ''}</p>${raderHtml(rader)}${fragaNu(LESSONS) ? fragaHtml() : ''}<p class="sp">Galleria Stjärnan ligger bakom den blå dörren bredvid ${esc(TEACHER.name)}: kläder, skor, leksaker och möbler på tre våningar.</p></div></div>`, [
+  openModal('🔔 Rast!', `<div class="who"><div class="sk-face"></div><div><p class="sk-big">${firstTry} av 5 rätt på första försöket.</p><p>Du fick <b>${earned} ${starIco}</b>${setupStars ? ` och <b>${setupStars} ${starIco}</b> till för att du ställde upp rätt` : ''}. Varje stjärna blir ${per} kr: <b class="sk-kr-rakna">${fmt(kr)}</b> i plånboken. Nu har du ${fmt(G.money)}.</p>${payNote(per)}<p>Nivå ${li}, ${esc(L[li - 1].name)}: ${starsHtml(bk[li])}${better ? ' <b>Nytt rekord!</b>' : ''}</p>${raderHtml(rader)}${fragaNu(LESSONS) ? fragaHtml() : ''}<p class="sp">Galleria Stjärnan ligger bakom den blå dörren bredvid ${esc(TEACHER.name)}: kläder, skor, leksaker och möbler på tre våningar.</p></div></div>`, [
     { label: 'En lektion till', onClick: () => { closeModal(); D.rast = false; LES = { results: [] }; newQ(); teacherSay('EN LEKTION TILL? VAD BRA, {P}!'); } },
     ...(li < L.length ? [{ label: `Nästa nivå: ${L[li].name}`, onClick: () => { closeModal(); D.rast = false; D.lvl[key] = li + 1; save(); LES = { results: [] }; newQ(); teacherSay(`NIVÅ ${li + 1}: ${L[li].name.toUpperCase()}!`); } }] : []),
     { label: 'Gå till gallerian', cls: 'btn-go', onClick: () => { closeModal(); standUp(); goGalleria(); } },
   ]);
   const face = document.querySelector('#modal .sk-face'); if (face) face.append(portrait(myLook(), '#d8cdb8'));
   const m = document.getElementById('modal');
+  rastFirande(m, kr);
   // frågan om påminnelser (rapporten 17 dec, u2): ligger fast ovanför knapparna, så att den syns utan att rulla på en låg skärm
   const fr = m?.querySelector('.dlg-body .sk-notisfraga'), fot = m?.querySelector('.dlg > .dlg-foot');
   if (fr && fot) { fr.classList.add('sk-notis-fast'); fot.before(fr); }
