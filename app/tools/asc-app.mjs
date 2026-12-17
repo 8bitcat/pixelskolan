@@ -9,6 +9,7 @@
 //   node app/tools/asc-app.mjs granskning  App Review-noterna (kontakten står kvar)
 //   node app/tools/asc-app.mjs bygge [--bygge N]   koppla bygget (senaste VALID med appens version, eller nummer N)
 //   node app/tools/asc-app.mjs lander      tillgänglig överallt utom Kina (CHN blockerar inskick), nya länder automatiskt
+//   node app/tools/asc-app.mjs lander --bara SWE,FIN   bara de länderna (rapporten 17 dec p2: appen är bara på svenska)
 //   node app/tools/asc-app.mjs skicka      Add for Review med köpen och eventet i samma inskick, AFTER_APPROVAL
 //                                          (Carl 2026-12-13: inskick utan att fråga). Priset ändras aldrig här.
 import fs from 'fs';
@@ -22,7 +23,7 @@ const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const APP_ID = '6821125548', LOC = 'sv';
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
-const MED_VARDE = new Set(['--version', '--bygge']);
+const MED_VARDE = new Set(['--version', '--bygge', '--bara']);
 const cmd = args.find((a, i) => !a.startsWith('--') && !MED_VARDE.has(args[i - 1])) || 'koll';
 
 const key = fs.readFileSync(KEYFILE, 'utf8');
@@ -199,6 +200,17 @@ async function lander() {
     const ids = (await alla('/v1/territories?limit=200')).map((t) => t.id);
     await call('POST', '/v2/appAvailabilities', { data: { type: 'appAvailabilities', attributes: { availableInNewTerritories: true }, relationships: { app: rel('apps', APP_ID), territoryAvailabilities: { data: ids.map((t) => ({ type: 'territoryAvailabilities', id: '${' + t + '}' })) } } }, included: ids.map((t) => ({ type: 'territoryAvailabilities', id: '${' + t + '}', attributes: { available: t !== 'CHN' }, relationships: { territory: rel('territories', t) } })) });
     console.log(`✓ tillgänglig i ${ids.length - 1} länder, inte Kina`); return;
+  }
+  const bara = opt('bara', '').split(',').map((x) => x.trim().toUpperCase()).filter(Boolean);
+  if (bara.length) {   // ett anrop i taget (nyckeln delas av alla sessioner), bara de som behöver ändras
+    let n = 0;
+    for (const t of ta) {
+      const id = t.relationships?.territory?.data?.id, ska = bara.includes(id);
+      if (!!t.attributes.available === ska) continue;
+      await call('PATCH', `/v1/territoryAvailabilities/${t.id}`, { data: { type: 'territoryAvailabilities', id: t.id, attributes: { available: ska } } }); n++;
+    }
+    const nu = (await alla(`/v2/appAvailabilities/${APP_ID}/territoryAvailabilities?include=territory&limit=200`)).filter((t) => t.attributes.available).map((t) => t.relationships?.territory?.data?.id);
+    console.log(`✓ ${n} länder ändrade, tillgänglig nu i: ${nu.join(' ')}`); return;
   }
   const kina = ta.find((t) => t.relationships?.territory?.data?.id === 'CHN');
   if (kina?.attributes?.available) { await call('PATCH', `/v1/territoryAvailabilities/${kina.id}`, { data: { type: 'territoryAvailabilities', id: kina.id, attributes: { available: false } } }); console.log('✓ Kina avstängt'); }
