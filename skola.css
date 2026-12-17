@@ -333,3 +333,27 @@
   .sf .sk-lv > :nth-child(3) { grid-column: 2; grid-row: 2; }
   .sf .sk-lv .sk-pay { grid-column: 3; grid-row: 2; justify-self: start; }
 }
+
+/* Din klass (rapporten 17 dec m1): «Döp klassen»-raden, och på låga skärmar figuren till vänster och årskurs/klass till höger */
+.sf .sk-dop { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 10px 0 0; }
+.sf .sk-dop .btn { min-height: 36px; }
+.sf .sk-dop .sp { font-size: var(--f1); color: var(--muted); }
+@media (max-height: 540px) {
+  .sf .sk-klassruta > .dlg-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; align-content: start; }
+  .sf .sk-klassruta > .dlg-body > .sk-me { grid-column: 1; grid-row: 1 / span 2; align-self: start; margin: 0; }
+  .sf .sk-klassruta > .dlg-body > .sk-dop { grid-column: 1 !important; grid-row: 3 / span 2; align-self: start; }
+  .sf .sk-klassruta > .dlg-body > :nth-child(n+2):nth-child(-n+5) { grid-column: 2; align-self: start; }
+  .sf .sk-klassruta > .dlg-body > :nth-child(n+6) { grid-column: 1 / -1; }
+  .sf .sk-klassruta .sk-lbl { margin-top: 0; }
+  .sf .sk-klassruta .sk-grade { gap: 6px; flex-wrap: nowrap; }
+  .sf .sk-klassruta .sk-grade .btn { padding: 4px 8px; font-size: 16px; min-height: 40px; }
+  .sf .sk-klassruta .sk-lbl { font-size: 16px; margin-bottom: 4px; }
+  .sf .sk-klassruta .sk-klass input { font-size: 24px; padding: 2px 8px; width: 5em; }
+  .sf .sk-klassruta .sk-kid { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; gap: 4px 6px; padding: 4px; align-items: center; }
+  .sf .sk-klassruta .sk-kid .sk-por { grid-row: 1 / span 2; }
+  .sf .sk-klassruta .sk-kid .sk-por canvas { width: 40px; height: 48px; }
+  .sf .sk-klassruta .sk-kid input { font-size: 15px; }
+  .sf .sk-klassruta .sk-kid .sk-btns { display: flex; gap: 4px; }
+  .sf .sk-klassruta .sk-class { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+  .sf .sk-klassruta .sk-klass .sp { font-size: var(--f1); line-height: 1.2; }
+}

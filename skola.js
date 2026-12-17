@@ -1684,6 +1684,8 @@ function startCreator() {
   saveAvatar(newAv('', kidLook())); lockWardrobe(false);
   openAvatarEditor({ onDone: (av) => { ME = cleanAvatar(av); grantWorn(ME.look); lockWardrobe(true); lookChanged(); classDialog(); }, onCancel: () => { if (!ME) startCreator(); } });
 }
+// Din klass (rapporten 17 dec m1): fröken och kompisarna ligger under «✏️ Döp klassen», så att rutan är kort första gången
+let DOP_OPPEN = false;
 function classDialog() {
   const card = (av, i, role) => `<div class="sk-kid"><div class="sk-por" data-por="${i}"></div><input type="text" maxlength="${role === 't' ? 16 : 12}" value="${esc(av.name)}" data-name="${i}" aria-label="${role === 't' ? 'Frökens namn' : `Klasskompis ${i + 1}`}" autocomplete="off" spellcheck="false"><div class="sk-btns"><button type="button" class="btn btn-small" data-edit="${i}">Ändra</button><button type="button" class="btn btn-small" data-rand="${i}">Slumpa</button></div></div>`;
   const dlg = openModal('🏫 Din klass', `<div class="sk-me"><div class="sk-por" data-por="me"></div><div><div class="sk-lbl">Din figur</div><p class="sk-big">${esc(ME?.name || '')}</p>
@@ -1692,13 +1694,14 @@ function classDialog() {
     <div class="sk-grade sk-grade-s">${[2, 3, 4].map((g) => `<button type="button" class="btn${g === D.grade ? ' btn-gold' : ''}" data-grade="${g}">Årskurs ${g}${g === 4 ? nyttMarke('ak4') : ''}</button>`).join('')}</div>
     <div class="sk-lbl">Vilken klass går du i?</div>
     <div class="sk-klass"><input type="text" maxlength="4" value="${esc(KLASS)}" data-klass aria-label="Din klass" autocomplete="off" spellcheck="false" autocapitalize="characters"><span class="sp">Till exempel 3A eller 2B. Det står på dörren och på tavlan.</span></div>
-    <p class="sp">Döp fröken och klasskompisarna. Ändra öppnar samma figurskapare som för din egen figur.</p>
+    ${DOP_OPPEN ? `<p class="sp sk-dop-text">Döp fröken och klasskompisarna. Ändra öppnar samma figurskapare som för din egen figur.</p>
     <div class="sk-lbl">Fröken</div><div class="sk-class">${card(TEACHER, 't', 't')}</div>
-    <div class="sk-lbl">Klasskompisar</div><div class="sk-class">${CLASS.map((k, i) => card(k, i, 'k')).join('')}</div>`, [
-    { label: '↺ Gör om figuren', onClick: () => redoFigure() },
-    { label: 'Börja skolan', cls: 'btn-go', onClick: () => startSchool() },
+    <div class="sk-lbl">Klasskompisar</div><div class="sk-class">${CLASS.map((k, i) => card(k, i, 'k')).join('')}</div>`
+    : `<p class="sk-dop"><button type="button" class="btn btn-small" data-dop>✏️ Döp klassen</button> <span class="sp">Fröken och klasskompisarna – det kan du göra sen.</span></p>`}`, [
+    { label: 'Börja skolan', cls: 'btn-go', onClick: () => { DOP_OPPEN = false; startSchool(); } },
   ], { closable: false });
-  dlg.classList.add('dlg-furn');
+  dlg.classList.add('dlg-furn', 'sk-klassruta');
+  dlg.querySelector('[data-dop]')?.addEventListener('click', () => { DOP_OPPEN = true; classDialog(); setTimeout(() => document.querySelector('#modal .sk-dop-text')?.scrollIntoView({ block: 'start' }), 30); });
   const avOf = (i) => (i === 't' ? TEACHER : i === 'me' ? ME : CLASS[+i]);
   dlg.querySelectorAll('[data-grade]').forEach((b) => (b.onclick = () => setGrade(+b.dataset.grade)));
   dlg.querySelector('[data-me="edit"]').onclick = () => editPlayer(() => classDialog());
