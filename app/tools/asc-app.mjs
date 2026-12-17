@@ -7,6 +7,8 @@
 //   node app/tools/asc-app.mjs version     beskrivning, nyckelord, promo, Nyheter, URL:er (sv)
 //   node app/tools/asc-app.mjs bilder [--om]   app/store/staende/iphone-N.png → APP_IPHONE_61, ipad-N.png → APP_IPAD_PRO_3GEN_129
 //   node app/tools/asc-app.mjs granskning  App Review-noterna (kontakten står kvar)
+//   node app/tools/asc-app.mjs forhand app/store/film/forhand-1.4.mp4 [--om]   förhandsfilm IPHONE_65 (1920×886 liggande, 15–30 s)
+//   node app/tools/asc-app.mjs forhandkoll   läget för förhandsfilmerna
 //   node app/tools/asc-app.mjs bygge [--bygge N]   koppla bygget (senaste VALID med appens version, eller nummer N)
 //   node app/tools/asc-app.mjs lander      tillgänglig överallt utom Kina (CHN blockerar inskick), nya länder automatiskt
 //   node app/tools/asc-app.mjs lander --bara SWE,FIN   bara de länderna (rapporten 17 dec p2: appen är bara på svenska)
@@ -248,6 +250,42 @@ async function skicka() {
   console.log(`✓ inskickad till App Review: ${v.attributes.versionString} med bygge ${b.data.attributes.version} (inskick ${rs.id}, AFTER_APPROVAL)`);
 }
 
-const K = { koll, nyversion, info, version, bilder, granskning, bygge, lander, skicka };
+// förhandsfilm (App Preview, rapporten 17 dec p5) – kopierad från santa-surfer, liggande 1920×886 (iPhone 6,5")
+async function forhand() {
+  const fil = args.find((a, i) => i > 0 && !a.startsWith('--') && a !== cmd);
+  if (!fil || !fs.existsSync(fil)) throw new Error('ange filen: node app/tools/asc-app.mjs forhand <fil.mp4>');
+  const v = await versionAv();
+  const buf = fs.readFileSync(fil), fileName = path.basename(fil), md5 = crypto.createHash('md5').update(buf).digest('hex');
+  for (const l of await alla(`/v1/appStoreVersions/${v.id}/appStoreVersionLocalizations`)) {
+    const sets = await alla(`/v1/appStoreVersionLocalizations/${l.id}/appPreviewSets`);
+    let set = sets.find((x) => x.attributes.previewType === 'IPHONE_65');
+    if (!set) set = (await call('POST', '/v1/appPreviewSets', { data: { type: 'appPreviewSets', attributes: { previewType: 'IPHONE_65' }, relationships: { appStoreVersionLocalization: rel('appStoreVersionLocalizations', l.id) } } })).data;
+    const gamla = await alla(`/v1/appPreviewSets/${set.id}/appPreviews`);
+    if (gamla.length && !args.includes('--om')) { console.log(`- ${l.attributes.locale}: förhandsfilm finns redan (--om byter)`); continue; }
+    for (const g of gamla) await call('DELETE', `/v1/appPreviews/${g.id}`);
+    const r = await call('POST', '/v1/appPreviews', { data: { type: 'appPreviews', attributes: { fileName, fileSize: buf.length, mimeType: 'video/mp4', previewFrameTimeCode: '00:00:04:00' }, relationships: { appPreviewSet: rel('appPreviewSets', set.id) } } });
+    for (const op of r.data.attributes.uploadOperations) {
+      const h = {}; for (const x of op.requestHeaders) h[x.name] = x.value;
+      const u = await fetch(op.url, { method: op.method, headers: h, body: buf.subarray(op.offset, op.offset + op.length) });
+      if (!u.ok) throw new Error(`uppladdningen: ${u.status} ${await u.text()}`);
+    }
+    await call('PATCH', `/v1/appPreviews/${r.data.id}`, { data: { type: 'appPreviews', id: r.data.id, attributes: { uploaded: true, sourceFileChecksum: md5 } } });
+    console.log(`✓ ${l.attributes.locale}: förhandsfilm uppladdad (${(buf.length / 1e6).toFixed(1)} MB), Apple bearbetar den`);
+  }
+}
+async function forhandkoll() {
+  const v = await versionAv(), rakna = {};
+  for (const l of await alla(`/v1/appStoreVersions/${v.id}/appStoreVersionLocalizations`)) {
+    for (const st of await alla(`/v1/appStoreVersionLocalizations/${l.id}/appPreviewSets`)) {
+      for (const pv of await alla(`/v1/appPreviewSets/${st.id}/appPreviews`)) {
+        const t = pv.attributes.assetDeliveryState?.state || '?'; rakna[t] = (rakna[t] || 0) + 1;
+        if (t !== 'COMPLETE') console.log(`  ${l.attributes.locale} ${pv.attributes.fileName}: ${t} ${JSON.stringify(pv.attributes.assetDeliveryState?.errors || [])}`);
+      }
+    }
+  }
+  console.log(`förhandsfilmer: ${JSON.stringify(rakna)}`);
+}
+
+const K = { koll, nyversion, info, version, bilder, granskning, bygge, lander, skicka, forhand, forhandkoll };
 if (!K[cmd]) { console.log('okänt kommando', cmd, '–', Object.keys(K).join(' ')); process.exit(1); }
 await K[cmd]();

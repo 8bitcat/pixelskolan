@@ -24,7 +24,7 @@ multiplikation,plus,minus,stavning,läsa,läsförståelse,lågstadiet,räkna,lä
 
 **Promotional Text**
 ```
-Nytt: Årskurs 4 med 59 nivåer, klassens husdjur, klistermärken och dagliga uppdrag. Gångertabellen, klockan och läsförståelse som i läxan – utan reklam och konton.
+Nytt: jullovskalendern, veckans ord som stavningsförhör, veckans läxa och en rapport till föräldrarna. Gångertabellen och klockan som i läxan, utan reklam.
 ```
 
 **Description**
@@ -52,15 +52,19 @@ Dagliga uppdrag, ett klistermärkesalbum med 24 märken, sex husdjur som flyttar
 DIN EGEN FIGUR OCH KLASS
 Gör din figur och döp fröken och klasskompisarna – de dyker upp i berättelserna på tavlan. Möblerna du köper ställer du ut i ditt eget rum.
 
+VECKANS ORD, LÄXA OCH RAPPORT
+Skriv in veckans stavningsord, så läser fröken upp dem och barnet skriver. Välj veckans läxa, som blir dagens första uppdrag. Veckans rapport visar lektioner, minuter, nivåer och vad som blev fel flest gånger, och fröken tar upp felen igen nästa lektion. Ett nivåtest väljer rätt nivå i varje ämne.
+
 FÖR FÖRÄLDRAR
 Ingen reklam, inga konton och ingen chatt. Allt lärande är gratis. Frivilliga extrapaket (spelpengar och saker att pynta med) finns bara på föräldrasidan, bakom en spärr som bara vuxna klarar – inget i spelet ber barnet att köpa. Påminnelser att träna slår du på eller av där. Allt sparas på enheten, och appen fungerar utan internet.
 ```
 
 **What's New**
 ```
-• Händelsen «Årskurs 4 öppnar» i App Store öppnar nu appen direkt och visar allt nytt i årskurs 4.
-• Årskurs 4 – 59 nivåer: decimaltal, bråk, procent, area, ekvationer, tabellerna 6–12, tempus, ordspråk, Norden och planeterna.
-• Ryggsäcken med dagliga uppdrag, klistermärken, kritor och klassens husdjur.
+• Jullovskalendern: en lucka om dagen 20 december–6 januari, med en uppgift och ett klistermärke.
+• Veckans ord: skriv in stavningsorden, fröken läser upp dem och barnet skriver.
+• Veckans läxa och veckans rapport på föräldrasidan, och fröken tar upp det som blev fel igen.
+• Nivåtest, en guide där barnet trycker på de riktiga knapparna, och rätt svar och rasten firas.
 ```
 
 **Support URL**
@@ -75,22 +79,23 @@ https://8bitcat.github.io/pixelskolan/
 
 **Notes**
 ```
-Hello, and thank you for reviewing Pixelskolan.
+Hello, thank you for reviewing Pixelskolan.
 
 Pixelskolan ("the pixel school") is a free school game in Swedish for children in grades 2 to 4 (ages 8–10). The player chooses grade 2, 3 or 4, creates a character, sits down at a desk and solves tasks on the blackboard: maths, multiplication tables, telling the time, Swedish, English, and science and social studies, following the Swedish national curriculum (Lgr22). Answers are typed with buttons inside the app. Five tasks give a break, and the stars earned become in-game money for a pixel-art shopping mall with clothes, toys and furniture for the player's room.
 
 HOW TO USE IT
-No login or setup. Tap "Årskurs 4" (grade 4), create a character and tap "Spara" (save), then "Börja skolan" (start school). A short guide ("Guiden", 6 steps) appears; tap "Hoppa över" (skip) or "Nästa" (next). Tap the free desk marked "LEDIG" to start a lesson. Type the answer with the buttons and tap the green "Klar" (done). After five tasks, tap "Gå till gallerian" to visit the mall.
+No login or setup. Tap "Årskurs 4" (grade 4), create a character and tap "Spara" (save), then "Börja skolan" (start school). A short guide ("Guiden") highlights the real buttons one at a time (tap the highlighted button to continue, or "Hoppa över" to skip). Tap the free desk marked "LEDIG" to start a lesson. Type the answer with the buttons and tap the green "Klar" (done). After five tasks, tap "Gå till gallerian" to visit the mall.
 
-NEW IN 1.3.1
-- The In-App Event "Årskurs 4 öppnar" now deep-links into the app (URL scheme pixelskolan://arskurs4). Opening the link shows the "Nytt i Pixelskolan" window about grade 4 (for players who already have a character; a new player first picks a grade, where grade 4 is marked NYTT).
+NEW IN 1.4
+- The In-App Event "Jullovskalendern" (Christmas holiday calendar, 20 Dec–6 Jan) deep-links to pixelskolan://julkalendern, which opens the calendar in the classroom (players with a character). The calendar button "Julkalendern" is only shown 20 Dec–6 Jan; each day's door opens with a quiz question and gives a sticker.
+- Parents page ("?" → "För föräldrar"): "Veckans rapport" (weekly report, read-only, stored on the device), and behind the parental gate "Veckans ord" (the parent types this week's spelling words; the teacher reads them aloud with the built-in text-to-speech voice and the child types them), "Veckans läxa" (the parent picks a subject and level as today's first mission) and "Betygsätt och tipsa" (a link to rate the app in the App Store, and a button that opens the standard iOS share sheet with the App Store link so a parent can tell another parent). The share button is only behind the parental gate only.
+- A level test ("Nivåtest", 10 tasks) offered once, and always available under "Nivåer".
 
-NEW IN 1.3
-- Grade 4 (59 new levels), a backpack ("Ryggsäcken" button) with daily missions, a sticker album, classroom pets unlocked by stars, chalk colours and 12 achievements.
-- Game Center: a leaderboard (most stars) and 12 achievements. Sign-in is the standard Game Center prompt; the game never waits for it.
-- Local notifications: after the second lesson the break window asks "Vill du att Pixelskolan påminner dig om att träna?" (Ja tack / Nej tack). If yes, at most one local reminder a day at 16:00, two days and five days after the last play. They can be turned off on the parents page. No push server.
-- In-app purchases, ONLY for parents: tap "?" outside a lesson → "För föräldrar" → "Extrapaket". A parental gate asks for the product of two two-digit numbers (e.g. 14 · 17); type it and tap "Fortsätt". Four products: Startpaketet, Fyrans paket, Allt-paketet (non-consumable) and Pengapåse (consumable). They give in-game money and cosmetics (a cat pet, chalk colours); all learning content is free and nothing in the game asks the child to buy. "Återställ köp" (Restore Purchases) is in the same window.
-- The page for parents (since 1.2) has a button "Fler spel" that lists our other apps rated 4+ (App Store links). Since 15 Dec 2026 that list is behind the same parental gate as the purchases (product of two two-digit numbers); it is never shown during a lesson. The app has no share function. The app may ask for a rating with Apple's standard review prompt after a finished lesson, after a few weeks of use.
+EARLIER FEATURES (1.3–1.3.1)
+- Grade 4, a backpack ("Ryggsäcken") with daily missions, stickers, pets and chalk colours. Game Center leaderboard and 12 achievements (standard sign-in, the game never waits for it).
+- Local notifications: after the second lesson the break window asks whether to get reminders (Ja tack / Nej tack); at most one a day at 16:00. No push server.
+- In-app purchases, ONLY for parents: "?" → "För föräldrar" → "Extrapaket", behind the parental gate (product of two two-digit numbers, e.g. 14 · 17, then "Fortsätt"). Startpaketet, Fyrans paket, Allt-paketet (non-consumable) and Pengapåse (consumable): in-game money and cosmetics only. All learning is free and nothing asks the child to buy. "Återställ köp" is in the same window.
+- "Fler spel" on the parents page lists our other 4+ apps, behind the same gate. Since 1.4 the only share function is the parent's "Tipsa en annan förälder" behind the gate (standard iOS share sheet). The app may show Apple's standard review prompt after a lesson, after a few weeks of use.
 
 DATA AND SERVICES
 The app has no accounts, no login, no chat and no content shared between users, no advertising and no analytics. In-app purchases only behind the parental gate described above. All progress is stored on the device only, and the app works offline. The game content can update itself from our own GitHub Pages site (8bitcat.github.io/pixelskolan). "Läs upp" (read aloud) uses the device's built-in text-to-speech voice. No personal data is collected (privacy policy: https://8bitcat.github.io/pixelskolan/integritet.html).
