@@ -29,7 +29,7 @@ import { djuplankStart } from './djuplank.js';
 import { gcStart } from './gamecenter.js';
 import { notisStart, fragaNu, fragaHtml, kopplaFraga, notiserPa, slaPa, slaAv, notiserFinns } from './notiser.js';
 import { kopStart, kopplaKop, butikFinns, oppnaExtrapaket } from './kop.js';
-import { visaGuide, guideForstaGangen } from './guide.js';
+import { visaGuide, guideForstaGangen, guideHandelse } from './guide.js';
 
 const W = 384, H = 216, WALL_Y = 92;
 // i iOS-appen (Capacitor) finns ingen tillbakaknapp: länkar ut ur spelet visas inte där
@@ -1051,7 +1051,7 @@ panel.addEventListener('click', (e) => {
   else if (b.dataset.sp === 'stand') { standUp(); teacherSay('VI SES SNART, {P}!'); }
 });
 function goSit() { if (P.scene !== 'klass' || P.seated || !ME) return; walkTo(SEAT.ax, SEAT.ay, () => { if (near(SEAT.ax, SEAT.ay)) sitDown(); }); }
-function sitDown() { P.seated = true; P.path = []; D.rast = false; doorGlow = LESSONS > 0; LES = { results: [] }; fadeT = performance.now(); newQ(); measureVis(true); teacherSay(`HEJ {P}! VI BÖRJAR MED ${TABNAME[D.tab]}.`); renderBelow(); }
+function sitDown() { guideHandelse('sit'); P.seated = true; P.path = []; D.rast = false; doorGlow = LESSONS > 0; LES = { results: [] }; fadeT = performance.now(); newQ(); measureVis(true); teacherSay(`HEJ {P}! VI BÖRJAR MED ${TABNAME[D.tab]}.`); renderBelow(); }
 function standUp() { if (!P.seated) return; MODE = 'lesson'; DRILL = null; SECRET = null; P.seated = false; P.x = SEAT.ax; P.y = SEAT.ay; P.dir = 'down'; panel.hidden = true; fadeT = performance.now(); renderBelow(); }
 function newQ() {
   let q, n = 0; D.g = null;
@@ -1107,6 +1107,7 @@ function clockTap(x, y) {   // ytterkanten flyttar den långa visaren, mitten de
 }
 function answer(btn, val, ok = val === D.q.ans) {
   if (D.locked) return;
+  guideHandelse('svar');
   if (ok) {
     D.locked = true; D.solved = true; btn?.classList.add('btn-go');
     let line = pick(['RÄTT!', 'BRA JOBBAT!', 'SNYGGT!', 'PRECIS!']), extra = '';
@@ -1172,6 +1173,7 @@ window.addEventListener('keydown', (e) => {
 });
 const starIco = '<span class="sk-star" aria-label="stjärnor"></span>';
 function endLesson() {
+  guideHandelse('lektion');
   const firstTry = LES.results.filter((r) => r === 'star').length, earned = 1 + (firstTry >= 3 ? 1 : 0) + (firstTry === 5 ? 1 : 0);
   const { L, i: li, key } = levelOf(D.tab), bk = (D.best[key] ||= {}), better = earned > (bk[li] | 0);
   const setupStars = LES.setup | 0, id = `${key}:${li}`, per = payFor(id), kr = (earned + setupStars) * per;   // (+ en stjärna per rätt uppställning)
@@ -1737,7 +1739,7 @@ $('sk-below').addEventListener('click', (e) => {
   else if (a === 'class') { if (P.seated) standUp(); classDialog(); }
   else if (a === 'bag') oppnaRyggsack(uppdragKvar() ? 'uppdrag' : 'album');
   else if (a === 'help') openModal('❓ Pixelskolan', `<p>${esc(HELP)}</p><p class="sp">${IN_APP ? 'Allt sparas i appen på den här enheten.' : 'Allt sparas i den här webbläsaren. <a href="plan.html">Om Pixelskolan och planen</a>'}</p>`, [
-    { label: '📖 Guiden', hidden: P.seated, onClick: () => visaGuide(0) },
+    { label: '📖 Guiden', hidden: P.seated, onClick: () => { closeModal(); visaGuide(); } },
     { label: '👪 För föräldrar', hidden: P.seated, onClick: parentsDialog },   // aldrig mitt i en lektion
     { label: 'Okej', cls: 'btn-go', onClick: closeModal },
   ]);

@@ -38,9 +38,9 @@ async function sida(browser, { app = false, grade = 4, init = '', size = { width
     await page.click(`#modal [data-grade="${grade}"]`); await page.waitForTimeout(300);
     await page.fill('#av-name', 'Mira'); await page.click('#modal .av-save'); await page.waitForTimeout(300); await page.click('#modal .dlg-foot .btn-go'); await page.waitForTimeout(1400);
     // guiden första gången: steg 1 pekar på 🪑 Sätt dig; hoppa över
-    page.guide = await page.evaluate(() => ({ titel: document.querySelector('#modal .dlg-head h2')?.textContent || '', peka: document.querySelector('.sk-peka')?.dataset.b || '' }));
+    page.guide = await page.evaluate(() => ({ steg: document.querySelector('#sk-coach')?.dataset.steg || '', nasta: !document.querySelector('#sk-coach .sk-c-nasta')?.hidden }));
     if (!page.forstaGuide) { page.forstaGuide = true; }
-    await page.evaluate(() => [...document.querySelectorAll('#modal .dlg-foot .btn')].find((b) => /Hoppa över/.test(b.textContent))?.click()); await page.waitForTimeout(200);
+    await page.evaluate(() => document.querySelector('#sk-coach .sk-c-hoppa')?.click()); await page.waitForTimeout(200);
   }
   return page;
 }
@@ -51,16 +51,18 @@ const modalText = (p) => p.evaluate(() => document.querySelector('#modal')?.inne
   // ---------- A: webben ----------
   {
     const p = await sida(browser);
-    ok(/Guiden · 1 av 6/.test(p.guide.titel) && p.guide.peka === 'sit', `A: guiden visas första gången och pekar på Sätt dig (${p.guide.titel}, ${p.guide.peka})`);
-    ok(await p.evaluate(() => !document.querySelector('.sk-peka') && localStorage.getItem('pixelskolan_guide') === '1'), 'A: Hoppa över stänger guiden och sparar det');
-    // guiden igen under ?: steg 5 pekar på Ryggsäcken
+    ok(p.guide.steg === 'sit' && !p.guide.nasta, `A: guiden visas första gången, pekar på Sätt dig och har ingen Nästa (${p.guide.steg})`);
+    ok(await p.evaluate(() => !document.querySelector('#sk-coach') && localStorage.getItem('pixelskolan_guide') === '1'), 'A: Hoppa över stänger guiden och sparar det');
+    // guiden igen under ?: börjar på Sätt dig, och ett tryck på knappen för den vidare (grundregel 1c)
     await p.evaluate(() => document.querySelector('#sk-below [data-b="help"]').click()); await p.waitForTimeout(200);
-    await p.evaluate(() => [...document.querySelectorAll('#modal .dlg-foot .btn')].find((b) => /Guiden/.test(b.textContent)).click()); await p.waitForTimeout(200);
-    for (let k = 0; k < 4; k++) { await p.evaluate(() => [...document.querySelectorAll('#modal .dlg-foot .btn')].find((b) => /Nästa/.test(b.textContent)).click()); await p.waitForTimeout(150); }
-    const g5 = await p.evaluate(() => ({ titel: document.querySelector('#modal .dlg-head h2').textContent, peka: document.querySelector('.sk-peka')?.dataset.b }));
-    ok(/5 av 6/.test(g5.titel) && g5.peka === 'bag', `A: guiden öppnas igen under ? (steg 5 pekar på ${g5.peka})`);
+    await p.evaluate(() => [...document.querySelectorAll('#modal .dlg-foot .btn')].find((b) => /Guiden/.test(b.textContent)).click()); await p.waitForTimeout(300);
+    const g1 = await p.evaluate(() => document.querySelector('#sk-coach')?.dataset.steg);
+    await p.evaluate(() => document.querySelector('#sk-below [data-b="sit"]').click()); await p.waitForTimeout(300);
+    const g2 = await p.evaluate(() => document.querySelector('#sk-coach')?.dataset.steg);
+    ok(g1 === 'sit' && g2 === 'svar', `A: guiden öppnas igen under ? och går vidare när man trycker på Sätt dig (${g1} → ${g2})`);
     await bild(p, '00-guiden');
-    await p.evaluate(() => [...document.querySelectorAll('#modal .dlg-foot .btn')].find((b) => /Hoppa över/.test(b.textContent)).click()); await p.waitForTimeout(200);
+    await p.evaluate(() => document.querySelector('#sk-coach .sk-c-hoppa').click()); await p.waitForTimeout(200);
+    await p.evaluate(() => window.__ps.stand()); await p.waitForTimeout(200);
     ok(p.antalAk === 3, `A: tre årskurser att välja (${p.antalAk})`);
     const st = await p.evaluate(() => window.__ps.state());
     ok(st.grade === 4 && st.klass === '4A', `A: åk 4 vald, klassen heter ${st.klass}`);

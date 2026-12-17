@@ -264,3 +264,24 @@
 
 /* rapporten 17 dec (u1): stängknappen ✕ i rutornas rubrik är minst 44 punkter bred och 40 hög, utan att rubriken växer */
 .sf .dlg .dlg-head .btn.x { min-width: 44px; min-height: 40px; font-size: var(--f2); padding: 0; margin: -8px -8px -8px auto; display: inline-flex; align-items: center; justify-content: center; }
+
+/* guiden (rapporten 17 dec u3, grundregel 1c): skärmen tonas ner runt den riktiga knappen, som lyser */
+.sf #sk-coach { position: fixed; inset: 0; z-index: 80; pointer-events: none; }
+.sf #sk-coach.vilar { display: none; }
+.sf #sk-coach .sk-c-ton { position: fixed; background: rgba(15, 12, 20, .62); pointer-events: auto; }
+.sf #sk-coach.uton .sk-c-ton { background: transparent; pointer-events: none; }
+.sf #sk-coach .sk-c-ring { position: fixed; border: 4px solid var(--gold); box-shadow: 0 0 0 2px var(--ink); pointer-events: none; animation: sk-peka-ring .9s steps(2) infinite; }
+@keyframes sk-peka-ring { 50% { border-color: #fff; } }
+.sf #sk-coach .sk-c-bubbla { position: fixed; background: var(--paper); border: 4px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); padding: 8px 10px; pointer-events: auto; }
+.sf #sk-coach .sk-c-rad { display: flex; gap: 10px; align-items: flex-start; }
+.sf #sk-coach .sk-c-ik { font-size: 34px; line-height: 1; flex: none; }
+.sf #sk-coach .sk-c-rubrik { display: block; font: var(--f2) var(--head); color: var(--red); line-height: 1; margin-bottom: 3px; }
+.sf #sk-coach .sk-c-text { margin: 0; font-size: var(--f2); line-height: 1.1; }
+.sf #sk-coach .sk-c-fot { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; justify-content: flex-end; margin-top: 6px; }
+.sf #sk-coach .sk-c-fot .btn { flex: 1 1 auto; }
+.sf #sk-coach .sk-c-fot .btn { min-height: 40px; font-size: var(--f1); }
+.sf #sk-coach .sk-c-prickar { display: flex; gap: 4px; margin-right: auto; flex: 1 0 100%; }
+.sf #sk-coach .sk-c-prickar i { width: 9px; height: 9px; border: 2px solid var(--ink); background: #fff; }
+.sf #sk-coach .sk-c-prickar i.on { background: var(--gold); }
+@media (max-height: 540px) { .sf #sk-coach .sk-c-rubrik { font-size: var(--f1); } .sf #sk-coach .sk-c-text { font-size: var(--f1); line-height: 1.25; } .sf #sk-coach .sk-c-ik { font-size: 26px; } .sf #sk-coach .sk-c-bubbla { padding: 5px 8px; } }
+@media (prefers-reduced-motion: reduce) { .sf #sk-coach .sk-c-ring { animation: none; } }
