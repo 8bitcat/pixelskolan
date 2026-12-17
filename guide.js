@@ -9,8 +9,8 @@ const NYCKEL = 'pixelskolan_guide';
 const BELOW = (b) => `#sk-below [data-b="${b}"]`;
 const STEG = [
   { id: 'sit', ik: '🪑', rubrik: 'Sätt dig i bänken', text: 'Tryck på 🪑 Sätt dig. Då går du till den lediga bänken och lektionen börjar.', mal: BELOW('sit'), vanta: 'sit' },
-  { id: 'svar', ik: '✏️', rubrik: 'Svara på tavlan', text: 'Skriv svaret med knapparna här – det hamnar på tavlan – och tryck på den gröna Klar.', mal: '#skolpanel', ton: false, plats: '#sk-below', vanta: 'svar' },
-  { id: 'flikar', ik: '🎯', rubrik: 'Ämnen och nivåer', text: 'Här byter du ämne. 🎯 Nivåer visar alla nivåer och dina stjärnor. Efter fem uppgifter blir det rast.', mal: '#skolpanel .sp-row', ton: false, plats: '#sk-below', nasta: true },
+  { id: 'svar', ik: '✏️', rubrik: 'Svara på tavlan', text: 'Skriv svaret med knapparna och tryck på den gröna Klar.', mal: '#skolpanel', ton: false, plats: '#sk-below', vanta: 'svar' },
+  { id: 'flikar', ik: '🎯', rubrik: 'Ämnen och nivåer', text: 'Här byter du ämne och nivå. Efter fem uppgifter blir det rast.', mal: '#skolpanel .sp-row', ton: false, plats: '#sk-below', nasta: true },
   // (sedan väntar guiden tills lektionen är slut och rastrutan är stängd)
   { id: 'bag', ik: '🎒', rubrik: 'Ryggsäcken', text: 'Tryck på 🎒 Ryggsäcken. Där finns dagens uppdrag, klistermärkena och klassens husdjur.', mal: BELOW('bag'), vanta: 'bag', efterLektion: true },
   { id: 'class', ik: '🧑', rubrik: 'Figur och klass', text: 'Tryck på 🧑 Figur och klass. Där byter du årskurs och figur och döper kompisarna.', mal: BELOW('class'), vanta: 'class' },
@@ -92,13 +92,13 @@ function rita() {
   // bubblan där den får plats utan att täcka knappen: under, över, till vänster eller till höger
   // under lektionen ligger bubblan på listen bredvid, så att den aldrig täcker tavlan
   const pr = s.plats && rektangel(s.plats);
-  if (pr && pr.width >= 150) {
-    const bw = Math.min(360, pr.width - 8); bub.style.width = bw + 'px';
+  if (pr && pr.width >= 100) {
+    const bw = Math.min(360, pr.width - 8); bub.style.width = bw + 'px'; bub.classList.toggle('smal', bw < 200);
     bub.style.left = Math.max(4, Math.min(W - bw - 4, pr.left + 4)) + 'px';
     bub.style.top = Math.max(4, Math.min(H - bub.offsetHeight - 4, pr.top + 4)) + 'px';
     return;
   }
-  const bw = Math.min(360, W - 16); bub.style.width = bw + 'px';
+  const bw = Math.min(360, W - 16); bub.style.width = bw + 'px'; bub.classList.remove('smal');
   const bh = bub.offsetHeight, gap = 10, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
   const klamX = (x) => Math.max(8, Math.min(W - bw - 8, x)), klamY = (y) => Math.max(8, Math.min(H - bh - 8, y));
   const lagen = [

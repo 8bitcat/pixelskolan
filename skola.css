@@ -286,6 +286,8 @@
 .sf #sk-coach .sk-c-bubbla { position: fixed; background: var(--paper); border: 4px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); padding: 8px 10px; pointer-events: auto; }
 .sf #sk-coach .sk-c-rad { display: flex; gap: 10px; align-items: flex-start; }
 .sf #sk-coach .sk-c-ik { font-size: 34px; line-height: 1; flex: none; }
+.sf #sk-coach .smal .sk-c-ik { display: none; }
+.sf #sk-coach .smal .sk-c-text { overflow-wrap: anywhere; }
 .sf #sk-coach .sk-c-rubrik { display: block; font: var(--f2) var(--head); color: var(--red); line-height: 1; margin-bottom: 3px; }
 .sf #sk-coach .sk-c-text { margin: 0; font-size: var(--f2); line-height: 1.1; }
 .sf #sk-coach .sk-c-fot { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; justify-content: flex-end; margin-top: 6px; }
@@ -296,3 +298,6 @@
 .sf #sk-coach .sk-c-prickar i.on { background: var(--gold); }
 @media (max-height: 540px) { .sf #sk-coach .sk-c-rubrik { font-size: var(--f1); } .sf #sk-coach .sk-c-text { font-size: var(--f1); line-height: 1.25; } .sf #sk-coach .sk-c-ik { font-size: 26px; } .sf #sk-coach .sk-c-bubbla { padding: 5px 8px; } }
 @media (prefers-reduced-motion: reduce) { .sf #sk-coach .sk-c-ring { animation: none; } }
+
+/* rapporten 17 dec (u5): listens knappar på telefonen liggande är 36 höga, med plats för texten */
+@media (max-height: 520px) and (orientation: landscape) { .sf #sk-below .sk-bbtns .btn-small { min-height: 36px; white-space: normal; line-height: 1.05; } }
