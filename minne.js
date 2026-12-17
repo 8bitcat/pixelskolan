@@ -37,8 +37,8 @@ export function loggaFel({ tab, grade, q, svar }) {
   S.felLogg.push({ d: dag(), t: Date.now(), tab, visa, svar }); S.felLogg = S.felLogg.slice(-400);
   if (!q.read) {
     const k = `${grade}|${tab}|${visa}|${q.ans}`, e = S.rep.find((x) => x.k === k);
-    if (e) { e.ok = 0; e.due = Date.now(); e.n++; }
-    else { const c = sparbar(q); if (c) { S.rep.push({ k, tab, grade, q: c, n: 1, ok: 0, due: Date.now(), t: Date.now() }); S.rep = S.rep.slice(-30); } }
+    if (e) { e.ok = 0; e.due = Date.now(); e.n++; e.tf = Date.now(); }
+    else { const c = sparbar(q); if (c) { S.rep.push({ k, tab, grade, q: c, n: 1, ok: 0, due: Date.now(), t: Date.now(), tf: Date.now() }); S.rep = S.rep.slice(-30); } }
   }
   spara();
 }
@@ -50,9 +50,9 @@ export function loggaRatt({ tab, grade, q }) {
   else { e.okDag = Date.now(); e.ok = Math.min(e.ok, 1); e.due = imorgon(); }
   spara(); return true;
 }
-// en uppgift att repetera i det här ämnet (inte en som redan kommit i lektionen)
-export function repetition({ tab, grade, sedda }) {
-  const nu = Date.now(), e = las().rep.find((x) => x.tab === tab && x.grade === grade && x.due <= nu && !sedda.has(x.k));
+// en uppgift att repetera i det här ämnet (inte en som redan kommit i lektionen, och inte en som blev fel i den här lektionen)
+export function repetition({ tab, grade, sedda, sedan = 0 }) {
+  const nu = Date.now(), e = las().rep.find((x) => x.tab === tab && x.grade === grade && x.due <= nu && !sedda.has(x.k) && (x.tf || x.t) < sedan);
   if (!e) return null;
   sedda.add(e.k);
   return { ...JSON.parse(JSON.stringify(e.q)), rep: true };

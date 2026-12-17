@@ -1092,10 +1092,15 @@ function newQ() {
   const sig = (x) => (x.prompt || '') + (x.question || '') + JSON.stringify(x.board || '') + JSON.stringify(x.visual || {}) + JSON.stringify(x.grid || '') + JSON.stringify(x.set || '') + x.ans;
   if (lv.read) q = readNext(lv, `${key}:${li}`);
   else { do { q = lv.gen(); n++; } while (sig(q) === D.last && n < 8); }
-  if (!LES.t0) LES.t0 = performance.now();   // (s1: lektionens tid till föräldrarapporten)
+  if (!LES.t0) { LES.t0 = performance.now(); LES.start = Date.now(); }   // (s1: lektionens tid till föräldrarapporten)
+  // s3 Fröken minns: som andra och fjärde uppgift kommer en uppgift som blev fel förut tillbaka (inte i läsförståelsen)
+  let rep = null;
+  if (MODE === 'lesson' && !lv.read && (LES.results.length === 1 || LES.results.length === 3)) rep = repetition({ tab: D.tab, grade: D.grade, sedda: (LES.repSeen ||= new Set()), sedan: LES.start });
+  if (rep) q = rep;
   D.last = sig(q); D.q = q; D.tried = false; D.solved = false; D.locked = false; D.typed = ''; D.bad = false; D.g = q.grid ? gridState(q) : null;
   D.clk = q.input === 'clock' ? (q.set[0] === 0 && q.set[1] === 0 ? 360 : 0) : null;   // Ställ klockan: visarna står på tolv (på sex om svaret är tolv)
   if (P.seated) { if (MODE === 'lesson') lessonPanel(); else modePanel(); }
+  if (rep && P.seated) setTimeout(() => { if (D.q === q && !D.solved) teacherSay(pick(['DEN HÄR BLEV FEL FÖRRA GÅNGEN. NU KAN DU DEN!', 'MINNS DU DEN HÄR? VI TAR DEN IGEN.'])); }, 900);
 }
 // ---------- läsförståelse med längre texter (lasning.js, Carl 2026-10-29) ----------
 // En text per lektion: boken öppnas när lektionen börjar, sedan kommer fem frågor om texten på tavlan. 📖 Texten öppnar
