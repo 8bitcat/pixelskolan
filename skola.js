@@ -2230,7 +2230,11 @@ else { nySpelare(); nyheterEnGang(false); gradeDialog(startCreator); }
 gcStart(); notisStart(); kopStart();   // (appen 1.3+: Game Center, påminnelserna och köpen – på webben gör de ingenting)
 // djuplänken från App Store-händelsen (appen 1.3.1+): pixelskolan://arskurs4 visar nyheterna om årskurs 4.
 // En ny spelare väljer klass först (årskurs 4 har NYTT-märket där), så rutan visas bara för den som har sparat.
-djuplankStart((mal) => { if (mal === 'arskurs4' && hasSave) setTimeout(() => { if (!modalUp()) visaNyheter(); }, 1700); });
+djuplankStart((mal) => {
+  if (mal === 'arskurs4' && hasSave) setTimeout(() => { if (!modalUp()) visaNyheter(); }, 1700);
+  // (p3) händelsen «Jullovskalendern» länkar till pixelskolan://julkalendern: kalendern öppnas i klassrummet
+  if (mal === 'julkalendern' && hasSave && julLage().aktiv) setTimeout(() => { if (P.seated) standUp(); if (P.scene !== 'klass') goScene('klass', P.scene); if (!modalUp()) oppnaJulkalender(); else { closeModal(); oppnaJulkalender(); } }, 1700);
+});
 if (window.ResizeObserver) new ResizeObserver(fit).observe(frame); else window.addEventListener('resize', fit);
 let last = performance.now();
 let pillT = 0;

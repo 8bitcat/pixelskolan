@@ -286,7 +286,7 @@ export function oppnaJulkalender(ny = 0) {
   const luckor = Array.from({ length: JUL_N }, (_, i) => {
     const k = i + 1, v = o[k], kan = k <= J.upp, dagnr = julDatum(J.ar, k).split(' ')[0];
     if (v) return `<div class="sk-lucka oppen${k === ny ? ' pop' : ''}" aria-label="Lucka ${k}, öppnad">${v === 'kr' ? '<span class="sk-l-kr">200 kr</span>' : `<img src="${markeBild(v)}" alt="" width="40" height="40">`}<small>${dagnr}</small></div>`;
-    return kan ? `<button type="button" class="btn sk-lucka" data-lucka="${k}" aria-label="Öppna lucka ${k}"><b>${dagnr}</b><small>${k}</small></button>`
+    return kan ? `<button type="button" class="btn sk-lucka" data-lucka="${k}" aria-label="Öppna lucka ${k}"><b>${dagnr}</b><small>🎁</small></button>`
       : `<div class="sk-lucka last" aria-label="Lucka ${k}, öppnas ${julDatum(J.ar, k)}"><b>${dagnr}</b><small>🔒</small></div>`;
   }).join('');
   const kvar = JUL_N - Object.keys(o).length;

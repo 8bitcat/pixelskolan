@@ -45,6 +45,15 @@ export const EVENTS = {
       sv: ['Årskurs 4 öppnar', '59 nya nivåer, husdjur och klistermärken', 'Decimaltal, procent, ekvationer, ordspråk och Norden. Samla klistermärken och lås upp klassens husdjur.'],
     },
   },
+  // rapporten 17 dec p3: jullovskalendern i appen (självuppdatering 1.5.8–1.5.9), 20 dec–6 jan svensk tid. Djuplänken öppnar
+  // kalendern (djuplank.js, appen 1.3.1+). Publiceras så snart den är godkänd.
+  jul: {
+    ref: 'Jullovskalendern (1.5.9)', lank: 'pixelskolan://julkalendern', badge: 'SPECIAL_EVENT', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
+    publish: '2026-12-18T08:00:00Z', start: '2026-12-19T23:00:00Z', slut: '2027-01-06T22:59:00Z',
+    text: {
+      sv: ['Jullovskalendern', 'En ny lucka varje dag hela jullovet', 'Öppna en lucka om dagen 20 december till 6 januari. Svara rätt på luckans uppgift och få ett klistermärke.'],
+    },
+  },
 };
 // inga emojier (Apple) och högst 31 dagar
 for (const [id, E] of Object.entries(EVENTS)) {
