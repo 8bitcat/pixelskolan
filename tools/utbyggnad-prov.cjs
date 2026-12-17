@@ -1,6 +1,6 @@
 // node tools/utbyggnad-prov.cjs [BASE=http://localhost:8824/] [bildmapp] – kräver en lokal server för repot.
 // 1.5 «Årskurs 4» (expansion E1–E6, 2026-12-14):
-// A: webben, ny spelare: tre årskurser, åk 4 med alla ämnen, en lektion per ämne utan fel, rastrutan med
+// A: webben, ny spelare: fyra årskurser, åk 4 med alla ämnen, en lektion per ämne utan fel, rastrutan med
 //    klistermärke och uppdrag, Ryggsäcken med alla flikar, kritan köps och används, husdjuret i klassrummet.
 // B: appen (påhittade plugin): Game Center loggar in och får prestationer och stjärnor, notisfrågan efter andra
 //    lektionen, föräldrasidan med Extrapaket bakom spärren, ett köp ger katten och kronorna, ingen dubbelbokning.
@@ -63,7 +63,7 @@ const modalText = (p) => p.evaluate(() => document.querySelector('#modal')?.inne
     await bild(p, '00-guiden');
     await p.evaluate(() => document.querySelector('#sk-coach .sk-c-hoppa').click()); await p.waitForTimeout(200);
     await p.evaluate(() => window.__ps.stand()); await p.waitForTimeout(200);
-    ok(p.antalAk === 3, `A: tre årskurser att välja (${p.antalAk})`);
+    ok(p.antalAk === 4, `A: fyra årskurser att välja (${p.antalAk})`);
     const st = await p.evaluate(() => window.__ps.state());
     ok(st.grade === 4 && st.klass === '4A', `A: åk 4 vald, klassen heter ${st.klass}`);
     const lv = await p.evaluate(() => window.__ps.levels());
@@ -143,7 +143,7 @@ const modalText = (p) => p.evaluate(() => document.querySelector('#modal')?.inne
     await p.evaluate(() => document.querySelector('#sk-below [data-b="help"]').click()); await p.waitForTimeout(200);
     await p.evaluate(() => [...document.querySelectorAll('#modal .dlg-foot .btn')].find((b) => /föräldrar/i.test(b.textContent)).click()); await p.waitForTimeout(300);
     const f = await modalText(p);
-    ok(/Extrapaket/.test(f) && /årskurs 2, 3 och 4/.test(f) && /Påminnelser/.test(f), 'B: föräldrasidan: åk 2–4, påminnelser och Extrapaket');
+    ok(/Extrapaket/.test(f) && /årskurs 1, 2, 3 och 4/.test(f) && /Syskon/.test(f) && /Påminnelser/.test(f), 'B: föräldrasidan: åk 1–4, syskon, påminnelser och Extrapaket');
     await bild(p, '10-foraldrar');
     await p.evaluate(() => [...document.querySelectorAll('#modal .dlg-foot .btn')].find((b) => /Extrapaket/.test(b.textContent)).click()); await p.waitForTimeout(300);
     await bild(p, '11-sparr');
@@ -172,11 +172,11 @@ const modalText = (p) => p.evaluate(() => document.querySelector('#modal')?.inne
     const p = await sida(browser, { grade: 0, init: `localStorage.setItem('pixelskolan:pixelskolan-v3', ${JSON.stringify(JSON.stringify(save))}); localStorage.setItem('pixelskolan-v3', ${JSON.stringify(JSON.stringify(save))});` });
     await p.waitForTimeout(1800);
     const t = await modalText(p);
-    ok(/Årskurs 4 är öppen/.test(t), 'C: «Nytt i Pixelskolan» för den som spelat förut');
+    ok(/Årskurs 1 och syskon/.test(t), 'C: «Nytt i Pixelskolan» för den som spelat förut');
     await bild(p, '13-nyheter');
     await stang(p);
     await p.reload(); await p.waitForTimeout(1800);
-    ok(!/Årskurs 4 är öppen/.test(await modalText(p)), 'C: bara en gång');
+    ok(!/Årskurs 1 och syskon|Årskurs 4 är öppen/.test(await modalText(p)), 'C: bara en gång');
     const nytt = await p.$$eval('#sk-below .sk-nytt', (b) => b.length);
     ok(nytt >= 1, `C: NYTT-märken under bilden (${nytt})`);
     await bild(p, '14-nytt-marken');

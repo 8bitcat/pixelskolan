@@ -33,7 +33,7 @@ const las = () => {
 const spara = () => { try { localStorage.setItem(KEY, JSON.stringify(las())); } catch { /* lagring avstängd */ } };
 export const utLage = () => JSON.parse(JSON.stringify(las()));   // (proven)
 // helt nya spelare får inga NYTT-märken (allt är nytt för dem; rapporten 17 dec u5)
-const NY_SETT = { nyheter15: 1, ak4: 1, ak1: 1, ryggsack: 1, flik_uppdrag: 1, flik_album: 1, flik_djur: 1, flik_kritor: 1, flik_pres: 1 };
+const NY_SETT = { nyheter15: 1, nyheter16: 1, ak4: 1, ak1: 1, ryggsack: 1, flik_uppdrag: 1, flik_album: 1, flik_djur: 1, flik_kritor: 1, flik_pres: 1 };
 export function nollstall() { S = tom(); S.sett = { ...NY_SETT }; spara(); }
 export function nySpelare() { las().sett = { ...las().sett, ...NY_SETT }; spara(); }
 
@@ -417,11 +417,21 @@ export function oppnaRyggsack(flik = 'uppdrag') {
 
 // ================= «Nytt i Pixelskolan» (E6) – en gång för den som spelat förut =================
 export function nyheterEnGang(harSpelat) {
-  const st = las(); if (st.sett.nyheter15) return false;
-  st.sett.nyheter15 = 1; spara();
+  const st = las(); if (st.sett.nyheter16) return false;
+  st.sett.nyheter15 = 1; st.sett.nyheter16 = 1; spara();   // (1.6: den nya rutan ersätter 1.5-rutan för den som inte sett någon)
   if (!harSpelat) return false;
-  visaNyheter();
+  visaNyheter16();
   return true;
+}
+// 1.6 (rapporten s7, s8): årskurs 1, syskonen, julkalendern, veckans ord och läxan – en gång för den som spelat förut
+function visaNyheter16() {
+  openModal('🎉 Nytt i Pixelskolan', `<p class="sk-big">Årskurs 1 och syskon!</p>
+    <ul class="sk-nyheter"><li><b>Årskurs 1</b> – 51 nya nivåer: talen till 20, bokstäverna och ljuden, klockan hel och halv. Välj den under 🧑 Figur och klass.</li>
+    <li><b>👥 Syskon</b> – upp till fyra elever på samma enhet, var och en med egen figur, årskurs och plånbok. En vuxen lägger till dem under 👪 För föräldrar.</li>
+    ${julLage().aktiv ? '<li><b>🎄 Jullovskalendern</b> – en ny lucka varje dag hela jullovet.</li>' : ''}
+    <li><b>✏️ Veckans ord</b> och <b>📝 veckans läxa</b> – en vuxen skriver in dem under 👪 För föräldrar.</li></ul>`, [
+    { label: 'Stäng', cls: 'btn-go', onClick: closeModal },
+  ]);
 }
 // rutan när som helst (djuplänken pixelskolan://arskurs4 från App Store-händelsen)
 export function visaNyheter() {
