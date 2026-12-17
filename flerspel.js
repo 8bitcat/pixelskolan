@@ -49,10 +49,10 @@ export function oppnaFlerSpel() {
 // delas med telefonens delningsruta (eller ett mejl där den saknas). Länken har ct=tipsa så att vi ser hämtningarna.
 export function oppnaTipsa(tillbaka) {
   vuxenSparr('Här finns länkar till App Store.', () => {
-    const lank = butik(PIXELSKOLAN_ID, 'tipsa'), text = 'Pixelskolan tränar läxorna i åk 2–4: matte, gångertabellerna, klockan, stavning, engelska och NO/SO. Utan reklam och utan konton.';
+    const recension = butik(PIXELSKOLAN_ID, 'betyg').replace('?', '?action=write-review&'), lank = butik(PIXELSKOLAN_ID, 'tipsa'), text = 'Pixelskolan tränar läxorna i åk 2–4: matte, gångertabellerna, klockan, stavning, engelska och NO/SO. Utan reklam och utan konton.';
     const dela = typeof navigator.share === 'function';
     const dlg = openModal('💛 Tycker ni om Pixelskolan?', `<p>Ett betyg i App Store hjälper andra föräldrar att hitta appen. Det tar en halv minut.</p>
-      <p><a class="btn btn-go" href="https://apps.apple.com/app/id${PIXELSKOLAN_ID}?action=write-review" target="_blank" rel="noopener">⭐ Betygsätt i App Store</a></p>
+      <p><a class="btn btn-go" href="${recension}" target="_blank" rel="noopener">⭐ Betygsätt i App Store</a></p>
       <p class="sp">Känner ni någon vars barn har läxor i matte eller stavning?</p>
       <p>${dela ? '<button type="button" class="btn" data-dela>✉️ Tipsa en annan förälder</button>' : `<a class="btn" href="mailto:?subject=${encodeURIComponent('Tips: Pixelskolan')}&body=${encodeURIComponent(`${text}\n\n${lank}`)}">✉️ Tipsa en annan förälder</a>`}</p>`, [
       ...(tillbaka ? [{ label: '← Föräldrar', onClick: tillbaka }] : []),
