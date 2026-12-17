@@ -416,3 +416,23 @@
 .sf .sk-rap-tab small { display: block; color: var(--muted); font-size: var(--f1); }
 .sf .sk-rap-niva { display: inline-block; margin: 0 10px 2px 0; white-space: nowrap; }
 @media (max-height: 540px) { .sf .sk-rap-tal b { font-size: var(--f2); } .sf .sk-rap-dagar { height: 54px; } .sf .sk-rap-tab { font-size: 12px; } }
+
+/* 🎄 Jullovskalendern (rapporten s5): 18 luckor, 6 i bredd */
+.sf .sk-jul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 6px 0; }
+.sf .sk-lucka { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 64px; padding: 4px; border: 3px solid var(--ink); background: #2f6b3a; color: #fff8ec; line-height: 1; }
+.sf .sk-lucka b { font-size: var(--f3); }
+.sf .sk-lucka small { font-size: var(--f1); opacity: .85; margin-top: 3px; }
+.sf button.sk-lucka { background: #b8322c; color: #fff8ec; animation: sk-lucka-puls 1.6s ease-in-out infinite; }
+.sf .sk-lucka.last { background: #6d7a70; color: #e6e1d4; }
+.sf .sk-lucka.oppen { background: #fff8ec; color: var(--ink); }
+.sf .sk-lucka.oppen img { width: 40px; height: 40px; image-rendering: pixelated; }
+.sf .sk-l-kr { font-size: var(--f2); color: #9a6b00; font-weight: bold; }
+.sf .sk-lucka.pop img, .sf .sk-lucka.pop .sk-l-kr { animation: sk-lucka-pop .6s steps(6) both; }
+@keyframes sk-lucka-puls { 50% { filter: brightness(1.12); } }
+@keyframes sk-lucka-pop { 0% { transform: scale(.2) rotate(-20deg); } 60% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.sf .dlg .sk-jul-q { text-align: center; margin: 10px 0 4px; font-size: var(--f2); line-height: 1.2; }
+.sf .sk-jul-stor { text-align: center; margin: 4px 0 10px; }
+.sf .sk-jul-svar { justify-content: center; flex-wrap: wrap; }
+.sf .sk-jul-svar .btn { min-width: 88px; min-height: 44px; }
+@media (max-height: 540px) { .sf .sk-jul { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; } .sf .sk-lucka { min-height: 0; height: 58px; padding: 2px; } .sf .sk-lucka b { font-size: var(--f2); } .sf .sk-lucka.oppen img { width: 30px; height: 30px; } .sf .dlg .sk-jul-q { font-size: 20px; } }
+@media (prefers-reduced-motion: reduce) { .sf button.sk-lucka, .sf .sk-lucka.pop img { animation: none; } }

@@ -38,7 +38,7 @@ export function nollstall() { S = tom(); S.sett = { ...NY_SETT }; spara(); }
 export function nySpelare() { las().sett = { ...las().sett, ...NY_SETT }; spara(); }
 
 // skolan kopplar in plånboken, stjärnorna och sparandet (skola.js)
-let X = { inflytt: () => {}, arskurs: () => 2, gorLaxa: () => {}, pengar: () => 0, ge: () => {}, stjarnor: () => 0, lektioner: () => 0, nivaer: () => ({}), sparat: () => {}, andrat: () => {} };
+let X = { inflytt: () => {}, arskurs: () => 2, gorLaxa: () => {}, julUppgift: () => null, pengar: () => 0, ge: () => {}, stjarnor: () => 0, lektioner: () => 0, nivaer: () => ({}), sparat: () => {}, andrat: () => {} };
 export function kopplaSkolan(x) { X = { ...X, ...x }; }
 
 // ---------- NYTT-märken (E6) ----------
@@ -259,6 +259,49 @@ export const uppdragKvar = () => dagensUppdrag().lista.filter((u) => !u.klar).le
 // välkommen tillbaka (rapporten 17 dec m2): fröken säger dagens första uppdrag, och 🎒 lyser tills ryggsäcken öppnats i dag
 export const forstaUppdrag = () => { const l = laxan(); if (l && !laxaKlarIdag()) return `läxan: ${l.text}`; const u = dagensUppdrag().lista.find((x) => !x.klar); return u ? MALLAR.find((m) => m.id === u.id)?.text || '' : ''; };
 export const ryggsackLyser = () => uppdragKvar() > 0 && las().oppnadDag !== dagNu();
+
+// ================= 🎄 JULLOVSKALENDERN (rapporten 17 dec s5) =================
+// 18 luckor, 20 dec–6 jan. Lucka 1 och 2 går att öppna direkt, sedan en ny varje dag (missade luckor går att ta igen).
+// En lucka öppnas med en uppgift (svarsknappar) och ger ett klistermärke ur albumet, eller 200 kr när albumet är fullt.
+const JUL_N = 18;
+const testDag = () => { try { return localStorage.getItem('pixelskolan_testdag'); } catch { return null; } };   // (proven: YYYY-MM-DD)
+const idag = () => { const t = testDag(); return t ? new Date(t + 'T12:00') : new Date(); };
+export function julLage() {
+  const d = idag(), y = d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear();
+  const start = new Date(y, 11, 20, 12), nr = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12) - start) / 864e5) + 1;
+  return { ar: y, nr, aktiv: nr >= 1 && nr <= JUL_N, upp: Math.max(Math.min(nr, JUL_N), 2) };
+}
+const julOppna = (ar) => { const st = las(); if (!st.jul || st.jul.ar !== ar) st.jul = { ar, oppna: {} }; return st.jul.oppna; };
+export const julLyser = () => { const J = julLage(); if (!J.aktiv) return 0; const o = julOppna(J.ar); for (let k = 1; k <= J.upp; k++) if (!o[k]) return k; return 0; };
+const julDatum = (ar, k) => { const d = new Date(ar, 11, 19 + k); return `${d.getDate()} ${['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'][d.getMonth()]}`; };
+export function oppnaJulkalender(ny = 0) {
+  const J = julLage(), o = julOppna(J.ar);
+  const luckor = Array.from({ length: JUL_N }, (_, i) => {
+    const k = i + 1, v = o[k], kan = k <= J.upp, dagnr = julDatum(J.ar, k).split(' ')[0];
+    if (v) return `<div class="sk-lucka oppen${k === ny ? ' pop' : ''}" aria-label="Lucka ${k}, öppnad">${v === 'kr' ? '<span class="sk-l-kr">200 kr</span>' : `<img src="${markeBild(v)}" alt="" width="40" height="40">`}<small>${dagnr}</small></div>`;
+    return kan ? `<button type="button" class="btn sk-lucka" data-lucka="${k}" aria-label="Öppna lucka ${k}"><b>${dagnr}</b><small>${k}</small></button>`
+      : `<div class="sk-lucka last" aria-label="Lucka ${k}, öppnas ${julDatum(J.ar, k)}"><b>${dagnr}</b><small>🔒</small></div>`;
+  }).join('');
+  const kvar = JUL_N - Object.keys(o).length;
+  const dlg = openModal('🎄 Jullovskalendern', `<p class="sp">En ny lucka varje dag till och med 6 januari. Svara rätt på luckans uppgift så får du ett klistermärke till albumet. ${kvar ? `${kvar} luckor kvar.` : 'Alla luckor är öppna. God jul och gott nytt år!'}</p><div class="sk-jul">${luckor}</div>`, [{ label: 'Stäng', cls: 'btn-go', onClick: closeModal }]);
+  dlg.classList.add('sk-julruta');
+  dlg.querySelectorAll('[data-lucka]').forEach((b) => (b.onclick = () => julLucka(+b.dataset.lucka)));
+}
+function julLucka(k) {
+  const J = julLage(), u = X.julUppgift(); if (!u) return;
+  const { q, amne, text, stor } = u;
+  const dlg = openModal(`🎄 Lucka ${k} · ${julDatum(J.ar, k)}`, `<p class="sp">${esc(amne)}</p><p class="sk-jul-q">${esc(text)}</p>${stor ? `<p class="sk-big sk-jul-stor">${esc(stor)}</p>` : ''}<div class="sp-row sp-answers sk-jul-svar">${q.opts.map((op, i) => `<button type="button" class="btn" data-jsvar="${i}">${esc(op.label)}</button>`).join('')}</div><p class="sp sk-jul-fb" aria-live="polite"></p>`, [{ label: '← Kalendern', onClick: () => oppnaJulkalender() }]);
+  dlg.querySelectorAll('[data-jsvar]').forEach((b) => (b.onclick = () => {
+    const op = q.opts[+b.dataset.jsvar];
+    if (op.value !== q.ans) { b.classList.add('btn-red'); b.disabled = true; play('fel'); dlg.querySelector('.sk-jul-fb').textContent = q.hint ? `Nästan! ${q.hint}` : 'Nästan! Försök igen.'; return; }
+    b.classList.add('btn-go'); play('box');
+    const o = julOppna(J.ar), rad = geMarke(`Från lucka ${k} i julkalendern.`);
+    if (rad.length) o[k] = las().album[las().album.length - 1]; else { o[k] = 'kr'; X.ge(200); }
+    spara(); X.andrat();
+    toast(rad.length ? `🎄 Lucka ${k}: nytt klistermärke!` : `🎄 Lucka ${k}: 200 kr!`, 'good');
+    setTimeout(() => oppnaJulkalender(k), 700);
+  }));
+}
 
 // ================= 🏆 PRESTATIONER (Game Center i appen) =================
 export const PRESTATIONER = [

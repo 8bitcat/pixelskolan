@@ -26,7 +26,7 @@ import { loggaLektion, loggaFel, loggaRatt, repetition, veckan, nollstallMinne }
 // 1.5: årskurs 4, husdjuren, albumet, kritlådan, uppdragen och prestationerna (utbyggnad.js), Game Center,
 // påminnelser och extrapaketen (bara i appen, bakom föräldraspärren)
 import { LEVELS4 } from './uppgifter4.js';
-import { kopplaSkolan, nollstall, nySpelare, nyttMarke, settNu, djurTick, djurIKlassen, djurTraff, djurHalsa, kritFarg, REGNBAGE, efterLektion, efterOvning, laxan, sattLaxa, LAXA_KR, vidStart, raderHtml, oppnaRyggsack, nyheterEnGang, visaNyheter, uppdragKvar, forstaUppdrag, ryggsackLyser } from './utbyggnad.js';
+import { kopplaSkolan, nollstall, nySpelare, nyttMarke, settNu, djurTick, djurIKlassen, djurTraff, djurHalsa, kritFarg, REGNBAGE, efterLektion, efterOvning, laxan, sattLaxa, LAXA_KR, julLyser, julLage, oppnaJulkalender, vidStart, raderHtml, oppnaRyggsack, nyheterEnGang, visaNyheter, uppdragKvar, forstaUppdrag, ryggsackLyser } from './utbyggnad.js';
 import { djuplankStart } from './djuplank.js';
 import { gcStart } from './gamecenter.js';
 import { notisStart, fragaNu, fragaHtml, kopplaFraga, notiserPa, slaPa, slaAv, notiserFinns } from './notiser.js';
@@ -1803,7 +1803,7 @@ function renderBelow() {
   else if (SHOP && SHOP.id === 'cheer') p = `Du är i HEJA HEJA. Klubbarnas dräkter hänger till vänster – vid bordet DESIGNA DRÄKT väljer du modell, klubb (symbolen på magen) och färger. Pompomerna gör du vid bordet till höger, rosetterna och tiarorna står på hyllan och sakerna att hålla i hänger längst bort. Ställ dig på mattan och heja! Du har ${fmt(G.money)}.`;
   else if (SHOP) p = `Du är i ${SHOPLABEL[SHOP.id].charAt(0) + SHOPLABEL[SHOP.id].slice(1).toLowerCase()}, Snabbfilens egen butik. Klicka på det du vill titta på. Dörren tar dig ut i gallerian igen. Du har ${fmt(G.money)}.`;
   if (SHOP) b += btn('ut', '🚪 Ut till gallerian', 'btn-go');   // (rapporten u5: dörren var enda vägen ut)
-  else if (P.scene === 'klass') { p = P.seated ? 'Du sitter i bänken och ser tavlan på nära håll. Skriv svaret med knapparna i rutan – det hamnar på tavlan – och tryck på den gröna Klar. Efter fem uppgifter blir det rast.' : `Klicka på den lediga bänken för att börja. Efter fem uppgifter blir det rast, och varje stjärna blir upp till ${KR_PER_STJARNA} kr – en nivå du gjort många gånger ger mindre, så prova gärna en svårare. Den blå dörren leder till Galleria Stjärnan.`; if (!P.seated) b += btn('sit', '🪑 Sätt dig', 'btn-go'); b += btn('bag', `🎒 Ryggsäcken${nyttMarke('ryggsack')}`, 'sk-bag' + (ryggsackLyser() ? ' sk-lyser' : '')) + btn('shop', '🏬 Gallerian') + btn('class', `🧑 Figur och klass${nyttMarke('ak4')}`); }
+  else if (P.scene === 'klass') { p = P.seated ? 'Du sitter i bänken och ser tavlan på nära håll. Skriv svaret med knapparna i rutan – det hamnar på tavlan – och tryck på den gröna Klar. Efter fem uppgifter blir det rast.' : `Klicka på den lediga bänken för att börja. Efter fem uppgifter blir det rast, och varje stjärna blir upp till ${KR_PER_STJARNA} kr – en nivå du gjort många gånger ger mindre, så prova gärna en svårare. Den blå dörren leder till Galleria Stjärnan.`; if (!P.seated) b += btn('sit', '🪑 Sätt dig', 'btn-go'); b += btn('bag', `🎒 Ryggsäcken${nyttMarke('ryggsack')}`, 'sk-bag' + (ryggsackLyser() ? ' sk-lyser' : '')) + (julLage().aktiv ? btn('jul', '🎄 Julkalendern', julLyser() ? 'sk-lyser' : '') : '') + btn('shop', '🏬 Gallerian') + btn('class', `🧑 Figur och klass${nyttMarke('ak4')}`); }
   else if (P.scene === 'galleria') { p = FLOOR === 0 ? 'Entréplanet. Åk rulltrappan eller hissen upp: plan 1 har klädaffären, skobutiken och DRÖMLAND, plan 2 Leksakslådan och Möbeljätten. Dörrarna leder till skolan och hem.' : `Plan ${FLOOR}. Klicka på en butik för att gå in. Rulltrapporna och hissen tar dig mellan våningarna.`; b += btn('toclass', '🏫 Skolan') + btn('home', '🏠 Hem'); }
   else { p = 'Klicka på klädskåpet för att byta kläder. Möblerna från Möbeljätten står i förrådet: välj en och klicka på golvet (tavlor och lampor på väggen).'; b += btn('shop', '🏬 Gallerian') + btn('toclass', '🏫 Skolan'); }
   if (!IN_APP && !P.seated) b += `<a class="btn btn-small sk-as" href="${butik(PIXELSKOLAN_ID, 'pixelskolan-webb')}" target="_blank" rel="noopener" title="Hämta Pixelskolan i App Store"><span class="l">Hämta i </span>App Store</a>`;
@@ -1822,6 +1822,7 @@ $('sk-below').addEventListener('click', (e) => {
   else if (a === 'mute') { toggleMute(); musicTick(); renderBelow(); }
   else if (a === 'class') { if (P.seated) standUp(); classDialog(); }
   else if (a === 'bag') oppnaRyggsack(uppdragKvar() ? 'uppdrag' : 'album');
+  else if (a === 'jul') { if (P.seated) standUp(); oppnaJulkalender(); }   // (s5)
   else if (a === 'help') openModal('❓ Pixelskolan', `<p>${esc(HELP)}</p><p class="sp">${IN_APP ? 'Allt sparas i appen på den här enheten.' : 'Allt sparas i den här webbläsaren. <a href="plan.html">Om Pixelskolan och planen</a>'}</p>`, [
     { label: '📖 Guiden', hidden: P.seated, onClick: () => { closeModal(); visaGuide(); } },
     { label: '👪 För föräldrar', hidden: P.seated, onClick: parentsDialog },   // aldrig mitt i en lektion
@@ -2108,6 +2109,19 @@ D.q = levelOf('matte').lv.gen();
 const kronor = (n) => { G.money = Math.max(0, G.money + n); G.save(); updatePill(); };
 kopplaSkolan({ inflytt: (hem) => { if (P.scene !== 'klass' || P.seated || !ME) return false; walkTo(Math.max(20, Math.min(90, hem.x + 18)), Math.max(112, Math.min(140, hem.y + 4)), () => { P.dir = 'left'; meSay('VÄLKOMMEN!'); djurHalsa(); }); return true; },   // (a5: figuren går till husdjuret)
   arskurs: () => D.grade,
+  julUppgift: () => {   // (s5) en uppgift med svarsknappar till julkalenderns lucka: ett ämne i årskursen, en nivå man redan nått
+    for (let n = 0; n < 60; n++) {
+      const [tab, amne] = pick(TABS), L = LEVELS[D.grade][tab], lv = L[rnd(0, levelOf(tab).i - 1)];
+      if (!lv || lv.read) continue;
+      let q; try { q = lv.gen(); } catch { continue; }
+      if (!q?.opts?.length || q.grid || q.visual || q.input === 'clock' || q.opts.length > 6 || !q.opts.some((o) => o.value === q.ans)) continue;
+      const b = q.board || {}, ren = (x) => String(x || '').replace(/\s+/g, ' ').trim();
+      const text = ren(q.prompt || q.question || (b.lines || []).join(' ') || q.say), stor = q.prompt || q.question ? '' : ren(b.big);
+      if (!text || !/[?=_]/.test(text + stor)) continue;   // bara en fråga som står i texten (inte en som bara syns på en bild)
+      return { q, amne: `${amne} · ${q.topic || lv.name}`, text, stor };
+    }
+    return null;
+  },
   gorLaxa: (l) => {   // (s2) «Gör läxan» i ryggsäcken: rätt ämne och nivå, och sätt dig vid bänken
     closeModal(); D.tab = l.tab; D.lvl[LVKEY(l.tab)] = l.niva; save();
     if (P.seated) { MODE = 'lesson'; DRILL = null; SECRET = null; LES = { results: [] }; newQ(); teacherSay(`LÄXAN: ${l.text.toUpperCase()}!`); }
@@ -2119,7 +2133,7 @@ kopplaSkolan({ inflytt: (hem) => { if (P.scene !== 'klass' || P.seated || !ME) r
 kopplaKop({ ge: kronor });
 fit(); buildGrid(); updatePill(); renderBelow();
 vidStart();
-if (hasSave) { saveAvatar(ME); nextChat = performance.now() + 2500; setTimeout(() => teacherSay('VÄLKOMMEN TILLBAKA, {P}!'), 600); const fu = forstaUppdrag(); if (fu) setTimeout(() => { if (P.scene === 'klass' && !P.seated) teacherSay(`DAGENS UPPDRAG: ${fu.toUpperCase()}. TITTA I RYGGSÄCKEN!`); }, 3600); setTimeout(() => { if (!modalUp()) nyheterEnGang(true); }, 1400); }
+if (hasSave) { saveAvatar(ME); nextChat = performance.now() + 2500; setTimeout(() => teacherSay('VÄLKOMMEN TILLBAKA, {P}!'), 600); const fu = forstaUppdrag(); if (fu) setTimeout(() => { if (P.scene === 'klass' && !P.seated) teacherSay(`DAGENS UPPDRAG: ${fu.toUpperCase()}. TITTA I RYGGSÄCKEN!`); }, 3600); const jl = julLyser(); if (jl) setTimeout(() => { if (P.scene === 'klass' && !P.seated) teacherSay(`LUCKA ${jl} I JULKALENDERN VÄNTAR PÅ DIG!`); }, fu ? 8000 : 3600); setTimeout(() => { if (!modalUp()) nyheterEnGang(true); }, 1400); }
 else { nySpelare(); nyheterEnGang(false); gradeDialog(startCreator); }
 gcStart(); notisStart(); kopStart();   // (appen 1.3+: Game Center, påminnelserna och köpen – på webben gör de ingenting)
 // djuplänken från App Store-händelsen (appen 1.3.1+): pixelskolan://arskurs4 visar nyheterna om årskurs 4.
