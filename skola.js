@@ -26,7 +26,7 @@ import { loggaLektion, loggaFel, loggaRatt, repetition, veckan, nollstallMinne }
 // 1.5: årskurs 4, husdjuren, albumet, kritlådan, uppdragen och prestationerna (utbyggnad.js), Game Center,
 // påminnelser och extrapaketen (bara i appen, bakom föräldraspärren)
 import { LEVELS4 } from './uppgifter4.js';
-import { kopplaSkolan, nollstall, nySpelare, nyttMarke, settNu, djurTick, djurIKlassen, djurTraff, djurHalsa, kritFarg, REGNBAGE, efterLektion, efterOvning, laxan, sattLaxa, LAXA_KR, veckansOrd, sattOrd, ordKlart, julLyser, julLage, oppnaJulkalender, vidStart, raderHtml, oppnaRyggsack, nyheterEnGang, visaNyheter, uppdragKvar, forstaUppdrag, ryggsackLyser } from './utbyggnad.js';
+import { kopplaSkolan, nollstall, nySpelare, nyttMarke, settNu, djurTick, djurIKlassen, djurTraff, djurHalsa, kritFarg, REGNBAGE, efterLektion, efterOvning, laxan, sattLaxa, LAXA_KR, veckansOrd, sattOrd, ordKlart, nivatestErbjud, nivatestKlart, julLyser, julLage, oppnaJulkalender, vidStart, raderHtml, oppnaRyggsack, nyheterEnGang, visaNyheter, uppdragKvar, forstaUppdrag, ryggsackLyser } from './utbyggnad.js';
 import { djuplankStart } from './djuplank.js';
 import { gcStart } from './gamecenter.js';
 import { notisStart, fragaNu, fragaHtml, kopplaFraga, notiserPa, slaPa, slaAv, notiserFinns } from './notiser.js';
@@ -1055,13 +1055,13 @@ const TABNAME = { matte: 'MATTE', ganger: 'GÅNGER', klocka: 'KLOCKAN', svenska:
 let LES = { results: [] };
 function lessonPanel() {
   const q = D.q, n = LES.results.length;
-  const tot = ORDF ? ORDF.lista.length : 5, dots = Array.from({ length: tot }, (_, i) => `<i class="${i < n ? LES.results[i] : i === n ? 'cur' : ''}"></i>`).join('');
+  const tot = ORDF ? ORDF.lista.length : NIVT ? NIVT.plan.length : 5, dots = Array.from({ length: tot }, (_, i) => `<i class="${i < n ? LES.results[i] : i === n ? 'cur' : ''}"></i>`).join('');
   const { i: li, lv, key } = levelOf(D.tab), best = (D.best[key] || {})[li] | 0, mode = inputOf(q), vo = veckansOrd();
-  panel.innerHTML = `<div class="dlg-head"><h2>${ORDF ? `✏️ Veckans ord · ${Math.min(n + 1, tot)} av ${tot}` : `${esc(TABS.find((x) => x[0] === D.tab)[1])} · ${li}. ${esc(lv.name)} ${starsHtml(best)}`}</h2><span class="sp-dots" aria-label="Uppgift ${Math.min(n + 1, tot)} av ${tot}">${dots}</span></div>
+  panel.innerHTML = `<div class="dlg-head"><h2>${NIVT ? `🧭 Nivåtest · ${esc(TABS.find((x) => x[0] === D.tab)[1])} · ${Math.min(n + 1, tot)} av ${tot}` : ORDF ? `✏️ Veckans ord · ${Math.min(n + 1, tot)} av ${tot}` : `${esc(TABS.find((x) => x[0] === D.tab)[1])} · ${li}. ${esc(lv.name)} ${starsHtml(best)}`}</h2><span class="sp-dots" aria-label="Uppgift ${Math.min(n + 1, tot)} av ${tot}">${dots}</span></div>
     <div class="dlg-body">
-      <div class="sp-row"><button type="button" class="btn btn-small btn-gold sp-amnen" data-sp="amnen" aria-expanded="false">📚 ${esc(TABS.find((x) => x[0] === D.tab)[1])} ▾</button><span class="sp-flikar">${TABS.map(([k, l]) => `<button type="button" class="btn btn-small${D.tab === k ? ' btn-gold' : ''}${laxan()?.tab === k ? ' laxa' : ''}" data-tab="${k}">${l}</button>`).join('')}</span><span class="sp-topic">${esc(q.topic)}</span><span class="sp-spacer"></span>${q.read ? '<button type="button" class="btn btn-small btn-gold" data-sp="text">📖 Texten</button>' : ''}${ORDF ? '<button type="button" class="btn btn-small" data-sp="quit">Avbryt förhöret</button>' : '<button type="button" class="btn btn-small btn-gold" data-sp="levels">🎯 Nivåer</button>'}${'speechSynthesis' in window ? `<button type="button" class="btn btn-small${ORDF ? ' btn-gold' : ''}" data-sp="say">${ORDF ? '🔊 ' : ''}Läs upp</button>` : ''}<button type="button" class="btn btn-small" data-sp="stand">Res dig</button></div>
-      ${ORDF ? '' : D.tab === 'svenska' && vo ? `<div class="sp-row sp-tab"><span class="sp-topic">Veckans ord (${vo.lista.length})${vo.bast != null ? `, bästa ${vo.bast} av ${vo.lista.length}` : ''}:</span><button type="button" class="btn btn-small${vo.ny ? ' btn-gold sk-lyser' : ''}" data-mode="ord">✏️ Stavningsförhör</button></div>` : ''}
-      ${D.tab === 'ganger' ? `<div class="sp-row sp-tab"><span class="sp-topic">Tabell ${D.tabell}:</span><button type="button" class="btn btn-small" data-mode="drill">⏱ Huvudräkning</button><button type="button" class="btn btn-small" data-mode="secret">🏴‍☠️ Hemligt meddelande</button></div>` : ''}
+      <div class="sp-row"><button type="button" class="btn btn-small btn-gold sp-amnen" data-sp="amnen" aria-expanded="false">📚 ${esc(TABS.find((x) => x[0] === D.tab)[1])} ▾</button><span class="sp-flikar">${TABS.map(([k, l]) => `<button type="button" class="btn btn-small${D.tab === k ? ' btn-gold' : ''}${laxan()?.tab === k ? ' laxa' : ''}" data-tab="${k}">${l}</button>`).join('')}</span><span class="sp-topic">${esc(q.topic)}</span><span class="sp-spacer"></span>${q.read ? '<button type="button" class="btn btn-small btn-gold" data-sp="text">📖 Texten</button>' : ''}${NIVT ? '<button type="button" class="btn btn-small" data-sp="quit">Avbryt testet</button>' : ORDF ? '<button type="button" class="btn btn-small" data-sp="quit">Avbryt förhöret</button>' : '<button type="button" class="btn btn-small btn-gold" data-sp="levels">🎯 Nivåer</button>'}${'speechSynthesis' in window ? `<button type="button" class="btn btn-small${ORDF ? ' btn-gold' : ''}" data-sp="say">${ORDF ? '🔊 ' : ''}Läs upp</button>` : ''}<button type="button" class="btn btn-small" data-sp="stand">Res dig</button></div>
+      ${ORDF || NIVT ? '' : D.tab === 'svenska' && vo ? `<div class="sp-row sp-tab"><span class="sp-topic">Veckans ord (${vo.lista.length})${vo.bast != null ? `, bästa ${vo.bast} av ${vo.lista.length}` : ''}:</span><button type="button" class="btn btn-small${vo.ny ? ' btn-gold sk-lyser' : ''}" data-mode="ord">✏️ Stavningsförhör</button></div>` : ''}
+      ${D.tab === 'ganger' && !NIVT ? `<div class="sp-row sp-tab"><span class="sp-topic">Tabell ${D.tabell}:</span><button type="button" class="btn btn-small" data-mode="drill">⏱ Huvudräkning</button><button type="button" class="btn btn-small" data-mode="secret">🏴‍☠️ Hemligt meddelande</button></div>` : ''}
       ${mode ? keysHtml(mode) : `<div class="sp-row sp-answers">${q.opts.map((o, i) => `<button type="button" class="btn" data-ans="${i}">${esc(o.label)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</button>`).join('')}</div>`}
       <p class="sp-fb" aria-live="polite">${mode ? esc(D.g ? gridTip() : mode === 'clock' ? 'Flytta visarna med knapparna – eller tryck på urtavlan: ytterkanten flyttar den långa visaren och mitten den korta. Tryck sedan på Klar.' : q.rtl ? 'Skriv entalen först: siffrorna hamnar från höger, som när du räknar på papper. Tryck sedan på Klar.' : mode === 'time' ? 'Skriv klockslaget, till exempel 14:30, och tryck på Klar.' : mode === 'word' ? 'Skriv med bokstäverna och tryck på Klar.' : 'Skriv svaret med siffrorna och tryck på Klar.') : ''}</p>
     </div>`;
@@ -1070,7 +1070,7 @@ function lessonPanel() {
 function feedback(lead, rest, kind) { const f = panel.querySelector('.sp-fb'); if (f) f.innerHTML = `<b class="${kind}">${esc(lead)}</b> ${esc(rest)}`; }
 panel.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
-  if (b.dataset.tab) { if (ORDF) { ORDF = null; LES = { results: [] }; } D.tab = b.dataset.tab; D.streak = 0; D.miss = 0; newQ(); teacherSay(`NU TAR VI ${TABNAME[D.tab]}!`); }
+  if (b.dataset.tab) { if (ORDF || NIVT) { ORDF = null; if (NIVT) nivtSlut(true); LES = { results: [] }; } D.tab = b.dataset.tab; D.streak = 0; D.miss = 0; newQ(); teacherSay(`NU TAR VI ${TABNAME[D.tab]}!`); }
   else if (b.dataset.ans !== undefined) answer(b, D.q.opts[+b.dataset.ans].value);
   else if (b.dataset.key) typeKey(b.dataset.key);
   else if (b.dataset.mode === 'drill') startDrill();
@@ -1078,7 +1078,7 @@ panel.addEventListener('click', (e) => {
   else if (b.dataset.mode === 'ord') startOrd();
   else if (b.dataset.pad) drillKey(b.dataset.pad);
   else if (b.dataset.sec !== undefined) secretAnswer(b, +b.dataset.sec);
-  else if (b.dataset.sp === 'quit') { MODE = 'lesson'; DRILL = null; SECRET = null; ORDF = null; LES = { results: [] }; newQ(); teacherSay('VI TAR DET EN ANNAN GÅNG, {P}.'); }
+  else if (b.dataset.sp === 'quit') { MODE = 'lesson'; DRILL = null; SECRET = null; ORDF = null; if (NIVT) nivtSlut(true); LES = { results: [] }; newQ(); teacherSay('VI TAR DET EN ANNAN GÅNG, {P}.'); }
   else if (b.dataset.sp === 'say') { if (MODE === 'secret') speak(`${SECRET.q.k} gånger ${SECRET.t}`); else speak(D.q.say, D.q.lang); }
   else if (b.dataset.sp === 'amnen') { const f = panel.querySelector('.sp-flikar'), o = !f.classList.contains('oppen'); f.classList.toggle('oppen', o); b.setAttribute('aria-expanded', o); }   // (telefonen: ämnena under en knapp, rapporten u4)
   else if (b.dataset.sp === 'levels') levelsDialog();
@@ -1086,19 +1086,20 @@ panel.addEventListener('click', (e) => {
   else if (b.dataset.sp === 'stand') { standUp(); teacherSay('VI SES SNART, {P}!'); }
 });
 function goSit() { if (P.scene !== 'klass' || P.seated || !ME) return; walkTo(SEAT.ax, SEAT.ay, () => { if (near(SEAT.ax, SEAT.ay)) sitDown(); }); }
-function sitDown() { guideHandelse('sit'); P.seated = true; P.path = []; D.rast = false; doorGlow = LESSONS > 0; LES = { results: [] }; fadeT = performance.now(); newQ(); measureVis(true); if (!reduce) { panel.classList.remove('sk-glid'); void panel.offsetWidth; panel.classList.add('sk-glid'); }   /* (a6: rutan glider upp) */ teacherSay(`HEJ {P}! VI BÖRJAR MED ${TABNAME[D.tab]}.`); renderBelow(); }
-function standUp() { if (!P.seated) return; MODE = 'lesson'; DRILL = null; SECRET = null; ORDF = null; P.seated = false; P.x = SEAT.ax; P.y = SEAT.ay; P.dir = 'down'; panel.hidden = true; fadeT = performance.now(); renderBelow(); }
+function sitDown() { guideHandelse('sit'); P.seated = true; P.path = []; D.rast = false; doorGlow = LESSONS > 0; LES = { results: [] }; fadeT = performance.now(); newQ(); measureVis(true); if (!reduce) { panel.classList.remove('sk-glid'); void panel.offsetWidth; panel.classList.add('sk-glid'); }   /* (a6: rutan glider upp) */ teacherSay(`HEJ {P}! VI BÖRJAR MED ${TABNAME[D.tab]}.`); renderBelow(); if (LESSONS >= 1 && !modalUp() && nivatestErbjud()) setTimeout(erbjudNivatest, 900); }
+function standUp() { if (!P.seated) return; MODE = 'lesson'; DRILL = null; SECRET = null; ORDF = null; if (NIVT) nivtSlut(true); P.seated = false; P.x = SEAT.ax; P.y = SEAT.ay; P.dir = 'down'; panel.hidden = true; fadeT = performance.now(); renderBelow(); }
 function newQ() {
   let q, n = 0; D.g = null;
   const { lv, key, i: li } = levelOf(D.tab); if (D.tab === 'ganger') D.tabell = lv.t || 5;
   const sig = (x) => (x.prompt || '') + (x.question || '') + JSON.stringify(x.board || '') + JSON.stringify(x.visual || {}) + JSON.stringify(x.grid || '') + JSON.stringify(x.set || '') + x.ans;
   if (ORDF) q = ordQ();
+  else if (NIVT) q = nivtQ();
   else if (lv.read) q = readNext(lv, `${key}:${li}`);
   else { do { q = lv.gen(); n++; } while (sig(q) === D.last && n < 8); }
   if (!LES.t0) { LES.t0 = performance.now(); LES.start = Date.now(); }   // (s1: lektionens tid till föräldrarapporten)
   // s3 Fröken minns: som andra och fjärde uppgift kommer en uppgift som blev fel förut tillbaka (inte i läsförståelsen)
   let rep = null;
-  if (MODE === 'lesson' && !ORDF && !lv.read && (LES.results.length === 1 || LES.results.length === 3)) rep = repetition({ tab: D.tab, grade: D.grade, sedda: (LES.repSeen ||= new Set()), sedan: LES.start });
+  if (MODE === 'lesson' && !ORDF && !NIVT && !lv.read && (LES.results.length === 1 || LES.results.length === 3)) rep = repetition({ tab: D.tab, grade: D.grade, sedda: (LES.repSeen ||= new Set()), sedan: LES.start });
   if (rep) q = rep;
   D.last = sig(q); D.q = q; D.tried = false; D.solved = false; D.locked = false; D.typed = ''; D.bad = false; D.g = q.grid ? gridState(q) : null;
   D.clk = q.input === 'clock' ? (q.set[0] === 0 && q.set[1] === 0 ? 360 : 0) : null;   // Ställ klockan: visarna står på tolv (på sex om svaret är tolv)
@@ -1165,7 +1166,8 @@ function answer(btn, val, ok = val === D.q.ans) {
     let line = pick(['RÄTT!', 'BRA JOBBAT!', 'SNYGGT!', 'PRECIS!']), extra = '';
     LES.results.push(D.tried ? 'ok' : 'star');
     if (ORDF) { if (D.tried) ORDF.fel.push(D.q.ans); else ORDF.ratt++; ORDF.i++; }
-    if (!D.tried && MODE === 'lesson' && !ORDF) loggaRatt({ tab: D.tab, grade: D.grade, q: D.q });   // (s3: en repetition som satt)
+    if (NIVT) NIVT.svar.push(!D.tried);
+    if (!D.tried && MODE === 'lesson' && !ORDF && !NIVT) loggaRatt({ tab: D.tab, grade: D.grade, q: D.q });   // (s3: en repetition som satt)
     if (!D.tried) D.streak++; else D.streak = 0;
     D.miss = 0;
     feedback(D.tried ? 'Rätt nu!' : 'Rätt på första försöket!', D.q.done + extra, 'ok'); teacherSay(line);
@@ -1174,10 +1176,10 @@ function answer(btn, val, ok = val === D.q.ans) {
     D.okT = performance.now(); panel.querySelector('.sp-ok')?.classList.add('studs');
     if (!D.tried && D.streak > 0 && D.streak % 3 === 0) flygStjarna(dots[n - 1]);
     if (Math.random() < 0.35) setTimeout(() => kidSay(rnd(0, 2), pick(CHEER)), 500);
-    setTimeout(() => { if (!P.seated) return; if (ORDF ? ORDF.i >= ORDF.lista.length : LES.results.length >= 5) { if (ORDF) finishOrd(); else endLesson(); } else newQ(); }, 1800);
+    setTimeout(() => { if (!P.seated) return; if (ORDF ? ORDF.i >= ORDF.lista.length : NIVT ? NIVT.svar.length >= NIVT.plan.length : LES.results.length >= 5) { if (ORDF) finishOrd(); else if (NIVT) nivtSlut(); else endLesson(); } else newQ(); }, 1800);
   } else {
     if (btn) { btn.classList.add('btn-red'); btn.disabled = true; } else D.bad = true;
-    if (!D.tried && MODE === 'lesson' && !ORDF) loggaFel({ tab: D.tab, grade: D.grade, q: D.q, svar: !inputOf(D.q) && D.q.opts ? (D.q.opts.find((o) => o.value === D.q.ans)?.label ?? String(D.q.ans)) : ansText(D.q) });   // (s1/s3)
+    if (!D.tried && MODE === 'lesson' && !ORDF && !NIVT) loggaFel({ tab: D.tab, grade: D.grade, q: D.q, svar: !inputOf(D.q) && D.q.opts ? (D.q.opts.find((o) => o.value === D.q.ans)?.label ?? String(D.q.ans)) : ansText(D.q) });   // (s1/s3)
     D.tried = true; D.streak = 0; D.miss++;
     let line = 'NÄSTAN! LÄS LEDTRÅDEN.', extra = '';
     if (D.q.ord && D.miss >= 2) { extra = ` Det stavas ${String(D.q.ans).toUpperCase().split('').join('-')}.`; line = 'LYSSNA, JAG STAVAR DET.'; const sv = `DET STAVAS ${String(D.q.ans).toUpperCase().split('').join('-')}`; D.q.board.lines[1] = sv; setTimeout(() => speak(String(D.q.ans).split('').join(', ')), 300); }
@@ -1945,7 +1947,8 @@ const starsHtml = (n) => `<span class="lv-stars" aria-label="${n} av 3 stjärnor
 function levelsDialog() {
   const tab = D.tab, { L, i: cur, key } = levelOf(tab), best = D.best[key] || {};
   const dlg = openModal(`🎯 Nivåer · ${TABS.find((x) => x[0] === tab)[1]} · åk ${D.grade}`, `<p class="sp">Välj vilken nivå du vill träna. Stjärnorna är det bästa du har fått på nivån (tre stjärnor = fem rätt på första försöket). Kronorna visar vad en stjärna ger just nu – nivåer du gjort många gånger ger mindre.</p>
-    <div class="sk-levels">${L.map((lv, k) => { const per = payFor(`${key}:${k + 1}`); return `<button type="button" class="btn sk-lv${k + 1 === cur ? ' on' : ''}" data-lv="${k + 1}"><b>${k + 1}</b><span>${esc(lv.name)}</span>${starsHtml(best[k + 1] | 0)}<small class="sk-pay${per < KR_PER_STJARNA ? ' low' : ''}">${per} kr/⭐</small></button>`; }).join('')}</div>`, [{ label: 'Stäng', onClick: closeModal }]);
+    <p><button type="button" class="btn btn-small btn-gold" data-nivt>🧭 Nivåtest: hitta rätt nivå i alla ämnen</button></p><div class="sk-levels">${L.map((lv, k) => { const per = payFor(`${key}:${k + 1}`); return `<button type="button" class="btn sk-lv${k + 1 === cur ? ' on' : ''}" data-lv="${k + 1}"><b>${k + 1}</b><span>${esc(lv.name)}</span>${starsHtml(best[k + 1] | 0)}<small class="sk-pay${per < KR_PER_STJARNA ? ' low' : ''}">${per} kr/⭐</small></button>`; }).join('')}</div>`, [{ label: 'Stäng', onClick: closeModal }]);
+  dlg.querySelector('[data-nivt]').onclick = () => { closeModal(); startNivt(); };
   dlg.querySelectorAll('[data-lv]').forEach((bt) => (bt.onclick = () => {
     D.lvl[key] = +bt.dataset.lv; save(); closeModal();
     if (P.seated && MODE === 'lesson') { ORDF = null; LES = { results: [] }; newQ(); teacherSay(`NIVÅ ${D.lvl[key]}: ${levelOf(tab).lv.name.toUpperCase()}!`); }
@@ -2033,6 +2036,49 @@ function ordDialog() {
     } },
   ]);
   dlg.classList.add('sk-ordruta');
+}
+
+// ---------- 🧭 Nivåtestet (rapporten 17 dec s6) ----------
+// Tio uppgifter, två i vart och ett av fem ämnen (inte NO/SO, där nivåerna är olika områden och inte svårare och
+// svårare). Första uppgiften i ämnet är på mittennivån, den andra en bit upp om den första blev rätt och en bit ner
+// om den blev fel. Ämnets nivå sätts efter de två svaren. Läsförståelsen (texterna) är inte med.
+const NIVT_AMNEN = ['matte', 'ganger', 'klocka', 'svenska', 'engelska'];
+let NIVT = null;
+const nivtL = (tab) => LEVELS[D.grade][tab].map((lv, k) => ({ lv, k: k + 1 })).filter((x) => !x.lv.read);
+function erbjudNivatest() {
+  if (!P.seated || modalUp() || MODE !== 'lesson' || ORDF || NIVT || LES.results.length) return;
+  openModal('🧭 Nivåtest', `<p>Vill du göra ett nivåtest, ${esc(firstName(ME))}? Tio uppgifter i fem ämnen. Sedan väljer fröken rätt nivå i varje ämne, så att det varken blir för lätt eller för svårt.</p><p class="sp">Du kan alltid göra testet igen under 🎯 Nivåer.</p>`, [
+    { label: 'Nej tack', onClick: closeModal },
+    { label: '🧭 Ja, testa!', cls: 'btn-go', onClick: () => { closeModal(); startNivt(); } },
+  ]);
+}
+function startNivt() {
+  if (!P.seated) { goSit(); setTimeout(() => { if (P.seated && !NIVT) startNivt(); }, 2500); return; }
+  MODE = 'lesson'; DRILL = null; SECRET = null; ORDF = null;
+  NIVT = { plan: NIVT_AMNEN.flatMap((t) => [t, t]), svar: [], niva: [], tab0: D.tab }; LES = { results: [] };
+  newQ(); teacherSay('NIVÅTEST! GÖR SÅ GOTT DU KAN. DET GÖR INGET OM DET BLIR FEL.');
+}
+function nivtQ() {
+  const i = NIVT.svar.length, tab = NIVT.plan[i], L = nivtL(tab), mitt = Math.ceil(L.length / 2), steg = Math.max(1, Math.round(L.length / 4));
+  const pos = i % 2 === 0 ? mitt : Math.max(1, Math.min(L.length, NIVT.svar[i - 1] ? mitt + steg : mitt - steg));
+  NIVT.niva[i] = L[pos - 1].k; D.tab = tab;
+  if (tab === 'ganger') D.tabell = L[pos - 1].lv.t || 5;
+  return L[pos - 1].lv.gen();
+}
+function nivtSlut(avbrutet = false) {
+  const R = NIVT; NIVT = null; if (!R) return;
+  if (avbrutet) { D.tab = R.tab0; return; }
+  const rader = [];
+  NIVT_AMNEN.forEach((tab, a) => {
+    const [r1, r2] = [R.svar[a * 2], R.svar[a * 2 + 1]], [n1, n2] = [R.niva[a * 2], R.niva[a * 2 + 1]], L = nivtL(tab);
+    const pos = (k) => L.findIndex((x) => x.k === k);
+    const val = r1 && r2 ? n2 : r1 && !r2 ? n1 : !r1 && r2 ? n2 : L[Math.max(0, pos(n2) - 1)].k;
+    D.lvl[LVKEY(tab)] = val;
+    rader.push(`<tr><td>${esc(TABS.find((x) => x[0] === tab)[1])}</td><td>${r1 ? '✅' : '❌'} ${r2 ? '✅' : '❌'}</td><td>${val}. ${esc(LEVELS[D.grade][tab][val - 1].name)}</td></tr>`);
+  });
+  D.tab = 'matte'; save(); nivatestKlart();
+  const ratt = R.svar.filter(Boolean).length;
+  giveReward(ratt >= 8 ? 3 : ratt >= 5 ? 2 : 1, `${ratt} av 10 rätt på första försöket.`, `<p class="sp">Fröken har valt de här nivåerna. Du kan alltid byta under 🎯 Nivåer.</p><table class="sk-hist"><tr><th>Ämne</th><th>Svar</th><th>Din nivå</th></tr>${rader.join('')}</table>`, 'NIVÅTEST KLART', null, 'nivatest');
 }
 
 // ---------- kapten Rödskäggs hemliga meddelande ----------
@@ -2193,6 +2239,7 @@ window.__ps = {
   state: () => ({ scene: P.scene, seated: P.seated, x: P.x, y: P.y, stars: STARS, money: G.money, wardrobe: G.wardrobe.length, toys: Object.keys(G.toys || {}).length, storage: G.storage.length, placed: PLACED, floor: FLOOR, shop: SHOP && SHOP.id, ride: RIDE && (RIDE.kind + ':' + (RIDE.st || RIDE.d)), me: ME && ME.name, kid: ME && ME.look.kid, ans: D.q && D.q.opts ? D.q.opts.findIndex((o) => o.value === D.q.ans) : -1, input: inputOf(D.q), typed: D.typed, want: D.q && inputOf(D.q) ? ansText(D.q) : null, grade: D.grade, klass: KLASS, lesson: LES.results.length, panel: !panel.hidden, modal: modalUp(), bubbles: BUBS.map((b) => b.str), cam: camX, npcs: P.scene === 'galleria' && SHOPLIB ? crowdFor(FL()).map((n) => [Math.round(n.x), Math.round(n.y), n.mode]) : [] }),
   give: (n) => { G.money += n; G.save(); updatePill(); }, goScene, walkTo, enterShop, rideUp, rideDown, liftTo: (n) => { P.x = LIFT_X + 13; P.y = GBASE + 9; RIDE = { kind: 'lift', st: 'open', t: 0, to: n }; },
   end: (results) => { LES = { results: results || ['star', 'star', 'star', 'star', 'star'] }; endLesson(); }, lessons: (n) => { LESSONS = n; },   // (tools/betyg-prov.cjs)
+  svara: (ok = true) => answer(null, null, ok),   // (proven: svara rätt eller fel oavsett uppgiftstyp)
   stars: (n) => { STARS = n; save(); updatePill(); }, sit: () => goSit(), stand: () => { if (P.seated) standUp(); D.rast = false; },   // (tools/utbyggnad-prov.cjs)
   lib: () => !!SHOPLIB, hit, G, cam: (x) => { CAM_OVR = x; }, floor: (n) => { switchFloor(n); P.x = LIFT_X + 13; P.y = GBASE + 12; }, floorW: () => FL().w, lvl: (tab, i) => { D.tab = tab; D.lvl[LVKEY(tab)] = i; LES = { results: [] }; newQ(); }, levels: () => Object.fromEntries(Object.entries(LEVELS[D.grade]).map(([k, L]) => [k, L.length])), grade: (g) => setGrade(g), type: (k) => typeKey(k), q: () => D.q, g: () => D.g && { ...D.g, rects: D.g.rects.slice() }, les: () => ({ ...LES }), plays: () => D.plays, pay: (id) => payFor(id), clk: () => D.clk, read: () => LES.read && { id: LES.read.id, i: LES.read.i, n: LES.read.qs.length, title: LES.read.title }, text: (hl) => openText(false, hl | 0),
 };

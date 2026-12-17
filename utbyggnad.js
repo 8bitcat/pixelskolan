@@ -243,6 +243,9 @@ function uppdragHandelse(e) {
   if (las().uppdragKlara >= 10) prestation('uppdrag10');
   spara(); return ut;
 }
+// 🧭 Nivåtestet (rapporten 17 dec s6): erbjuds en gång (andra gången man sätter sig) och finns alltid under 🎯 Nivåer
+export const nivatestErbjud = () => { const st = las(); if (st.nivatest || st.nivatestErbjuden) return false; st.nivatestErbjuden = dagNu(); spara(); return true; };
+export const nivatestKlart = () => { las().nivatest = dagNu(); spara(); };
 // ✏️ Veckans ord (rapporten 17 dec s4): en vuxen skriver in orden, fröken läser upp dem och barnet skriver
 export const veckansOrd = () => { const o = las().ord; return o?.lista?.length ? o : null; };
 export function sattOrd(lista) { las().ord = lista?.length ? { lista, satt: dagNu(), ny: true, bast: null } : null; spara(); X.andrat(); }
