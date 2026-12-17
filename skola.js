@@ -25,7 +25,7 @@ import { vuxenSparr } from './sparr.js';
 // 1.5: årskurs 4, husdjuren, albumet, kritlådan, uppdragen och prestationerna (utbyggnad.js), Game Center,
 // påminnelser och extrapaketen (bara i appen, bakom föräldraspärren)
 import { LEVELS4 } from './uppgifter4.js';
-import { kopplaSkolan, nollstall, nySpelare, nyttMarke, settNu, djurTick, djurIKlassen, djurTraff, kritFarg, REGNBAGE, efterLektion, efterOvning, vidStart, raderHtml, oppnaRyggsack, nyheterEnGang, visaNyheter, uppdragKvar, forstaUppdrag, ryggsackLyser } from './utbyggnad.js';
+import { kopplaSkolan, nollstall, nySpelare, nyttMarke, settNu, djurTick, djurIKlassen, djurTraff, djurHalsa, kritFarg, REGNBAGE, efterLektion, efterOvning, vidStart, raderHtml, oppnaRyggsack, nyheterEnGang, visaNyheter, uppdragKvar, forstaUppdrag, ryggsackLyser } from './utbyggnad.js';
 import { djuplankStart } from './djuplank.js';
 import { gcStart } from './gamecenter.js';
 import { notisStart, fragaNu, fragaHtml, kopplaFraga, notiserPa, slaPa, slaAv, notiserFinns } from './notiser.js';
@@ -2062,7 +2062,8 @@ setTimeout(() => loadShops().catch(() => {}), 1500);   // gallerian laddas i bak
 D.q = levelOf('matte').lv.gen();
 // 1.5: utbyggnaden (utbyggnad.js) använder skolans plånbok, stjärnor och sparande
 const kronor = (n) => { G.money = Math.max(0, G.money + n); G.save(); updatePill(); };
-kopplaSkolan({ pengar: () => G.money, ge: kronor, stjarnor: () => STARS, lektioner: () => LESSONS, sparat: save, andrat: () => renderBelow(),
+kopplaSkolan({ inflytt: (hem) => { if (P.scene !== 'klass' || P.seated || !ME) return false; walkTo(Math.max(20, Math.min(90, hem.x + 18)), Math.max(112, Math.min(140, hem.y + 4)), () => { P.dir = 'left'; meSay('VÄLKOMMEN!'); djurHalsa(); }); return true; },   // (a5: figuren går till husdjuret)
+  pengar: () => G.money, ge: kronor, stjarnor: () => STARS, lektioner: () => LESSONS, sparat: save, andrat: () => renderBelow(),
   nivaer: (g) => Object.entries(D.best).filter(([k]) => (g === 2 ? !/\d$/.test(k) : k.endsWith(String(g)))).map(([, v]) => Object.values(v || {})) });
 kopplaKop({ ge: kronor });
 fit(); buildGrid(); updatePill(); renderBelow();

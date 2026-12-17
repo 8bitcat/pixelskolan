@@ -38,7 +38,7 @@ export function nollstall() { S = tom(); S.sett = { ...NY_SETT }; spara(); }
 export function nySpelare() { las().sett = { ...las().sett, ...NY_SETT }; spara(); }
 
 // skolan kopplar in plånboken, stjärnorna och sparandet (skola.js)
-let X = { pengar: () => 0, ge: () => {}, stjarnor: () => 0, lektioner: () => 0, nivaer: () => ({}), sparat: () => {}, andrat: () => {} };
+let X = { inflytt: () => {}, pengar: () => 0, ge: () => {}, stjarnor: () => 0, lektioner: () => 0, nivaer: () => ({}), sparat: () => {}, andrat: () => {} };
 export function kopplaSkolan(x) { X = { ...X, ...x }; }
 
 // ---------- NYTT-märken (E6) ----------
@@ -92,6 +92,20 @@ export const harDjur = (id) => { const d = DJUR.find((x) => x.id === id); if (!d
 export const valtDjur = () => { const id = las().djur; return id && harDjur(id) ? DJUR.find((d) => d.id === id) : null; };
 // djuret som går runt: golvet vid fönstret (x 14–70, y 104–138), fisken i skålen och papegojan på fönsterbänken
 const PET = { x: 40, y: 122, tx: 40, ty: 122, dir: 1, vila: 0, hopp: 0, bubbla: 0, text: '' };
+// inflyttningen (a5): djuret hoppar tre gånger och ett hjärta stiger, i 1,8 s från första bilden i klassrummet
+let INFLYTT = null;
+export const djurHalsa = () => { if (INFLYTT) INFLYTT.vanta = false; };   // (figuren har kommit fram)
+const djurHem = (d) => (d.var === 'golv' ? { x: PET.x, y: PET.y } : d.var === 'skal' ? { x: 29, y: 66 } : { x: 44, y: 66 });
+function inflytt(c, x, top, t) {
+  if (!INFLYTT || INFLYTT.id !== las().djur || INFLYTT.vanta) return 0;
+  if (INFLYTT.t == null) INFLYTT.t = t;
+  const e = t - INFLYTT.t; if (e > 1.8) { INFLYTT = null; return 0; }
+  const hy = Math.round(top - 6 - e * 10), a = e > 1.3 ? 1 - (e - 1.3) / 0.5 : 1;
+  c.globalAlpha = Math.max(0, a);
+  for (const [dy, xs] of [[0, [1, 2, 4, 5]], [1, [0, 1, 2, 3, 4, 5, 6]], [2, [0, 1, 2, 3, 4, 5, 6]], [3, [1, 2, 3, 4, 5]], [4, [2, 3, 4]], [5, [3]]]) for (const dx of xs) { c.fillStyle = dy === 0 || dx === 0 ? '#ff8a9a' : '#e0304a'; c.fillRect(Math.round(x - 3 + dx), hy + dy, 1, 1); }
+  c.globalAlpha = 1;
+  return e < 1.2 ? Math.round(Math.abs(Math.sin(e * Math.PI * 2.5)) * 6) : 0;   // tre hopp
+}
 export function djurTick(dt) {
   const d = valtDjur(); if (!d || d.var !== 'golv') return;
   if (PET.vila > 0) { PET.vila -= dt; return; }
@@ -103,10 +117,10 @@ export function djurTick(dt) {
 // ritas i klassrummets lista (sorteras efter fotlinjen fy) – en post per djur
 export function djurIKlassen(t) {
   const d = valtDjur(); if (!d) return [];
-  if (d.var === 'skal') return [{ fy: 64, draw: (c) => fiskskal(c, 22, 63, t) }];
-  if (d.var === 'pinne') return [{ fy: 64, draw: (c) => { pinne(c, 44, 63); const s = sprite(d, false), b = Math.sin(t * 3) > 0.8 ? 1 : 0; c.drawImage(s, 44 - (s.width >> 1), 59 - s.height + b); } }];
+  if (d.var === 'skal') return [{ fy: 64, draw: (c) => { fiskskal(c, 22, 63, t); inflytt(c, 29, 50, t); } }];
+  if (d.var === 'pinne') return [{ fy: 64, draw: (c) => { pinne(c, 44, 63); const s = sprite(d, false), b = Math.sin(t * 3) > 0.8 ? 1 : 0, h = inflytt(c, 44, 59 - s.height, t); c.drawImage(s, 44 - (s.width >> 1), 59 - s.height + b - h); } }];
   const s = sprite(d, PET.dir < 0), rör = PET.vila <= 0, bob = d.hopp ? (rör ? Math.round(Math.abs(Math.sin(PET.hopp * 7)) * 4) : 0) : (rör && Math.floor(t * 6) % 2 ? 1 : 0);
-  return [{ fy: PET.y, draw: (c) => { c.fillStyle = 'rgba(20,12,28,0.25)'; c.fillRect(Math.round(PET.x - s.width / 2) + 1, Math.round(PET.y) - 1, s.width - 2, 2); c.drawImage(s, Math.round(PET.x - s.width / 2), Math.round(PET.y) - s.height - bob); } }];
+  return [{ fy: PET.y, draw: (c) => { const h = inflytt(c, PET.x, Math.round(PET.y) - s.height - bob, t); if (h) PET.vila = Math.max(PET.vila, 0.3); c.fillStyle = 'rgba(20,12,28,0.25)'; c.fillRect(Math.round(PET.x - s.width / 2) + 1, Math.round(PET.y) - 1, s.width - 2, 2); c.drawImage(s, Math.round(PET.x - s.width / 2), Math.round(PET.y) - s.height - bob - h); } }];
 }
 export function djurTraff(x, y) {   // tryck på djuret: det säger något (skola.js visar bubblan)
   const d = valtDjur(); if (!d) return null;
@@ -322,7 +336,13 @@ export function oppnaRyggsack(flik = 'uppdrag') {
   dlg.classList.add('sk-rygg');
   dlg.querySelectorAll('[data-flik]').forEach((b) => (b.onclick = () => oppnaRyggsack(b.dataset.flik)));
   dlg.querySelectorAll('[data-pet]').forEach((el) => { const d = DJUR.find((x) => x.id === el.dataset.pet); if (d.rows) { const c = sprite(d, false), big = document.createElement('canvas'); big.width = c.width * 3; big.height = c.height * 3; const g = big.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, big.width, big.height); el.append(big); } else el.textContent = d.emoji; });
-  dlg.querySelectorAll('[data-djur]').forEach((b) => (b.onclick = () => { const id = b.dataset.djur || null; if (id && !harDjur(id)) return; st.djur = id; if (id) st.sett['djur_' + id] = 1; spara(); play('click'); X.andrat(); oppnaRyggsack('djur'); if (id) toast(`${DJUR.find((d) => d.id === id).emoji} ${DJUR.find((d) => d.id === id).namn} bor nu i klassrummet!`, 'good'); }));
+  dlg.querySelectorAll('[data-djur]').forEach((b) => (b.onclick = () => {
+    const id = b.dataset.djur || null; if (id && !harDjur(id)) return; st.djur = id; if (id) st.sett['djur_' + id] = 1; spara(); play('click'); X.andrat();
+    if (!id) { oppnaRyggsack('djur'); return; }
+    // husdjuret flyttar in (rapporten 17 dec a5): rutan stängs, figuren går dit och djuret hoppar med ett hjärta
+    const d = DJUR.find((x) => x.id === id); closeModal(); INFLYTT = { id, t: null, vanta: false }; INFLYTT.vanta = !!X.inflytt(djurHem(d));
+    toast(`${d.emoji} ${d.namn} bor nu i klassrummet!`, 'good');
+  }));
   dlg.querySelectorAll('[data-krita]').forEach((b) => (b.onclick = () => {
     const k = KRITOR.find((x) => x.id === b.dataset.krita); if (!k) return;
     if (!harKrita(k.id)) { if (!k.pris || X.pengar() < k.pris) return; X.ge(-k.pris); st.kritor.push(k.id); play('ok'); toast(`🖍️ ${k.namn} ligger i kritlådan!`, 'good'); }
