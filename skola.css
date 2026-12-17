@@ -367,3 +367,11 @@
 .sf .dp-empty .sk-till-mobler { display: block; margin-top: 8px; min-height: 36px; width: 100%; }
 .sf #decor-panel .dp-item.sk-lyser { outline: 3px solid var(--gold); outline-offset: -3px; animation: sk-lyser 1s steps(2) infinite; }
 @media (prefers-reduced-motion: reduce) { .sf #decor-panel .dp-item.sk-lyser { animation: none; } }
+
+/* rätt svar känns (rapporten 17 dec a1) */
+.sf .sp-dots i.pop { animation: sk-pop .45s steps(4); }
+@keyframes sk-pop { 0% { transform: scale(1); } 40% { transform: scale(1.7); } 100% { transform: scale(1); } }
+.sf .sp-keys .sp-ok.studs { animation: sk-studs .5s steps(5); }
+@keyframes sk-studs { 0%, 100% { transform: none; } 30% { transform: translateY(-6px) scale(1.06); } 60% { transform: translateY(1px); } }
+.sf .sk-flyg { position: fixed; left: 0; top: 0; z-index: 95; font-size: 20px; line-height: 1; margin: -10px 0 0 -10px; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .sf .sp-dots i.pop, .sf .sp-keys .sp-ok.studs { animation: none; } }

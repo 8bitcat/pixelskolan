@@ -626,6 +626,20 @@ function clockFace(cx, cy, R, [h, m]) {
   hand(((h % 12) + m / 60) / 12 * Math.PI * 2, Math.round(R * 0.48), 3, CY);  // korta visaren: gul och tjock
   fill(cx - 2, cy - 2, 5, 5, '#f4f1ea'); fill(cx - 1, cy - 1, 3, 3, '#c9323a');
 }
+// kritbocken vid RÄTT! (rapporten 17 dec a1): ritas på 0,3 s, med gnistor i 0,7 s
+function kritBock(x, y, now) {
+  const t = reduce ? 1e9 : now - (D.okT || 0), p = Math.min(1, t / 300);
+  const pts = [[0, 7], [5, 12], [18, 0]], L1 = Math.hypot(5, 5), L2 = Math.hypot(13, 12), tot = (L1 + L2) * p;
+  const dot = (px, py, col) => fill(Math.round(x + px), Math.round(y + py), 2, 2, col);
+  for (let d = 0; d <= tot; d += 1) {
+    const [a, c] = d <= L1 ? [pts[0], pts[1]] : [pts[1], pts[2]], f = d <= L1 ? d / L1 : (d - L1) / L2;
+    dot(a[0] + (c[0] - a[0]) * f, a[1] + (c[1] - a[1]) * f, CG);
+  }
+  if (t > 200 && t < 900) for (let i = 0; i < 7; i++) {
+    const ang = i * 0.9 + 0.4, r = 10 + ((t / 40 + i * 3) % 9);
+    if ((Math.floor(t / 70) + i) % 2) fill(Math.round(x + 9 + Math.cos(ang) * r), Math.round(y + 6 + Math.sin(ang) * r * 0.8), 1, 1, i % 2 ? CY : '#ffffff');
+  }
+}
 function chalkClose(b) {
   const q = D.q, bw = b.x1 - b.x0, bh = b.y1 - b.y0;
   const KF = kritFarg();   // kritan ur kritlådan (utbyggnad.js): en färg eller 'regnbage' (en färg per bokstav)
@@ -655,7 +669,7 @@ function chalkClose(b) {
   if (D.rast || !q) { ch('RAST!', b.x0 + 12, ty + 4, 2); ch('BUTIKERNA PÅ STORGATAN ÄR ÖPPNA', b.x0 + 12, ty + 26, 1, CY); ch(`BRA JOBBAT ${KLASS}!`, b.x0 + 12, ty + 38); return; }
   const tight = !!D.g && b.y1 - 4 - (ty + 15) < 66;   // låg tavla (liggande mobil) och uppställning: rubriken står redan i rutan under
   if (!tight) ch(q.topic, b.x0 + 9, ty, 1, CBL);
-  if (D.solved) ch('RÄTT!', b.x1 - 9 - textW(CHALK, 'RÄTT!'), b.y0 + 7, 1, CG);
+  if (D.solved) { ch('RÄTT!', b.x1 - 9 - textW(CHALK, 'RÄTT!'), b.y0 + 7, 1, CG); kritBock(b.x1 - 9 - textW(CHALK, 'RÄTT!') - 24, b.y0 + 4, now); }
   const top = tight ? ty : ty + 15, bot = b.y1 - 6, mid = (top + bot) >> 1;
   const v = q.visual || {};
   if (D.g) chalkGrid(b, top, q, blink, tight);                  // uppställning i rutnät (minnes- och växlingssiffror)
@@ -1117,6 +1131,15 @@ function clockTap(x, y) {   // ytterkanten flyttar den långa visaren, mitten de
   else D.clk = (Math.round((a / (Math.PI * 2)) * 12) % 12) * 60 + (D.clk % 60);
   D.bad = false; play('click'); return true;
 }
+function flygStjarna(mal) {
+  if (reduce || !mal) return;
+  const fr = cv.getBoundingClientRect(), to = mal.getBoundingClientRect(), st = document.createElement('span');
+  st.className = 'sk-flyg'; st.textContent = '⭐'; document.getElementById('sf').append(st);
+  const x0 = fr.left + fr.width * 0.5, y0 = fr.top + fr.height * 0.3, x1 = to.left + to.width / 2, y1 = to.top + to.height / 2;
+  const a = st.animate([{ transform: `translate(${x0}px, ${y0}px) scale(2)`, opacity: 1 }, { transform: `translate(${(x0 + x1) / 2}px, ${Math.min(y0, y1) - 40}px) scale(1.6)`, opacity: 1, offset: 0.45 }, { transform: `translate(${x1}px, ${y1}px) scale(.7)`, opacity: .9 }], { duration: 850, easing: 'ease-in' });
+  a.onfinish = () => { st.remove(); mal.classList.remove('pop'); void mal.offsetWidth; mal.classList.add('pop'); };
+  play('coin');
+}
 function answer(btn, val, ok = val === D.q.ans) {
   if (D.locked) return;
   guideHandelse('svar');
@@ -1127,7 +1150,10 @@ function answer(btn, val, ok = val === D.q.ans) {
     if (!D.tried) D.streak++; else D.streak = 0;
     D.miss = 0;
     feedback(D.tried ? 'Rätt nu!' : 'Rätt på första försöket!', D.q.done + extra, 'ok'); teacherSay(line);
-    const dots = panel.querySelectorAll('.sp-dots i'), n = LES.results.length; if (dots[n - 1]) dots[n - 1].className = LES.results[n - 1];
+    const dots = panel.querySelectorAll('.sp-dots i'), n = LES.results.length; if (dots[n - 1]) dots[n - 1].className = LES.results[n - 1] + ' pop';
+    // rätt svar känns (rapporten 17 dec a1): kritbock med gnistor på tavlan, rutan poppar, Klar studsar, tre i rad → en stjärna flyger
+    D.okT = performance.now(); panel.querySelector('.sp-ok')?.classList.add('studs');
+    if (!D.tried && D.streak > 0 && D.streak % 3 === 0) flygStjarna(dots[n - 1]);
     if (Math.random() < 0.35) setTimeout(() => kidSay(rnd(0, 2), pick(CHEER)), 500);
     setTimeout(() => { if (!P.seated) return; if (LES.results.length >= 5) endLesson(); else newQ(); }, 1800);
   } else {
