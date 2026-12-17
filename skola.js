@@ -22,6 +22,7 @@ import { UNITS, UNIT_H, makeUnit, drawUnitLive } from './smabutiker.js';
 import { betygEfterLektion } from './betyg.js';
 import { foraldrarHtml, butik, PIXELSKOLAN_ID, oppnaFlerSpel } from './flerspel.js';
 import { vuxenSparr } from './sparr.js';
+import { loggaLektion, loggaFel, loggaRatt, repetition, veckan, nollstallMinne } from './minne.js';
 // 1.5: årskurs 4, husdjuren, albumet, kritlådan, uppdragen och prestationerna (utbyggnad.js), Game Center,
 // påminnelser och extrapaketen (bara i appen, bakom föräldraspärren)
 import { LEVELS4 } from './uppgifter4.js';
@@ -1091,6 +1092,7 @@ function newQ() {
   const sig = (x) => (x.prompt || '') + (x.question || '') + JSON.stringify(x.board || '') + JSON.stringify(x.visual || {}) + JSON.stringify(x.grid || '') + JSON.stringify(x.set || '') + x.ans;
   if (lv.read) q = readNext(lv, `${key}:${li}`);
   else { do { q = lv.gen(); n++; } while (sig(q) === D.last && n < 8); }
+  if (!LES.t0) LES.t0 = performance.now();   // (s1: lektionens tid till föräldrarapporten)
   D.last = sig(q); D.q = q; D.tried = false; D.solved = false; D.locked = false; D.typed = ''; D.bad = false; D.g = q.grid ? gridState(q) : null;
   D.clk = q.input === 'clock' ? (q.set[0] === 0 && q.set[1] === 0 ? 360 : 0) : null;   // Ställ klockan: visarna står på tolv (på sex om svaret är tolv)
   if (P.seated) { if (MODE === 'lesson') lessonPanel(); else modePanel(); }
@@ -1153,6 +1155,7 @@ function answer(btn, val, ok = val === D.q.ans) {
     D.locked = true; D.solved = true; btn?.classList.add('btn-go');
     let line = pick(['RÄTT!', 'BRA JOBBAT!', 'SNYGGT!', 'PRECIS!']), extra = '';
     LES.results.push(D.tried ? 'ok' : 'star');
+    if (!D.tried && MODE === 'lesson') loggaRatt({ tab: D.tab, grade: D.grade, q: D.q });   // (s3: en repetition som satt)
     if (!D.tried) D.streak++; else D.streak = 0;
     D.miss = 0;
     feedback(D.tried ? 'Rätt nu!' : 'Rätt på första försöket!', D.q.done + extra, 'ok'); teacherSay(line);
@@ -1164,6 +1167,7 @@ function answer(btn, val, ok = val === D.q.ans) {
     setTimeout(() => { if (!P.seated) return; if (LES.results.length >= 5) endLesson(); else newQ(); }, 1800);
   } else {
     if (btn) { btn.classList.add('btn-red'); btn.disabled = true; } else D.bad = true;
+    if (!D.tried && MODE === 'lesson') loggaFel({ tab: D.tab, grade: D.grade, q: D.q, svar: !inputOf(D.q) && D.q.opts ? (D.q.opts.find((o) => o.value === D.q.ans)?.label ?? String(D.q.ans)) : ansText(D.q) });   // (s1/s3)
     D.tried = true; D.streak = 0; D.miss++;
     let line = 'NÄSTAN! LÄS LEDTRÅDEN.', extra = '';
     feedback('Inte riktigt.', D.q.hint + extra, 'no'); teacherSay(line);
@@ -1247,6 +1251,7 @@ function endLesson() {
   played(id);
   bk[li] = Math.max(bk[li] | 0, earned);
   STARS += earned + setupStars; G.money += kr; LESSONS++; D.rast = true; doorGlow = true;
+  loggaLektion({ tab: D.tab, grade: D.grade, niva: li, nivaNamn: L[li - 1]?.name || '', stj: earned + setupStars, forsta: firstTry, ms: LES.t0 ? Math.round(performance.now() - LES.t0) : 0 });   // (s1)
   // klistermärken, dagens uppdrag, nya husdjur och prestationer (utbyggnad.js) – kronorna läggs i plånboken där
   const rader = efterLektion({ tab: D.tab, grade: D.grade, stj: earned + setupStars, forsta: firstTry, ny });
   save(); updatePill();
@@ -1834,11 +1839,26 @@ function merTips() {
   setTimeout(bd._kolla, 60); bd._kolla();
 }
 new MutationObserver(() => merTips()).observe($('modal'), { childList: true, subtree: true });
+// 📊 Föräldrarapporten (rapporten 17 dec s1): de senaste sju dagarna, bara ur enhetens eget minne (minne.js)
+function rapportDialog() {
+  const V = veckan(), namn = (t) => TABS.find((x) => x[0] === t)?.[1] || t, max = Math.max(1, ...V.perDag.map((x) => x.n));
+  const veckodag = (d) => ['sön', 'mån', 'tis', 'ons', 'tors', 'fre', 'lör'][new Date(d + 'T12:00').getDay()];
+  const amnen = Object.entries(V.amnen).sort((a, b) => b[1].n - a[1].n);
+  const html = `<p class="sp">Det här är vad ${esc(firstName(ME) || 'barnet')} har gjort de senaste sju dagarna. Det sparas bara på den här enheten.</p>
+    <div class="sk-rap-tal"><div><b>${V.lektioner}</b><span>lektioner</span></div><div><b>${V.stjarnor}</b><span>stjärnor</span></div><div><b>${V.minuter}</b><span>minuter</span></div></div>
+    <div class="sk-rap-dagar">${V.perDag.map((x) => `<div><i style="height:${Math.round(x.n / max * 100)}%"></i><b>${x.n || ''}</b><span>${veckodag(x.d)}</span></div>`).join('')}</div>
+    <h4 class="sk-lbl">Ämnen och nivåer</h4>
+    ${amnen.length ? `<table class="sk-rap-tab"><tr><th>Ämne</th><th>Lektioner</th><th>Nivåer den här veckan</th></tr>${amnen.map(([t, a]) => `<tr><td>${esc(namn(t))}</td><td>${a.n}</td><td>${Object.entries(a.nivaer).map(([n, v]) => `<span class="sk-rap-niva">${n}. ${esc(v.namn)} ${starsHtml(v.stj)}</span>`).join('')}</td></tr>`).join('')}</table>` : '<p class="sp">Inga lektioner än den här veckan.</p>'}
+    <h4 class="sk-lbl">Det här blev fel flest gånger</h4>
+    ${V.oftast.length ? `<table class="sk-rap-tab"><tr><th>Uppgift</th><th>Rätt svar</th><th>Gånger</th></tr>${V.oftast.map((f) => `<tr><td>${esc(f.visa)}<small>${esc(namn(f.tab))}</small></td><td>${esc(String(f.svar))}</td><td>${f.n}</td></tr>`).join('')}</table>
+      <p class="sp">Fröken tar upp det som blev fel igen nästa lektion och dagen efter${V.kvar ? ` (${V.kvar} uppgifter väntar)` : ''}.</p>` : '<p class="sp">Inga fel den här veckan.</p>'}`;
+  openModal('📊 Veckans rapport', html, [{ label: '← Föräldrar', onClick: parentsDialog }, { label: 'Stäng', cls: 'btn-go', onClick: closeModal }]).classList.add('sk-rapportruta');
+}
 // ↺ Börja om (förut alltid synlig i listen; nu på föräldrasidan bakom spärren, rapporten u5)
 function borjaOm() {
   vuxenSparr('Börja om från början? Figuren, klassen, stjärnorna och allt som köpts för kronor försvinner.', () => {
     try { localStorage.removeItem(SAVE_KEY); } catch { /* lagring avstängd */ }
-    closeModal(); nollstall(); fresh(); doorGlow = false; goScene('klass', null); renderBelow(); gradeDialog(startCreator);
+    closeModal(); nollstall(); nollstallMinne(); fresh(); doorGlow = false; goScene('klass', null); renderBelow(); gradeDialog(startCreator);
   });
 }
 function parentsDialog() {
@@ -1847,6 +1867,7 @@ function parentsDialog() {
   openModal('👪 För föräldrar', foraldrarHtml({ inApp: IN_APP, butik: harButik }) + notisRad, [
     ...(harButik ? [{ label: '🛍️ Extrapaket', onClick: () => oppnaExtrapaket() }] : []),
     ...(notis ? [{ label: notiserPa() ? '🔕 Stäng av påminnelser' : '🔔 Slå på påminnelser', onClick: async () => { if (notiserPa()) await slaAv(); else await slaPa(); parentsDialog(); } }] : []),
+    { label: '📊 Veckans rapport', onClick: rapportDialog },   // (s1: bara på enheten)
     { label: '🎮 Fler spel', onClick: oppnaFlerSpel },   // bakom föräldraspärren (länkar ut till App Store)
     { label: '↺ Börja om', onClick: borjaOm },
     { label: 'Stäng', cls: 'btn-go', onClick: closeModal },

@@ -390,3 +390,19 @@
 /* lektionsrutan glider upp när figuren satt sig (rapporten 17 dec a6) */
 .sf #skolpanel.sk-glid { animation: sk-glid .38s cubic-bezier(.2, .8, .3, 1) both; }
 @keyframes sk-glid { from { transform: translateY(115%); } to { transform: none; } }
+
+/* föräldrarapporten (rapporten 17 dec s1) */
+.sf .sk-rap-tal { display: flex; gap: 10px; margin: 6px 0 10px; }
+.sf .sk-rap-tal div { flex: 1; background: #fff; border: 3px solid var(--ink); padding: 6px 8px; text-align: center; }
+.sf .sk-rap-tal b { display: block; font: var(--f3) var(--head); color: var(--red); line-height: 1; }
+.sf .sk-rap-tal span { font-size: var(--f1); color: var(--muted); }
+.sf .sk-rap-dagar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; height: 74px; margin-bottom: 10px; }
+.sf .sk-rap-dagar div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; font-size: var(--f1); }
+.sf .sk-rap-dagar i { display: block; width: 70%; min-height: 3px; background: var(--green2, #45b964); border: 2px solid var(--ink); }
+.sf .sk-rap-dagar span { color: var(--muted); }
+.sf .sk-rap-tab { width: 100%; border-collapse: collapse; margin: 4px 0 8px; font-size: 14px; background: #fff; }
+.sf .sk-rap-tab th, .sf .sk-rap-tab td { border: 2px solid var(--ink); padding: 3px 6px; text-align: left; vertical-align: top; }
+.sf .sk-rap-tab th { background: var(--paper2, #e8dfcf); font-weight: 400; font-family: var(--head); }
+.sf .sk-rap-tab small { display: block; color: var(--muted); font-size: var(--f1); }
+.sf .sk-rap-niva { display: inline-block; margin: 0 10px 2px 0; white-space: nowrap; }
+@media (max-height: 540px) { .sf .sk-rap-tal b { font-size: var(--f2); } .sf .sk-rap-dagar { height: 54px; } .sf .sk-rap-tab { font-size: 12px; } }
