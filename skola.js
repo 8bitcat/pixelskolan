@@ -628,11 +628,13 @@ function clockFace(cx, cy, R, [h, m]) {
 function chalkClose(b) {
   const q = D.q, bw = b.x1 - b.x0, bh = b.y1 - b.y0;
   const KF = kritFarg();   // kritan ur kritlådan (utbyggnad.js): en färg eller 'regnbage' (en färg per bokstav)
+  let DRY = false, TAT = false;   // provritning: får texten inte plats på tavlan ritas den med mindre krita (rapporten u4)
   const ch = (s, x, y, k = 1, col = KF) => {
+    if (DRY) return;
     if (col !== 'regnbage') return ctxText(ctx, CHALK, s, x, y, col, k);
     let xx = x, i = 0; for (const c of String(s)) { if (c !== ' ') ctxText(ctx, CHALK, c, xx, y, REGNBAGE[i++ % REGNBAGE.length], k); xx += textW(CHALK, c, k) + k; }
   };
-  const k2 = (s, maxW) => (textW(CHALK, s, 2) <= maxW ? 2 : 1);
+  const k2 = (s, maxW) => (!TAT && textW(CHALK, s, 2) <= maxW ? 2 : 1);
   if (chalkMode(b, ch)) return;
   const now = performance.now(), mode = inputOf(q), blink = reduce || Math.floor(now / 450) % 2 === 0;
   // rutan för svaret: det man skrivit (med blinkande markör), rätt svar i gult, ett fel svar i rött
@@ -684,23 +686,29 @@ function chalkClose(b) {
     const R = Math.max(18, Math.min(56, Math.floor((bh - 12) / 2)));
     const rw = v.shape ? 2 * R + 10 : v.pie ? 2 * R : v.chart ? Math.min(170, Math.floor(bw * 0.45)) : v.clocks ? Math.min(212, Math.floor(bw * 0.56)) : 0;
     const tw = bw - 24 - (rw ? rw + 14 : 0), x = b.x0 + 12, B = q.board;
+    const tavla = () => {
     let y = top + 1, placed = false;
     if (v.table) y = chalkTable(x, y, v.table, tw) + 4;   // tidtabellen överst, frågan under
     const big = () => { if (!B.big) return; const k = k2(wS(B.big), tw); placed = chS(B.big, x, y, k) || placed; y += 7 * k + 7; };
     const later = B.big && /^=/.test(B.big);   // "= ?" står efter raderna
     if (!later) big();
     let rows = [], kL = 1;
-    if (B.big2) {   // läsförståelsens frågor i stor krita när de får plats (frågan och svaret)
+    if (B.big2 && !TAT) {   // läsförståelsens frågor i stor krita när de får plats (frågan och svaret)
       const r2 = []; for (const ln of B.lines || []) r2.push(...wrapChalk(ln, Math.floor(tw / 2)));
       const a2 = B.after ? wrapChalk(B.after, Math.floor(tw / 2)).length : 0;
       if ((r2.length + a2) * 18 + 30 <= bot - y) { rows = r2; kL = 2; }
     }
     if (kL === 1) for (const ln of B.lines || []) rows.push(...wrapChalk(ln, tw));
-    const lh = kL === 2 ? 18 : rows.length > 4 ? 9 : 11;
-    for (const r of rows) { const hit = slot && !placed && SLOT_RE.test(r); placed = chS(r, x, y, hit ? 2 : kL) || placed; y += hit ? 18 : lh; }
+    const lh = kL === 2 ? 18 : TAT || rows.length > 4 ? 9 : 11;
+    for (const r of rows) { const hit = slot && !placed && SLOT_RE.test(r), kh = hit && !TAT ? 2 : kL; placed = chS(r, x, y, kh) || placed; y += hit ? (kh === 2 ? 18 : 11) : lh; }
     if (later) { y += 2; big(); }
     if (mode && !placed) { y += 2; const k = k2(wS('SVAR: ?') + '0', tw); chS('SVAR: ?', x, y, k); y += 7 * k + 6; }
     if (D.solved && B.after && !(placed && /^=/.test(B.after))) for (const r of wrapChalk(B.after, kL === 2 ? Math.floor(tw / 2) : tw)) { y += 2; ch(r, x, y, kL, CY); y += lh; }
+    return y;
+    };
+    DRY = true; const slut = tavla(); DRY = false;
+    if (slut > bot + 4) TAT = true;   // sista raden hamnade under tavlans kant: rita allt med mindre krita
+    tavla();
     const vx = b.x1 - 14 - rw, vy = b.y0 + 6, vh = bh - 12;
     if (v.shape) chalkShape(vx + (rw >> 1), b.y0 + (bh >> 1) + 2, R, v.shape);
     if (v.pie) chalkPie(vx + R, b.y0 + (bh >> 1) + 2, R - 2, v.pie[0], v.pie[1]);
@@ -1027,7 +1035,7 @@ function lessonPanel() {
   const { i: li, lv, key } = levelOf(D.tab), best = (D.best[key] || {})[li] | 0, mode = inputOf(q);
   panel.innerHTML = `<div class="dlg-head"><h2>${esc(TABS.find((x) => x[0] === D.tab)[1])} · ${li}. ${esc(lv.name)} ${starsHtml(best)}</h2><span class="sp-dots" aria-label="Uppgift ${Math.min(n + 1, 5)} av 5">${dots}</span></div>
     <div class="dlg-body">
-      <div class="sp-row">${TABS.map(([k, l]) => `<button type="button" class="btn btn-small${D.tab === k ? ' btn-gold' : ''}" data-tab="${k}">${l}</button>`).join('')}<span class="sp-topic">${esc(q.topic)}</span><span class="sp-spacer"></span>${q.read ? '<button type="button" class="btn btn-small btn-gold" data-sp="text">📖 Texten</button>' : ''}<button type="button" class="btn btn-small btn-gold" data-sp="levels">🎯 Nivåer</button>${'speechSynthesis' in window ? '<button type="button" class="btn btn-small" data-sp="say">Läs upp</button>' : ''}<button type="button" class="btn btn-small" data-sp="stand">Res dig</button></div>
+      <div class="sp-row"><button type="button" class="btn btn-small btn-gold sp-amnen" data-sp="amnen" aria-expanded="false">📚 ${esc(TABS.find((x) => x[0] === D.tab)[1])} ▾</button><span class="sp-flikar">${TABS.map(([k, l]) => `<button type="button" class="btn btn-small${D.tab === k ? ' btn-gold' : ''}" data-tab="${k}">${l}</button>`).join('')}</span><span class="sp-topic">${esc(q.topic)}</span><span class="sp-spacer"></span>${q.read ? '<button type="button" class="btn btn-small btn-gold" data-sp="text">📖 Texten</button>' : ''}<button type="button" class="btn btn-small btn-gold" data-sp="levels">🎯 Nivåer</button>${'speechSynthesis' in window ? '<button type="button" class="btn btn-small" data-sp="say">Läs upp</button>' : ''}<button type="button" class="btn btn-small" data-sp="stand">Res dig</button></div>
       ${D.tab === 'ganger' ? `<div class="sp-row sp-tab"><span class="sp-topic">Tabell ${D.tabell}:</span><button type="button" class="btn btn-small" data-mode="drill">⏱ Huvudräkning</button><button type="button" class="btn btn-small" data-mode="secret">🏴‍☠️ Hemligt meddelande</button></div>` : ''}
       ${mode ? keysHtml(mode) : `<div class="sp-row sp-answers">${q.opts.map((o, i) => `<button type="button" class="btn" data-ans="${i}">${esc(o.label)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</button>`).join('')}</div>`}
       <p class="sp-fb" aria-live="polite">${mode ? esc(D.g ? gridTip() : mode === 'clock' ? 'Flytta visarna med knapparna – eller tryck på urtavlan: ytterkanten flyttar den långa visaren och mitten den korta. Tryck sedan på Klar.' : q.rtl ? 'Skriv entalen först: siffrorna hamnar från höger, som när du räknar på papper. Tryck sedan på Klar.' : mode === 'time' ? 'Skriv klockslaget, till exempel 14:30, och tryck på Klar.' : mode === 'word' ? 'Skriv med bokstäverna och tryck på Klar.' : 'Skriv svaret med siffrorna och tryck på Klar.') : ''}</p>
@@ -1046,6 +1054,7 @@ panel.addEventListener('click', (e) => {
   else if (b.dataset.sec !== undefined) secretAnswer(b, +b.dataset.sec);
   else if (b.dataset.sp === 'quit') { MODE = 'lesson'; DRILL = null; SECRET = null; newQ(); teacherSay('VI TAR DET EN ANNAN GÅNG, {P}.'); }
   else if (b.dataset.sp === 'say') { if (MODE === 'secret') speak(`${SECRET.q.k} gånger ${SECRET.t}`); else speak(D.q.say, D.q.lang); }
+  else if (b.dataset.sp === 'amnen') { const f = panel.querySelector('.sp-flikar'), o = !f.classList.contains('oppen'); f.classList.toggle('oppen', o); b.setAttribute('aria-expanded', o); }   // (telefonen: ämnena under en knapp, rapporten u4)
   else if (b.dataset.sp === 'levels') levelsDialog();
   else if (b.dataset.sp === 'text') openText(false, D.tried && D.q.read ? D.q.read.p : 0);
   else if (b.dataset.sp === 'stand') { standUp(); teacherSay('VI SES SNART, {P}!'); }

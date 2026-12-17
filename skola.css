@@ -17,6 +17,8 @@
 .sf #skolpanel .dlg-head h2 { font-size: var(--f2); }
 .sf #skolpanel .dlg-body { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 7px; }
 .sf .sp-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sf .sp-flikar { display: contents; }
+.sf .sp-amnen { display: none; }
 .sf .sp-spacer { flex: 1 1 auto; }
 .sf .sp-topic { font-size: var(--f1); color: var(--muted); margin-left: 4px; }
 .sf .sp-answers .btn { font-size: var(--f2); text-align: left; }
@@ -45,6 +47,15 @@
   .sf .dr-q, .sf .dr-typed { font-size: var(--f2); }
   .sf .sp-fb { font-size: var(--f1); min-height: 0; }
   .sf #sk-pill { font-size: 10px; padding: 2px 5px; border-width: 2px; }
+  /* rapporten 17 dec (u4): ämnena under «📚 Matte ▾», knapparna stora nog för ett barnfinger */
+  .sf #skolpanel .sp-amnen { display: inline-block; }
+  .sf #skolpanel .sp-flikar { display: none; }
+  .sf #skolpanel .sp-flikar.oppen { display: flex; flex-wrap: wrap; gap: 4px; flex: 1 0 100%; order: 1; }
+  .sf #skolpanel .sp-row .btn-small { min-height: 30px; }
+  .sf #skolpanel .sp-flikar.oppen .btn-small { min-height: 36px; padding: 1px 10px; }
+  .sf .sp-keys .btn { min-height: 44px; }
+  .sf #skolpanel .sp-answers .btn { min-height: 40px; }
+  .sf .sp-kb:has(.sp-keys + .sp-keys + .sp-keys) .sp-keys .btn { min-height: 34px; }
 }
 /* smal bild (mobil stående): rutan under bilden */
 @container (max-width: 480px) {
