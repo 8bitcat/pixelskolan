@@ -19,11 +19,13 @@ const OUT = path.join(APP, 'store', 'staende'), SPEL = path.join(OUT, 'spel');
 fs.mkdirSync(SPEL, { recursive: true });
 
 // rubrik, underrad och de två spelbilderna (ordningen = ordningen i App Store)
+// 17 dec (rapporten p1): rubrikerna säger vad barnet gör, de tre första avgör om föräldern öppnar sidan
 const BILDER = [
-  { rubrik: 'Läxan blir ett spel', under: 'Gångertabellen och uppställning – svaret skrivs på tavlan', spel: ['ganger', 'uppstallning'] },
-  { rubrik: 'Klockan, stavning och läsa', under: 'Ställ klockan själv, skriv orden och läs längre texter', spel: ['klockan', 'lasning'] },
-  { rubrik: 'Stjärnor blir pengar', under: 'Fem uppgifter, sedan rast i gallerian med riktiga butiker', spel: ['rast', 'galleria'] },
-  { rubrik: 'Åk 2 och 3: 140 nivåer', under: 'Matte, gånger, klockan, svenska, engelska och NO/SO', spel: ['nivaer', 'svenska'] },
+  { rubrik: 'Gångertabellen som i läxan', under: 'Upprepad addition och tabellerna, precis som läxbladet', spel: ['ganger', 'nivaer'] },
+  { rubrik: 'Skriv svaret på tavlan', under: 'Uppställning och klockan med riktiga knappar', spel: ['uppstallning', 'klockan'] },
+  { rubrik: 'Stjärnorna blir pengar i gallerian', under: 'Fem uppgifter, sedan rast med riktiga butiker', spel: ['rast', 'galleria'] },
+  { rubrik: 'Veckans ord och läxa', under: 'Fröken läser upp stavningsorden, och föräldern ser veckans rapport', spel: ['forhor', 'rapport'] },
+  { rubrik: 'Åk 2, 3 och 4: 200 nivåer', under: 'Matte, gånger, klockan, svenska, engelska och NO/SO', spel: ['svenska', 'lasning'] },
   { rubrik: 'Shoppa för stjärnorna', under: 'Smycken, väskor, cheerdräkter och möbler till ditt rum', spel: ['dromland', 'heja'] },
 ];
 
@@ -31,7 +33,7 @@ const browser = await chromium.launch();
 if (!process.argv.includes('--bara-satt')) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
-  await page.addInitScript(() => { window.Capacitor = { isNativePlatform: () => true }; });   // appens läge
+  await page.addInitScript(() => { window.Capacitor = { isNativePlatform: () => true }; localStorage.setItem('pixelskolan_guide', '1'); });   // appens läge, utan guiden
   page.on('pageerror', (e) => console.log('sidfel:', e.message));
   const wait = (ms) => page.waitForTimeout(ms);
   const st = () => page.evaluate(() => window.__ps.state());
@@ -71,7 +73,7 @@ if (!process.argv.includes('--bara-satt')) {
   await page.evaluate(() => document.querySelector('#modal [data-close]')?.click()); await wait(300);
   // rasten: fem rätt på matte nivå 1
   await page.evaluate(() => window.__ps.lvl('matte', 1));
-  for (let i = 0; i < 5; i++) { const want = (await st()).want; await typeAns(want); await page.evaluate(() => window.__ps.type('ok')); await wait(2000); }
+  for (let i = 0; i < 5; i++) { const want = (await st()).want; if (i === 1) { await typeAns('9'); await page.evaluate(() => window.__ps.type('ok')); await wait(300); await page.evaluate(() => window.__ps.type('del')); } await typeAns(want); await page.evaluate(() => window.__ps.type('ok')); await wait(2000); }
   await wait(800);
   await shot('rast');
   await page.click('#modal .dlg-foot .btn-go'); await wait(600);
@@ -84,6 +86,24 @@ if (!process.argv.includes('--bara-satt')) {
   await page.evaluate(() => { window.__ps.goScene('galleria', 'klass'); }); await wait(800);
   await page.evaluate(() => { window.__ps.floor(2); window.__ps.cam(null); window.__ps.enterShop('cheer'); }); await wait(6000);
   await shot('heja');
+  // föräldrasidan: veckans ord (bakom spärren) och veckans rapport, sedan förhöret
+  await page.evaluate(() => window.__ps.goScene('klass', 'galleria')); await wait(1500);
+  const foraldrar = async () => { await page.click('#sk-below [data-b="help"]'); await wait(300); await page.locator('#modal .dlg-foot .btn', { hasText: 'För föräldrar' }).click(); await wait(400); };
+  await foraldrar();
+  await page.locator('#modal .dlg-foot .btn', { hasText: 'Veckans ord' }).click(); await wait(300);
+  const fr = await page.evaluate(() => document.querySelector('#modal .sk-big').innerText.match(/(\d+) · (\d+)/));
+  await page.fill('#modal .sk-sparr', String(fr[1] * fr[2])); await page.locator('#modal .dlg-foot .btn', { hasText: 'Fortsätt' }).click(); await wait(300);
+  await page.fill('#modal .sk-ord-text', 'skola\nsnö\nvinter\npenna\nkompis\njul'); await page.locator('#modal .dlg-foot .btn', { hasText: 'Spara orden' }).click(); await wait(500);
+  await foraldrar();
+  await page.locator('#modal .dlg-foot .btn', { hasText: 'Veckans rapport' }).click(); await wait(600);
+  await shot('rapport');
+  await page.evaluate(() => document.querySelector('#modal .dlg-foot .btn-go')?.click()); await wait(400);
+  await page.click('#sk-below [data-b="sit"]'); for (let i = 0; i < 40 && !(await st()).panel; i++) await wait(200);
+  await wait(1500); await page.evaluate(() => { const m = document.getElementById('modal'); if (!m.classList.contains('hidden')) [...m.querySelectorAll('.dlg-foot .btn')].find((b) => /Nej tack/.test(b.innerText))?.click(); });
+  await page.evaluate(() => window.__ps.lvl('svenska', 1)); await wait(300);
+  await page.locator('#skolpanel [data-mode="ord"]').click(); await wait(1200);
+  const ord = await page.evaluate(() => window.__ps.q().ans); await typeAns(ord.toUpperCase().slice(0, Math.max(2, ord.length - 2)));
+  await shot('forhor');
   await ctx.close();
 }
 
@@ -104,7 +124,7 @@ for (const [enh, E] of Object.entries(ENHET)) {
       body { width: ${E.w}px; height: ${E.h}px; overflow: hidden; font-family: P, monospace; -webkit-font-smoothing: none;
         background: repeating-conic-gradient(#100e15 0 25%, #171326 0 50%) 0 0 / 24px 24px; color: #f4f1ea;
         display: flex; flex-direction: column; align-items: center; padding: ${E.pad * 1.6}px ${E.pad}px ${E.pad}px; gap: ${E.pad * 0.7}px; }
-      .rub { font-weight: 700; font-size: ${E.rub}px; line-height: 1.02; text-align: center; color: #ffd23f; letter-spacing: 2px;
+      .rub { max-width: 100%; overflow-wrap: normal; font-weight: 700; font-size: ${E.rub}px; line-height: 1.02; text-align: center; color: #ffd23f; letter-spacing: 2px;
         text-shadow: 6px 6px 0 #c0392b, 12px 12px 0 #000; text-wrap: balance; }
       .under { font-size: ${E.under}px; line-height: 1.2; text-align: center; color: #f4f1ea; max-width: 92%; text-wrap: balance; }
       .bilder { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: ${E.pad * 0.8}px; width: 100%; }
@@ -114,6 +134,8 @@ for (const [enh, E] of Object.entries(ENHET)) {
       <div class="namn">PIXELSKOLAN</div><div class="rub">${B.rubrik}</div><div class="under">${B.under}</div>
       <div class="bilder"><img src="${img(B.spel[0])}"><img src="${img(B.spel[1])}"></div></body></html>`);
     await page.evaluate(() => document.fonts.ready);
+    // ett långt ord (Gångertabellen) får inte gå utanför: rubriken krymper tills den ryms
+    await page.evaluate(() => { const r = document.querySelector('.rub'); let f = parseFloat(getComputedStyle(r).fontSize); for (let i = 0; i < 40 && (r.scrollWidth > r.clientWidth + 1 || r.getBoundingClientRect().right > innerWidth); i++) { f *= 0.95; r.style.fontSize = f + 'px'; } });
     await page.waitForFunction(() => [...document.images].every((i) => i.complete && i.naturalWidth));
     // texten och bilderna får aldrig gå utanför: kolla att allt ryms
     const fel = await page.evaluate(() => { const H = innerHeight, W = innerWidth; return [...document.body.children].concat([...document.images]).filter((e) => { const r = e.getBoundingClientRect(); return r.bottom > H + 1 || r.right > W + 1 || r.left < -1 || r.top < -1; }).map((e) => e.className || e.tagName); });
