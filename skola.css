@@ -269,9 +269,14 @@
 .sf .dlg > .sk-notisfraga.sk-notis-fast { flex: none; margin: 0 14px 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .sf .sk-notis-fast .btn { flex: 1 1 8em; min-height: 40px; font-size: var(--f2); }
 @media (max-height: 540px) { .sf .dlg > .sk-notisfraga.sk-notis-fast { margin: 0 8px 6px; padding: 4px 6px; } .sf .sk-notis-fast .btn { min-height: 36px; } }
-/* rapporten 17 dec (u2/a2): beskeden lägger sig i rutornas rubrikrad i stället för över första raden */
-.sf #toasts { top: max(6px, env(safe-area-inset-top)); }
-.sf .toast { font-size: var(--f1); padding: 4px 10px; }
+/* rapporten 17 dec (u2/a2): beskeden glider in nere till höger (på telefonen över listen), ett i taget; med en ruta
+   öppen ligger de i rutans rubrikrad till vänster om ✕ – aldrig över tavlan eller en rubrik */
+.sf #toasts { left: auto; right: max(8px, env(safe-area-inset-right)); top: auto; bottom: max(8px, env(safe-area-inset-bottom)); transform: none; align-items: flex-end; max-width: min(320px, 42vw); }
+.sf .toast { font-size: var(--f1); padding: 4px 10px; white-space: normal; text-align: right; animation-name: toast-sida; }
+@keyframes toast-sida { 0% { opacity: 0; transform: translateX(28px); } 8% { opacity: 1; transform: none; } 85% { opacity: 1; } 100% { opacity: 0; transform: none; } }
+@media (max-height: 520px) and (orientation: landscape) { .sf #toasts { right: 6px; bottom: 6px; max-width: 104px; } .sf .toast { font-size: 11px; line-height: 1.15; padding: 3px 6px; border-width: 2px; } }
+.sf:has(#modal:not(.hidden)) #toasts { top: max(8px, env(safe-area-inset-top)); bottom: auto; right: 70px; max-width: 40vw; }
+.sf:has(#modal:not(.hidden)) .toast { text-align: left; }
 
 /* rapporten 17 dec (u1): stängknappen ✕ i rutornas rubrik är minst 44 punkter bred och 40 hög, utan att rubriken växer */
 .sf .dlg .dlg-head .btn.x { min-width: 44px; min-height: 40px; font-size: var(--f2); padding: 0; margin: -8px -8px -8px auto; display: inline-flex; align-items: center; justify-content: center; }

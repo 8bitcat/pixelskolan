@@ -4,11 +4,16 @@
 const $ = (s) => document.querySelector(s);
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-export function toast(text, kind = '') {
-  const el = document.createElement('div');
-  el.className = 'toast ' + kind; el.textContent = text;
+// beskeden kommer ett i taget (Pixelskolan, rapporten 17 dec a2); står flera i kö visas de lite kortare
+const TOASTQ = []; let toastNu = false;
+export function toast(text, kind = '') { TOASTQ.push([text, kind]); if (!toastNu) nastaToast(); }
+function nastaToast() {
+  const n = TOASTQ.shift(); if (!n) { toastNu = false; return; }
+  toastNu = true;
+  const el = document.createElement('div'), ms = TOASTQ.length ? 2000 : 3000;
+  el.className = 'toast ' + n[1]; el.textContent = n[0]; el.style.animationDuration = ms + 'ms';
   $('#toasts').append(el);
-  setTimeout(() => el.remove(), 3100);
+  setTimeout(() => { el.remove(); nastaToast(); }, ms + 100);
 }
 
 // ---------- Modal ----------
