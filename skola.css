@@ -339,6 +339,8 @@
   .sf .sk-uppdrag .sk-upp { margin: 0; }
   .sf .sk-foraldrar > .dlg-body { columns: 2; column-gap: 18px; }
   .sf .sk-foraldrar > .dlg-body > p { break-inside: avoid-column; }
+  .sf .sk-foraldrar > .dlg-foot { gap: 6px; }
+  .sf .sk-foraldrar > .dlg-foot .btn:not(.btn-go) { font-size: 17px; min-height: 38px; padding: 4px 10px; }
   .sf .sk-paket .sk-pk-txt b { font-size: 16px; }
   .sf .sk-paket .sk-pk-marke { white-space: nowrap; }
   /* nivåkorten: numret bredvid namnet, stjärnorna och kronorna på samma rad */

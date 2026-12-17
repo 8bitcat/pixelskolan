@@ -20,7 +20,7 @@ import { SLOTS, wornItem } from './sf/js/data/wardrobe.js';
 import { makeView, drawView } from './utsikt.js';
 import { UNITS, UNIT_H, makeUnit, drawUnitLive } from './smabutiker.js';
 import { betygEfterLektion } from './betyg.js';
-import { foraldrarHtml, butik, PIXELSKOLAN_ID, oppnaFlerSpel } from './flerspel.js';
+import { foraldrarHtml, butik, PIXELSKOLAN_ID, oppnaFlerSpel, oppnaTipsa } from './flerspel.js';
 import { vuxenSparr } from './sparr.js';
 import { loggaLektion, loggaFel, loggaRatt, repetition, veckan, nollstallMinne } from './minne.js';
 // 1.5: årskurs 4, husdjuren, albumet, kritlådan, uppdragen och prestationerna (utbyggnad.js), Game Center,
@@ -1901,6 +1901,7 @@ function parentsDialog() {
     { label: '📊 Veckans rapport', onClick: rapportDialog },   // (s1: bara på enheten)
     { label: '✏️ Veckans ord', onClick: () => vuxenSparr('Skriv in veckans ord.', () => ordDialog()) },   // (s4)
     { label: '📝 Veckans läxa', onClick: () => vuxenSparr('Välj vad barnet ska öva den här veckan.', () => laxaDialog()) },   // (s2)
+    { label: '💛 Betygsätt och tipsa', onClick: () => oppnaTipsa(parentsDialog) },   // (p4)
     { label: '🎮 Fler spel', onClick: oppnaFlerSpel },   // bakom föräldraspärren (länkar ut till App Store)
     { label: '↺ Börja om', onClick: borjaOm },
     { label: 'Stäng', cls: 'btn-go', onClick: closeModal },

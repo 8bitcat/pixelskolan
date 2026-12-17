@@ -45,6 +45,23 @@ export function oppnaFlerSpel() {
   vuxenSparr('Här finns länkar till App Store.', visaFlerSpel);
 }
 
+// 💛 Betygsätt och tipsa (rapporten 17 dec p4): bakom spärren på föräldrasidan. Betyget skrivs i App Store, och tipset
+// delas med telefonens delningsruta (eller ett mejl där den saknas). Länken har ct=tipsa så att vi ser hämtningarna.
+export function oppnaTipsa(tillbaka) {
+  vuxenSparr('Här finns länkar till App Store.', () => {
+    const lank = butik(PIXELSKOLAN_ID, 'tipsa'), text = 'Pixelskolan tränar läxorna i åk 2–4: matte, gångertabellerna, klockan, stavning, engelska och NO/SO. Utan reklam och utan konton.';
+    const dela = typeof navigator.share === 'function';
+    const dlg = openModal('💛 Tycker ni om Pixelskolan?', `<p>Ett betyg i App Store hjälper andra föräldrar att hitta appen. Det tar en halv minut.</p>
+      <p><a class="btn btn-go" href="https://apps.apple.com/app/id${PIXELSKOLAN_ID}?action=write-review" target="_blank" rel="noopener">⭐ Betygsätt i App Store</a></p>
+      <p class="sp">Känner ni någon vars barn har läxor i matte eller stavning?</p>
+      <p>${dela ? '<button type="button" class="btn" data-dela>✉️ Tipsa en annan förälder</button>' : `<a class="btn" href="mailto:?subject=${encodeURIComponent('Tips: Pixelskolan')}&body=${encodeURIComponent(`${text}\n\n${lank}`)}">✉️ Tipsa en annan förälder</a>`}</p>`, [
+      ...(tillbaka ? [{ label: '← Föräldrar', onClick: tillbaka }] : []),
+      { label: 'Stäng', cls: 'btn-go', onClick: closeModal },
+    ]);
+    dlg.querySelector('[data-dela]')?.addEventListener('click', () => { navigator.share({ title: 'Pixelskolan', text, url: lank }).catch(() => { /* avbrutet */ }); });
+  });
+}
+
 // föräldrasidan: vad appen tränar och att inget samlas in. «Fler spel» är en knapp (skola.js) bakom spärren.
 export function foraldrarHtml({ inApp = false, butik: harButik = false } = {}) {
   return `<p>Pixelskolan tränar det barnen får i läxa i årskurs 2, 3 och 4: plus och minus, uppställning, gångertabellerna, division, decimaltal och bråk, klockan, stavning, läsförståelse, engelska och NO/SO. Fem uppgifter per lektion, sedan rast i gallerian.</p>
