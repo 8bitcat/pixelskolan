@@ -230,6 +230,9 @@ function uppdragHandelse(e) {
   spara(); return ut;
 }
 export const uppdragKvar = () => dagensUppdrag().lista.filter((u) => !u.klar).length;
+// välkommen tillbaka (rapporten 17 dec m2): fröken säger dagens första uppdrag, och 🎒 lyser tills ryggsäcken öppnats i dag
+export const forstaUppdrag = () => { const u = dagensUppdrag().lista.find((x) => !x.klar); return u ? MALLAR.find((m) => m.id === u.id)?.text || '' : ''; };
+export const ryggsackLyser = () => uppdragKvar() > 0 && las().oppnadDag !== dagNu();
 
 // ================= 🏆 PRESTATIONER (Game Center i appen) =================
 export const PRESTATIONER = [
@@ -289,6 +292,7 @@ export const raderHtml = (rader) => (rader.length ? `<div class="sk-rast-nytt">$
 const FLIKAR = [['uppdrag', '📋 Uppdrag'], ['album', '📒 Album'], ['djur', '🐹 Husdjur'], ['kritor', '🖍️ Kritor'], ['pres', '🏆 Prestationer']];
 export function oppnaRyggsack(flik = 'uppdrag') {
   settNu('ryggsack'); settNu('flik_' + flik);
+  if (las().oppnadDag !== dagNu()) { las().oppnadDag = dagNu(); spara(); X.andrat(); }
   const st = las(), kr = (n) => `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} kr`;
   let body = '';
   if (flik === 'uppdrag') {

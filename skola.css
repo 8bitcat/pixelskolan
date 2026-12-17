@@ -357,3 +357,8 @@
   .sf .sk-klassruta .sk-class { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
   .sf .sk-klassruta .sk-klass .sp { font-size: var(--f1); line-height: 1.2; }
 }
+
+/* välkommen tillbaka (rapporten 17 dec m2): 🎒 lyser tills ryggsäcken öppnats i dag */
+.sf #sk-below .btn.sk-lyser { outline: 3px solid var(--gold); outline-offset: 1px; animation: sk-lyser 1s steps(2) infinite; }
+@keyframes sk-lyser { 50% { outline-color: #fff8ec; background: #fff4c7; } }
+@media (prefers-reduced-motion: reduce) { .sf #sk-below .btn.sk-lyser { animation: none; } }
