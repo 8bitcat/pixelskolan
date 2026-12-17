@@ -243,6 +243,10 @@ function uppdragHandelse(e) {
   if (las().uppdragKlara >= 10) prestation('uppdrag10');
   spara(); return ut;
 }
+// ✏️ Veckans ord (rapporten 17 dec s4): en vuxen skriver in orden, fröken läser upp dem och barnet skriver
+export const veckansOrd = () => { const o = las().ord; return o?.lista?.length ? o : null; };
+export function sattOrd(lista) { las().ord = lista?.length ? { lista, satt: dagNu(), ny: true, bast: null } : null; spara(); X.andrat(); }
+export function ordKlart(ratt, n) { const o = las().ord; if (!o) return; o.ny = false; o.bast = Math.max(o.bast ?? 0, ratt); o.gjort = dagNu(); o.n = n; spara(); }
 // 📝 Veckans läxa (rapporten 17 dec s2): föräldern väljer ämne och nivå bakom spärren. Läxan är dagens första uppdrag
 // varje dag tills föräldern byter den, och ger dubbla kronor (600 kr). Den räknas bara i den årskurs den gäller.
 export const LAXA_KR = 600;

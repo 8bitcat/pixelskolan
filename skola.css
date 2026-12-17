@@ -436,3 +436,7 @@
 .sf .sk-jul-svar .btn { min-width: 88px; min-height: 44px; }
 @media (max-height: 540px) { .sf .sk-jul { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; } .sf .sk-lucka { min-height: 0; height: 58px; padding: 2px; } .sf .sk-lucka b { font-size: var(--f2); } .sf .sk-lucka.oppen img { width: 30px; height: 30px; } .sf .dlg .sk-jul-q { font-size: 20px; } }
 @media (prefers-reduced-motion: reduce) { .sf button.sk-lucka, .sf .sk-lucka.pop img { animation: none; } }
+
+/* ✏️ Veckans ord (rapporten s4) */
+.sf .sk-ord-text { width: 100%; box-sizing: border-box; font: inherit; font-size: var(--f2); border: 3px solid var(--ink); background: #fff; padding: 6px 8px; resize: vertical; min-height: 120px; }
+@media (max-height: 540px) { .sf .sk-ord-text { min-height: 84px; font-size: 18px; } }
