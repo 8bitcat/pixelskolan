@@ -74,9 +74,9 @@ function sayLines(str, maxW = 124, maxLines = 5) {
   if (line.length && lines.length < maxLines) lines.push(line);
   return lines;
 }
-const bubbleSize = (str) => { const lines = sayLines(str); return { w: lines.length ? Math.max(...lines.map((l) => l.reduce((a, t) => a + t.w, 0))) + 7 : 0, h: lines.length * 7 + 4 }; };
-function sayBubble(ctx, x, y, str, fbx) {   // fbx = bubblans vänsterkant (närbilden lägger bubblorna bredvid varandra)
-  const lines = sayLines(str); if (!lines.length) return;
+const bubbleSize = (str, mw = 124, ml = 5) => { const lines = sayLines(str, mw, ml); return { w: lines.length ? Math.max(...lines.map((l) => l.reduce((a, t) => a + t.w, 0))) + 7 : 0, h: lines.length * 7 + 4 }; };
+function sayBubble(ctx, x, y, str, fbx, mw = 124, ml = 5) {   // fbx = bubblans vänsterkant (närbilden lägger bubblorna bredvid varandra)
+  const lines = sayLines(str, mw, ml); if (!lines.length) return;
   const w = Math.max(...lines.map((l) => l.reduce((a, t) => a + t.w, 0))) + 7, h = lines.length * 7 + 4;
   const bx = fbx ?? Math.max(2, Math.min(W - w - 2, Math.round(x - w / 2))), by = Math.max(2, Math.round(y - h - 4));
   ctx.fillStyle = '#17151a'; ctx.fillRect(bx - 1, by - 1, w + 2, h + 2);
@@ -936,13 +936,19 @@ function chalkChart(x, y, w, h, bars) {   // stapeldiagram med skala 0–8 och n
 // pratbubblorna i remsan under tavlan, i samma ordning som klassen sitter (fröken till höger)
 const cuAnchor = (key) => (key === 't' ? W - 46 : key[0] === 'k' ? 56 + (KIDSEATS[+key.slice(1)][1] - 92) * 1.5 : W >> 1);
 function closeBubbles(vis) {
-  const items = BUBS.map((b) => ({ b, ax: cuAnchor(b.key), ...bubbleSize(b.str) })).sort((a, c) => a.ax - c.ax);
+  // rapporten 17 dec (a4): bubblorna ryms i listen under tavlan – breda och högst två rader – och läggs aldrig ovanpå
+  // varandra uppåt (då täckte de tavlans sista rad). Får de inte plats bredvid varandra visas frökens och de nyaste.
+  const MW = Math.min(230, Math.round(W * 0.62)), ML = 2;
+  let items = BUBS.map((b, i) => ({ b, i, ax: cuAnchor(b.key), ...bubbleSize(b.str, MW, ML) }));
+  const plats = W - 4, bredd = (arr) => arr.reduce((a, c) => a + c.w + 3, -3);
+  if (bredd(items) > plats) { const ord = items.slice().sort((a, c) => (c.b.key === 't') - (a.b.key === 't') || c.i - a.i), keep = []; for (const it of ord) if (bredd([...keep, it]) <= plats) keep.push(it); items = keep; }
+  items.sort((a, c) => a.ax - c.ax);
   // bredvid varandra: skjut åt höger vid krock, sedan tillbaka från högerkanten; bara om de inte får plats på en rad läggs en ovanför
   items.forEach((it) => { it.bx = Math.max(2, Math.min(W - it.w - 2, Math.round(it.ax - it.w / 2))); it.base = vis - 1; });
   for (let i = 1; i < items.length; i++) items[i].bx = Math.max(items[i].bx, items[i - 1].bx + items[i - 1].w + 3);
   for (let i = items.length - 1; i >= 0; i--) items[i].bx = Math.min(items[i].bx, i === items.length - 1 ? W - 2 - items[i].w : items[i + 1].bx - 3 - items[i].w);
-  if (items.length && items[0].bx < 2) { const up = items.reduce((a, c) => (c.w > a.w ? c : a)); up.base -= Math.max(...items.map((c) => c.h)) + 6; up.bx = Math.max(2, Math.min(W - up.w - 2, Math.round(up.ax - up.w / 2))); const rest = items.filter((c) => c !== up); let x = Math.max(2, Math.round((W - rest.reduce((a, c) => a + c.w + 3, -3)) / 2)); for (const c of rest) { c.bx = x; x += c.w + 3; } }
-  for (const it of items) sayBubble(ctx, Math.max(it.bx + 2, Math.min(it.bx + it.w - 3, it.ax)), it.base, it.b.str, it.bx);
+  if (items.length && items[0].bx < 2) { let x = Math.max(2, Math.round((W - bredd(items)) / 2)); for (const c of items) { c.bx = x; x += c.w + 3; } }
+  for (const it of items) sayBubble(ctx, Math.max(it.bx + 2, Math.min(it.bx + it.w - 3, it.ax)), it.base, it.b.str, it.bx, MW, ML);
 }
 // butiksfronterna i gallerian: bilden och livet (dörrar, skyltar, skyltdockor …) i husets egna stadskoordinater
 function stOf(h, t) { return { t, night: false, hour: 12, doorOpen: h.open, env: STREET_ENV, worn: 0 }; }
