@@ -254,3 +254,10 @@
 .sf #sk-below .btn.sk-peka { position: relative; z-index: 60; outline: 4px solid var(--gold); outline-offset: 2px; animation: sk-peka 0.9s steps(2) infinite; }
 @keyframes sk-peka { 50% { outline-color: #fff; } }
 @media (prefers-reduced-motion: reduce) { .sf #sk-below .btn.sk-peka { animation: none; } }
+/* rapporten 17 dec (u2): frågan om påminnelser ligger fast ovanför rastrutans knappar, med stora knappar */
+.sf .dlg > .sk-notisfraga.sk-notis-fast { flex: none; margin: 0 14px 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.sf .sk-notis-fast .btn { flex: 1 1 8em; min-height: 40px; font-size: var(--f2); }
+@media (max-height: 540px) { .sf .dlg > .sk-notisfraga.sk-notis-fast { margin: 0 8px 6px; padding: 4px 6px; } .sf .sk-notis-fast .btn { min-height: 36px; } }
+/* rapporten 17 dec (u2/a2): beskeden lägger sig i rutornas rubrikrad i stället för över första raden */
+.sf #toasts { top: max(6px, env(safe-area-inset-top)); }
+.sf .toast { font-size: var(--f1); padding: 4px 10px; }

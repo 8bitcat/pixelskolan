@@ -1192,7 +1192,11 @@ function endLesson() {
     { label: 'Gå till gallerian', cls: 'btn-go', onClick: () => { closeModal(); standUp(); goGalleria(); } },
   ]);
   const face = document.querySelector('#modal .sk-face'); if (face) face.append(portrait(myLook(), '#d8cdb8'));
-  const m = document.getElementById('modal'); if (m) kopplaFraga(m);
+  const m = document.getElementById('modal');
+  // frågan om påminnelser (rapporten 17 dec, u2): ligger fast ovanför knapparna, så att den syns utan att rulla på en låg skärm
+  const fr = m?.querySelector('.dlg-body .sk-notisfraga'), fot = m?.querySelector('.dlg > .dlg-foot');
+  if (fr && fot) { fr.classList.add('sk-notis-fast'); fot.before(fr); }
+  if (m) kopplaFraga(m);
   betygEfterLektion({ stjarnor: earned, lektioner: LESSONS });   // ⭐ Apples betygsruta, bara efter några veckor (betyg.js)
 }
 
