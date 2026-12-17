@@ -220,6 +220,16 @@
 .sf .sk-upp > b, .sf .sk-pr > b { font-size: var(--f3); flex: none; width: 1.3em; text-align: center; }
 .sf .sk-upp small, .sf .sk-pr small { display: block; font-size: var(--f1); color: var(--muted); margin-top: 2px; }
 .sf .sk-upp.klar, .sf .sk-pr.klar { background: #eaf8e4; }
+/* 📝 Veckans läxa (rapporten s2): först i uppdragen, i guld */
+.sf .sk-upp.laxa { background: #fff1c9; grid-column: 1 / -1; }
+.sf .sk-upp.laxa.klar { background: #eaf8e4; }
+.sf .sk-upp > span { flex: 1; min-width: 0; }
+.sf .sk-upp.laxa .btn { flex: none; }
+.sf .sk-laxa-val { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.sf .sk-laxa-val .btn { min-height: 36px; }
+.sf .sk-laxa-val .btn.on { background: var(--gold, #f0b429); }
+.sf .sk-laxa-nu { font-size: var(--f2); margin: 6px 0; }
+.sf .sp-row [data-tab].laxa::after { content: ' 📝'; }
 .sf .sk-pr:not(.klar) { opacity: .75; }
 .sf .sk-sida { margin: 8px 0; }
 .sf .sk-sida h3 { font: var(--f2) var(--head); color: var(--red); text-transform: uppercase; letter-spacing: 1px; margin: 0 0 4px; }

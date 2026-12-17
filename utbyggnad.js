@@ -38,7 +38,7 @@ export function nollstall() { S = tom(); S.sett = { ...NY_SETT }; spara(); }
 export function nySpelare() { las().sett = { ...las().sett, ...NY_SETT }; spara(); }
 
 // skolan kopplar in plånboken, stjärnorna och sparandet (skola.js)
-let X = { inflytt: () => {}, pengar: () => 0, ge: () => {}, stjarnor: () => 0, lektioner: () => 0, nivaer: () => ({}), sparat: () => {}, andrat: () => {} };
+let X = { inflytt: () => {}, arskurs: () => 2, gorLaxa: () => {}, pengar: () => 0, ge: () => {}, stjarnor: () => 0, lektioner: () => 0, nivaer: () => ({}), sparat: () => {}, andrat: () => {} };
 export function kopplaSkolan(x) { X = { ...X, ...x }; }
 
 // ---------- NYTT-märken (E6) ----------
@@ -243,9 +243,21 @@ function uppdragHandelse(e) {
   if (las().uppdragKlara >= 10) prestation('uppdrag10');
   spara(); return ut;
 }
-export const uppdragKvar = () => dagensUppdrag().lista.filter((u) => !u.klar).length;
+// 📝 Veckans läxa (rapporten 17 dec s2): föräldern väljer ämne och nivå bakom spärren. Läxan är dagens första uppdrag
+// varje dag tills föräldern byter den, och ger dubbla kronor (600 kr). Den räknas bara i den årskurs den gäller.
+export const LAXA_KR = 600;
+export const laxan = () => { const l = las().laxa; return l && l.grade === X.arskurs() ? l : null; };
+export function sattLaxa(l) { las().laxa = l ? { ...l, satt: dagNu() } : null; spara(); X.andrat(); }
+const laxaKlarIdag = () => !!dagensUppdrag().laxaKlar;
+function laxaHandelse(e) {
+  const l = laxan(), U = dagensUppdrag();
+  if (!l || U.laxaKlar || e.typ !== 'lektion' || e.tab !== l.tab || e.grade !== l.grade || e.niva !== l.niva) return [];
+  U.laxaKlar = true; X.ge(LAXA_KR); spara();
+  return [`📝 <b>Läxan klar: ${esc(l.text)}!</b> +${LAXA_KR} kr, dubbla kronor.`];
+}
+export const uppdragKvar = () => dagensUppdrag().lista.filter((u) => !u.klar).length + (laxan() && !laxaKlarIdag() ? 1 : 0);
 // välkommen tillbaka (rapporten 17 dec m2): fröken säger dagens första uppdrag, och 🎒 lyser tills ryggsäcken öppnats i dag
-export const forstaUppdrag = () => { const u = dagensUppdrag().lista.find((x) => !x.klar); return u ? MALLAR.find((m) => m.id === u.id)?.text || '' : ''; };
+export const forstaUppdrag = () => { const l = laxan(); if (l && !laxaKlarIdag()) return `läxan: ${l.text}`; const u = dagensUppdrag().lista.find((x) => !x.klar); return u ? MALLAR.find((m) => m.id === u.id)?.text || '' : ''; };
 export const ryggsackLyser = () => uppdragKvar() > 0 && las().oppnadDag !== dagNu();
 
 // ================= 🏆 PRESTATIONER (Game Center i appen) =================
@@ -288,7 +300,7 @@ export function efterLektion(e) {
   const fore = DJUR.filter((d) => d.krav != null && X.stjarnor() - e.stj < d.krav && X.stjarnor() >= d.krav);
   const ut = [];
   if (e.stj >= 3 || (e.stj === 2 && Math.random() < 0.5)) ut.push(...geMarke(e.stj >= 3 ? 'För tre stjärnor.' : 'För en bra lektion.'));
-  ut.push(...uppdragHandelse({ typ: 'lektion', ...e }));
+  ut.push(...laxaHandelse({ typ: 'lektion', ...e }), ...uppdragHandelse({ typ: 'lektion', ...e }));
   for (const d of fore) { ut.push(`${d.emoji} <b>${esc(d.namn)} vill bo i klassrummet!</b> Välj det i 🎒 Ryggsäcken.`); las().sett['djur_' + d.id] = 0; }
   if (e.grade === 4) prestation('fyran');
   kollaPrestationer(); spara();
@@ -310,8 +322,9 @@ export function oppnaRyggsack(flik = 'uppdrag') {
   const st = las(), kr = (n) => `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} kr`;
   let body = '';
   if (flik === 'uppdrag') {
-    const U = dagensUppdrag();
-    body = `<p class="sp">Tre nya uppdrag varje dag. Klarar du alla tre får du 500 kr extra och ett klistermärke.</p><div class="sk-uppdrag">${U.lista.map((u) => { const m = MALLAR.find((x) => x.id === u.id); return `<div class="sk-upp${u.klar ? ' klar' : ''}"><b>${u.klar ? '✅' : '⬜'}</b><span>${esc(m.text)}<small>${u.klar ? 'Klart!' : `${u.n} av ${m.mal}`} · ${kr(m.kr)}</small></span></div>`; }).join('')}</div>
+    const U = dagensUppdrag(), l = laxan();
+    const laxa = l ? `<div class="sk-upp laxa${U.laxaKlar ? ' klar' : ''}"><b>${U.laxaKlar ? '✅' : '📝'}</b><span>Läxan: ${esc(l.text)}<small>${U.laxaKlar ? 'Klart för i dag!' : 'Från en vuxen'} · ${kr(LAXA_KR)}, dubbla kronor</small></span>${U.laxaKlar ? '' : '<button type="button" class="btn btn-small btn-go" data-gorlaxa>Gör läxan</button>'}</div>` : '';
+    body = `<p class="sp">Tre nya uppdrag varje dag. Klarar du alla tre får du 500 kr extra och ett klistermärke.</p><div class="sk-uppdrag">${laxa}${U.lista.map((u) => { const m = MALLAR.find((x) => x.id === u.id); return `<div class="sk-upp${u.klar ? ' klar' : ''}"><b>${u.klar ? '✅' : '⬜'}</b><span>${esc(m.text)}<small>${u.klar ? 'Klart!' : `${u.n} av ${m.mal}`} · ${kr(m.kr)}</small></span></div>`; }).join('')}</div>
       <p class="sp">${U.bonus ? '🎉 Alla dagens uppdrag är klara. Nya i morgon!' : `${U.lista.filter((u) => u.klar).length} av 3 klara i dag.`} Uppdrag klara totalt: ${st.uppdragKlara}.</p>`;
   } else if (flik === 'album') {
     body = `<p class="sp">Tre stjärnor på en lektion ger alltid ett nytt klistermärke, två stjärnor ibland. En hel sida ger 1 000 kr, och hela albumet ger Regnbågskritan och draken Glöd. Du har ${st.album.length} av ${MARKEN.length}.</p>
@@ -335,6 +348,7 @@ export function oppnaRyggsack(flik = 'uppdrag') {
   const dlg = openModal('🎒 Ryggsäcken', tabs + body, [...(flik === 'pres' && gcFinns() ? [{ label: '🎮 Game Center', onClick: () => gcVisa() }] : []), { label: 'Stäng', cls: 'btn-go', onClick: closeModal }]);
   dlg.classList.add('sk-rygg');
   dlg.querySelectorAll('[data-flik]').forEach((b) => (b.onclick = () => oppnaRyggsack(b.dataset.flik)));
+  dlg.querySelector('[data-gorlaxa]')?.addEventListener('click', () => { const l = laxan(); if (l) X.gorLaxa(l); });
   dlg.querySelectorAll('[data-pet]').forEach((el) => { const d = DJUR.find((x) => x.id === el.dataset.pet); if (d.rows) { const c = sprite(d, false), big = document.createElement('canvas'); big.width = c.width * 3; big.height = c.height * 3; const g = big.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, big.width, big.height); el.append(big); } else el.textContent = d.emoji; });
   dlg.querySelectorAll('[data-djur]').forEach((b) => (b.onclick = () => {
     const id = b.dataset.djur || null; if (id && !harDjur(id)) return; st.djur = id; if (id) st.sett['djur_' + id] = 1; spara(); play('click'); X.andrat();

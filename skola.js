@@ -26,7 +26,7 @@ import { loggaLektion, loggaFel, loggaRatt, repetition, veckan, nollstallMinne }
 // 1.5: årskurs 4, husdjuren, albumet, kritlådan, uppdragen och prestationerna (utbyggnad.js), Game Center,
 // påminnelser och extrapaketen (bara i appen, bakom föräldraspärren)
 import { LEVELS4 } from './uppgifter4.js';
-import { kopplaSkolan, nollstall, nySpelare, nyttMarke, settNu, djurTick, djurIKlassen, djurTraff, djurHalsa, kritFarg, REGNBAGE, efterLektion, efterOvning, vidStart, raderHtml, oppnaRyggsack, nyheterEnGang, visaNyheter, uppdragKvar, forstaUppdrag, ryggsackLyser } from './utbyggnad.js';
+import { kopplaSkolan, nollstall, nySpelare, nyttMarke, settNu, djurTick, djurIKlassen, djurTraff, djurHalsa, kritFarg, REGNBAGE, efterLektion, efterOvning, laxan, sattLaxa, LAXA_KR, vidStart, raderHtml, oppnaRyggsack, nyheterEnGang, visaNyheter, uppdragKvar, forstaUppdrag, ryggsackLyser } from './utbyggnad.js';
 import { djuplankStart } from './djuplank.js';
 import { gcStart } from './gamecenter.js';
 import { notisStart, fragaNu, fragaHtml, kopplaFraga, notiserPa, slaPa, slaAv, notiserFinns } from './notiser.js';
@@ -1059,7 +1059,7 @@ function lessonPanel() {
   const { i: li, lv, key } = levelOf(D.tab), best = (D.best[key] || {})[li] | 0, mode = inputOf(q);
   panel.innerHTML = `<div class="dlg-head"><h2>${esc(TABS.find((x) => x[0] === D.tab)[1])} · ${li}. ${esc(lv.name)} ${starsHtml(best)}</h2><span class="sp-dots" aria-label="Uppgift ${Math.min(n + 1, 5)} av 5">${dots}</span></div>
     <div class="dlg-body">
-      <div class="sp-row"><button type="button" class="btn btn-small btn-gold sp-amnen" data-sp="amnen" aria-expanded="false">📚 ${esc(TABS.find((x) => x[0] === D.tab)[1])} ▾</button><span class="sp-flikar">${TABS.map(([k, l]) => `<button type="button" class="btn btn-small${D.tab === k ? ' btn-gold' : ''}" data-tab="${k}">${l}</button>`).join('')}</span><span class="sp-topic">${esc(q.topic)}</span><span class="sp-spacer"></span>${q.read ? '<button type="button" class="btn btn-small btn-gold" data-sp="text">📖 Texten</button>' : ''}<button type="button" class="btn btn-small btn-gold" data-sp="levels">🎯 Nivåer</button>${'speechSynthesis' in window ? '<button type="button" class="btn btn-small" data-sp="say">Läs upp</button>' : ''}<button type="button" class="btn btn-small" data-sp="stand">Res dig</button></div>
+      <div class="sp-row"><button type="button" class="btn btn-small btn-gold sp-amnen" data-sp="amnen" aria-expanded="false">📚 ${esc(TABS.find((x) => x[0] === D.tab)[1])} ▾</button><span class="sp-flikar">${TABS.map(([k, l]) => `<button type="button" class="btn btn-small${D.tab === k ? ' btn-gold' : ''}${laxan()?.tab === k ? ' laxa' : ''}" data-tab="${k}">${l}</button>`).join('')}</span><span class="sp-topic">${esc(q.topic)}</span><span class="sp-spacer"></span>${q.read ? '<button type="button" class="btn btn-small btn-gold" data-sp="text">📖 Texten</button>' : ''}<button type="button" class="btn btn-small btn-gold" data-sp="levels">🎯 Nivåer</button>${'speechSynthesis' in window ? '<button type="button" class="btn btn-small" data-sp="say">Läs upp</button>' : ''}<button type="button" class="btn btn-small" data-sp="stand">Res dig</button></div>
       ${D.tab === 'ganger' ? `<div class="sp-row sp-tab"><span class="sp-topic">Tabell ${D.tabell}:</span><button type="button" class="btn btn-small" data-mode="drill">⏱ Huvudräkning</button><button type="button" class="btn btn-small" data-mode="secret">🏴‍☠️ Hemligt meddelande</button></div>` : ''}
       ${mode ? keysHtml(mode) : `<div class="sp-row sp-answers">${q.opts.map((o, i) => `<button type="button" class="btn" data-ans="${i}">${esc(o.label)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</button>`).join('')}</div>`}
       <p class="sp-fb" aria-live="polite">${mode ? esc(D.g ? gridTip() : mode === 'clock' ? 'Flytta visarna med knapparna – eller tryck på urtavlan: ytterkanten flyttar den långa visaren och mitten den korta. Tryck sedan på Klar.' : q.rtl ? 'Skriv entalen först: siffrorna hamnar från höger, som när du räknar på papper. Tryck sedan på Klar.' : mode === 'time' ? 'Skriv klockslaget, till exempel 14:30, och tryck på Klar.' : mode === 'word' ? 'Skriv med bokstäverna och tryck på Klar.' : 'Skriv svaret med siffrorna och tryck på Klar.') : ''}</p>
@@ -1258,7 +1258,7 @@ function endLesson() {
   STARS += earned + setupStars; G.money += kr; LESSONS++; D.rast = true; doorGlow = true;
   loggaLektion({ tab: D.tab, grade: D.grade, niva: li, nivaNamn: L[li - 1]?.name || '', stj: earned + setupStars, forsta: firstTry, ms: LES.t0 ? Math.round(performance.now() - LES.t0) : 0 });   // (s1)
   // klistermärken, dagens uppdrag, nya husdjur och prestationer (utbyggnad.js) – kronorna läggs i plånboken där
-  const rader = efterLektion({ tab: D.tab, grade: D.grade, stj: earned + setupStars, forsta: firstTry, ny });
+  const rader = efterLektion({ tab: D.tab, grade: D.grade, niva: li, stj: earned + setupStars, forsta: firstTry, ny });
   save(); updatePill();
   loadShops().catch(() => {});
   panel.hidden = true;
@@ -1859,6 +1859,23 @@ function rapportDialog() {
       <p class="sp">Fröken tar upp det som blev fel igen nästa lektion och dagen efter${V.kvar ? ` (${V.kvar} uppgifter väntar)` : ''}.</p>` : '<p class="sp">Inga fel den här veckan.</p>'}`;
   openModal('📊 Veckans rapport', html, [{ label: '← Föräldrar', onClick: parentsDialog }, { label: 'Stäng', cls: 'btn-go', onClick: closeModal }]).classList.add('sk-rapportruta');
 }
+// 📝 Veckans läxa (rapporten 17 dec s2): en vuxen väljer ämne och nivå. Läxan blir dagens första uppdrag och ger dubbla kronor.
+function laxaDialog(tab = laxan()?.tab || D.tab, niva = laxan()?.niva || levelOf(tab).i) {
+  const L = LEVELS[D.grade][tab], nu = laxan(), namn = (t) => TABS.find((x) => x[0] === t)[1];
+  niva = Math.max(1, Math.min(L.length, niva));
+  const html = `<p class="sp">Läxan blir ${esc(((n) => (n ? (/[sxz]$/i.test(n) ? n : n + 's') : 'barnets'))(firstName(ME)))} första uppdrag varje dag och ger dubbla kronor (${LAXA_KR} kr), tills du byter den. Den gäller årskurs ${D.grade}.</p>
+    ${nu ? `<p class="sk-laxa-nu">Nu: <b>${esc(nu.text)}</b> (vald ${esc(nu.satt)})</p>` : ''}
+    <h4 class="sk-lbl">Ämne</h4><div class="sk-laxa-val">${TABS.map(([k, l]) => `<button type="button" class="btn btn-small${k === tab ? ' on' : ''}" data-lt="${k}">${l}</button>`).join('')}</div>
+    <h4 class="sk-lbl">Nivå</h4><div class="sk-laxa-val">${L.map((lv, k) => `<button type="button" class="btn btn-small${k + 1 === niva ? ' on' : ''}" data-ln="${k + 1}">${k + 1}. ${esc(lv.name)}</button>`).join('')}</div>`;
+  const dlg = openModal('📝 Veckans läxa', html, [
+    { label: '← Föräldrar', onClick: parentsDialog },
+    ...(nu ? [{ label: 'Ingen läxa', onClick: () => { sattLaxa(null); toast('Läxan är borttagen.'); parentsDialog(); } }] : []),
+    { label: 'Spara läxan', cls: 'btn-go', onClick: () => { const text = `${namn(tab)}, ${L[niva - 1].name}`; sattLaxa({ grade: D.grade, tab, niva, text }); closeModal(); toast(`📝 Läxan: ${text}`, 'good'); } },
+  ]);
+  dlg.classList.add('sk-laxaruta');
+  dlg.querySelectorAll('[data-lt]').forEach((b) => (b.onclick = () => laxaDialog(b.dataset.lt, 1)));
+  dlg.querySelectorAll('[data-ln]').forEach((b) => (b.onclick = () => laxaDialog(tab, +b.dataset.ln)));
+}
 // ↺ Börja om (förut alltid synlig i listen; nu på föräldrasidan bakom spärren, rapporten u5)
 function borjaOm() {
   vuxenSparr('Börja om från början? Figuren, klassen, stjärnorna och allt som köpts för kronor försvinner.', () => {
@@ -1873,6 +1890,7 @@ function parentsDialog() {
     ...(harButik ? [{ label: '🛍️ Extrapaket', onClick: () => oppnaExtrapaket() }] : []),
     ...(notis ? [{ label: notiserPa() ? '🔕 Stäng av påminnelser' : '🔔 Slå på påminnelser', onClick: async () => { if (notiserPa()) await slaAv(); else await slaPa(); parentsDialog(); } }] : []),
     { label: '📊 Veckans rapport', onClick: rapportDialog },   // (s1: bara på enheten)
+    { label: '📝 Veckans läxa', onClick: () => vuxenSparr('Välj vad barnet ska öva den här veckan.', () => laxaDialog()) },   // (s2)
     { label: '🎮 Fler spel', onClick: oppnaFlerSpel },   // bakom föräldraspärren (länkar ut till App Store)
     { label: '↺ Börja om', onClick: borjaOm },
     { label: 'Stäng', cls: 'btn-go', onClick: closeModal },
@@ -2089,6 +2107,13 @@ D.q = levelOf('matte').lv.gen();
 // 1.5: utbyggnaden (utbyggnad.js) använder skolans plånbok, stjärnor och sparande
 const kronor = (n) => { G.money = Math.max(0, G.money + n); G.save(); updatePill(); };
 kopplaSkolan({ inflytt: (hem) => { if (P.scene !== 'klass' || P.seated || !ME) return false; walkTo(Math.max(20, Math.min(90, hem.x + 18)), Math.max(112, Math.min(140, hem.y + 4)), () => { P.dir = 'left'; meSay('VÄLKOMMEN!'); djurHalsa(); }); return true; },   // (a5: figuren går till husdjuret)
+  arskurs: () => D.grade,
+  gorLaxa: (l) => {   // (s2) «Gör läxan» i ryggsäcken: rätt ämne och nivå, och sätt dig vid bänken
+    closeModal(); D.tab = l.tab; D.lvl[LVKEY(l.tab)] = l.niva; save();
+    if (P.seated) { MODE = 'lesson'; DRILL = null; SECRET = null; LES = { results: [] }; newQ(); teacherSay(`LÄXAN: ${l.text.toUpperCase()}!`); }
+    else if (P.scene === 'klass') goSit();
+    else toast('📝 Läxan väntar i klassrummet.', 'good');
+  },
   pengar: () => G.money, ge: kronor, stjarnor: () => STARS, lektioner: () => LESSONS, sparat: save, andrat: () => renderBelow(),
   nivaer: (g) => Object.entries(D.best).filter(([k]) => (g === 2 ? !/\d$/.test(k) : k.endsWith(String(g)))).map(([, v]) => Object.values(v || {})) });
 kopplaKop({ ge: kronor });
