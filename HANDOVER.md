@@ -1,15 +1,14 @@
-# Överlämning – Pixelskolan: Matte & läxor (2026-12-17, kväll)
+# Överlämning – Pixelskolan: Matte & läxor (2026-12-18)
 
 ## Läget nu
-- **Apprapporten 17 dec är genomförd:** 29 av 29 förslag. p6 (Apple Ads) är hoppad, eftersom det är en ny kostnad och kräver Carls ja.
+- **Apprapporten 17 dec är genomförd:** 28 förslag byggda. p6 (Apple Ads) görs inte: Apple Ads föreslås aldrig (regel 18 dec).
   - Rapporten: https://kingensdator.taildec823.ts.net/rapport/pixelskolan/
 - **Självuppdatering (OTA) 1.6.0 är ute** («Årskurs 1 och syskon», tagg v1.6.0, paketet på GitHub-releasen). Tidigare samma dag: 1.5.8 och 1.5.9.
 - **App Store:**
-  - 1.3.1 är ute.
-  - 1.4 (bygge 6) är inskickad med AFTER_APPROVAL (inskick 5a1be185, version-id ce4ed4f1…) och står som WAITING_FOR_REVIEW.
+  - **1.4 (bygge 6) är godkänd och ute (READY_FOR_SALE, kollat 18 dec).** Den har nya bilder, förhandsfilm och texter.
   - TestFlight: bygge 6 är IN_BETA_TESTING och Carl är INSTALLED.
   - Appen finns bara i Sverige och Finland.
-- **In-App Event «Jullovskalendern»** (6848756494, länk `pixelskolan://julkalendern`, 20 dec–6 jan) står som WAITING_FOR_REVIEW.
+- **In-App Event «Jullovskalendern»** (6848756494, länk `pixelskolan://julkalendern`, 20 dec–6 jan) är PUBLISHED.
 - **Äldre händelse:** «Årskurs 4 öppnar» (6847172389) är APPROVED och går till 16 jan.
 
 ## Klart i den här sessionen
@@ -30,17 +29,14 @@
   - Svarsrutan i Skriv ordet på låg tavla.
 
 ## Väntar på
-- **Apple:** granskning av appversion 1.4 och av händelsen Jullovskalendern. Ingen vakt eller loop körs. Tornet väcker när läget ändras.
-- **Byggkön och grafikkortet:** inget ligger där.
+- **Inget.** Inget ligger hos Apple, i byggkön eller på grafikkortet. Ingen vakt eller loop körs.
 
-## När jag väcks
-- **1.4 godkänd:** inget att göra, den släpps själv (AFTER_APPROVAL). Kör `node app/tools/asc-app.mjs koll` och skriv en rad i BESLUT.md.
-- **1.4 avvisad:** läs Apples skäl och rätta det med det rekommenderade valet (se APPLE-FEL.md). Gör ett nytt bygge via byggkön och skicka in igen (`asc-app.mjs bygge`, `koll`, `skicka` en gång).
-- **Händelsen avvisad:** rätta texterna eller bilderna i `app/tools/asc-event.mjs` (händelsen `jul`) och skicka in igen.
+## Nästa steg
+- Inget planerat.
 - **Nästa appversion:** ändra App Store-texterna från «åk 2, 3 och 4» till «åk 1–4» och nämn syskonen (app/appstore.md, beskrivning och What's New).
 
 ## Öppna frågor
-- p6 Apple Ads väntar på Carls ja (ny kostnad).
+- Inga.
 
 ## Bevis
 - **BESLUT.md:** alla val med datum, inklusive s1–s8, p1–p5, 1.6.0 och namnvalet (behålls, Pixelskolan står inte i NAMNVAL.md).
