@@ -66,11 +66,19 @@ async function signering(ut) {
   const bid = (await call('GET', `/v1/bundleIds?filter[identifier]=${BUNDLE}&limit=5`)).data.find((b) => b.attributes.identifier === BUNDLE);
   if (!bid) throw new Error(`inget App ID ${BUNDLE}`);
   const profiler = await alla(`/v1/bundleIds/${bid.id}/profiles?limit=50`);
+  // 1.5: push på App ID:t – en profil gjord före push saknar aps-environment och duger inte (tas bort och görs om)
+  const harPush = (await alla(`/v1/bundleIds/${bid.id}/bundleIdCapabilities`)).some((c) => c.attributes.capabilityType === 'PUSH_NOTIFICATIONS');
   let prof = null;
   for (const p of profiler) {
     if (p.attributes.profileType !== 'IOS_APP_STORE' || p.attributes.profileState !== 'ACTIVE') continue;
     const cs = await call('GET', `/v1/profiles/${p.id}/certificates?limit=50`);
-    if (cs.data.some((c) => c.id === cert.id)) { prof = p; break; }
+    if (!cs.data.some((c) => c.id === cert.id)) continue;
+    if (harPush && !Buffer.from(p.attributes.profileContent || '', 'base64').includes('aps-environment')) {
+      console.log(`profilen ${p.attributes.name} saknar push – tas bort och görs om`);
+      await call('DELETE', `/v1/profiles/${p.id}`).catch((e) => console.log('  kunde inte ta bort:', e.message));
+      continue;
+    }
+    prof = p; break;
   }
   if (!prof) {
     console.log('ingen aktiv App Store-profil med certifikatet – skapar en');
