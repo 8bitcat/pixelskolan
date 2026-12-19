@@ -104,3 +104,16 @@ Rekommenderade val (ingen fråga till Carl):
 - 2026-12-17 Rättat i alla årskurser: «Ställ klockan på klockan sex» → «på sex»; i Skriv ordet hamnade svarsrutan under tavlans kant på liggande iPhone (raderna under ordet kortas när tavlan är låg).
 - 2026-12-17 Släppt v1.6.0 «Årskurs 1 och syskon» (självuppdatering, paketet 7,05 MB). «Nytt i Pixelskolan» (nyheter16) visas en gång för den som spelat förut; nya spelare får den inte. Rekommenderat val: App Store-texterna (åk 2–4) ändras först med nästa appversion – 1.4 ligger redan hos App Review och ska inte dras tillbaka för det.
 - 2026-12-18 Appversion 1.4 bygge 6 är godkänd och ute (READY_FOR_SALE), och julhändelsen 6848756494 är PUBLISHED. p6 Apple Ads stryks: ny regel 18 dec, Apple Ads föreslås aldrig.
+
+### Servernotiser (tornet 19 dec, grundregel 5 + bonus 15)
+- 2026-12-19 **Servernotiser i Pixelskolan (Carls klick i tornet «Grundregler: Servernotiser»).** Det ändrar beslutet från 14 dec om att inget ska lämna enheten. Rekommenderade val för en barnapp:
+  - **Server:** `pixelskolan.8bitcat.io` (Cloudflare gratisnivå, `server/`, `tools/server-deploy.sh`). Den sparar bara pushkoden, tidszonen och när appen senast öppnades. Inget namn och inget konto. En kod som varit tyst i 5 veckor glöms.
+  - **Ingen kompisfunktion** («din kompis spelar»): barnen ska inte se eller nå andra barn. Bara kom-tillbaka-notiser och nyheter.
+  - **Kom tillbaka (bonus 15):** notiser från fröken efter 3, 7 och 14 dagar utan att appen öppnats, kl. 16–18 i telefonens tid (efter skolan). Sedan är det tyst. Högst en om dygnet, aldrig reklam. Larm i Durable Object varje timme (kontots cron-kvot är slut), högst 45 per varv.
+  - **Nyheter (E6):** `node tools/push-nyhet.mjs <id> "<titel>" "<text>" [--tyst N] [--prov]`, bara 9–19 i telefonens tid, samma id skickas aldrig två gånger.
+  - **Lov:** ingen ny fråga. Pushkoden skickas bara när påminnelserna är på (frågan i rasten efter andra lektionen, av/på på föräldrasidan), med samma iOS-lov. Av = koden tas bort på servern.
+  - **Inga dubbletter:** med servernotiser läggs bara den lokala påminnelsen dag 2. Servern tar dag 3, 7 och 14. Den lokala dag 5-texten handlar nu om årskurs 1 och syskonen (gällde årskurs 4).
+  - **Välkommen tillbaka-gåvan:** den som kommer tillbaka efter minst 3 dagar får 300 kr av fröken (per elev, vid start eller när appen kommer fram). Fungerar också i 1.4 via självuppdateringen.
+  - **App Privacy:** Device ID, App Functionality, inte kopplat, ingen spårning (`tools/privacy-push.rb lagg-till`), sätts vid inskicket. Integritetssidan är omskriven (pushkoden; den sa felaktigt «inga köp» och «åk 2 och 3»).
+  - **Appversion 1.5:** push-pluginet och `aps-environment` kräver ett nytt bygge. App Store-texterna ändras samtidigt till åk 1–4 och syskon (överlämningens nästa steg). Undertiteln är nu «Gångertabell & klockan åk 1–4». App Store-bilderna står kvar (rubriken «Åk 2, 3 och 4» stämmer fortfarande, inget nytt bygge av bilder nu).
+  - Prov: `node server/test.mjs` SERVERTEST GODKÄNT (17/17, Apple godtar JWT:n för topic io.eightbitcat.pixelskolan), `node tools/push-prov.cjs` ALLT OK (14/14). Bild `docs/push-1.5/01-gava.png`.
