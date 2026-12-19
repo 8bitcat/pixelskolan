@@ -32,7 +32,7 @@ import { kopplaSkolan, nollstall, nySpelare, nyttMarke, settNu, djurTick, djurIK
 import { djuplankStart } from './djuplank.js';
 import { elever, bytElev, taBortElev, antalElever, nyssBytt, MAX_ELEVER } from './elever.js';
 import { gcStart } from './gamecenter.js';
-import { notisStart, fragaNu, fragaHtml, kopplaFraga, notiserPa, slaPa, slaAv, notiserFinns } from './notiser.js';
+import { notisStart, fragaNu, fragaHtml, kopplaFraga, notiserPa, slaPa, slaAv, notiserFinns, tillbakaStart } from './notiser.js';
 import { kopStart, kopplaKop, butikFinns, oppnaExtrapaket } from './kop.js';
 import { visaGuide, guideForstaGangen, guideHandelse } from './guide.js';
 
@@ -2274,6 +2274,8 @@ if (hasSave && antalElever() > 1 && !nyssBytt()) elevDialog({ start: true });   
 if (hasSave) { saveAvatar(ME); nextChat = performance.now() + 2500; setTimeout(() => teacherSay('VÄLKOMMEN TILLBAKA, {P}!'), 600); const fu = forstaUppdrag(); if (fu) setTimeout(() => { if (P.scene === 'klass' && !P.seated) teacherSay(`DAGENS UPPDRAG: ${fu.toUpperCase()}. TITTA I RYGGSÄCKEN!`); }, 3600); if (veckansOrd()?.ny) setTimeout(() => { if (P.scene === 'klass' && !P.seated) teacherSay('DU HAR FÅTT VECKANS ORD! FÖRHÖRET FINNS PÅ SVENSKAN.'); }, fu ? 12500 : 8000); const jl = julLyser(); if (jl) setTimeout(() => { if (P.scene === 'klass' && !P.seated) teacherSay(`LUCKA ${jl} I JULKALENDERN VÄNTAR PÅ DIG!`); }, fu ? 8000 : 3600); setTimeout(() => { if (!modalUp()) nyheterEnGang(true); }, 1400); }
 else { nySpelare(); nyheterEnGang(false); gradeDialog(startCreator); }
 gcStart(); notisStart(); kopStart();   // (appen 1.3+: Game Center, påminnelserna och köpen – på webben gör de ingenting)
+// (bonus 15) välkommen tillbaka-gåvan: borta minst 3 dagar → 300 kr av fröken, vid start eller när appen kommer fram
+tillbakaStart((kr) => setTimeout(() => { kronor(kr); play('coin'); toast(`🎁 Välkommen tillbaka! ${TEACHER.name} ger dig ${fmt(kr)} till gallerian.`, 'good'); }, 2200), hasSave);
 // djuplänken från App Store-händelsen (appen 1.3.1+): pixelskolan://arskurs4 visar nyheterna om årskurs 4.
 // En ny spelare väljer klass först (årskurs 4 har NYTT-märket där), så rutan visas bara för den som har sparat.
 djuplankStart((mal) => {

@@ -2,6 +2,7 @@ import Capacitor
 import AppPlugin
 import InAppReviewPlugin
 import LocalNotificationsPlugin
+import PushNotificationsPlugin
 import CapacitorUpdaterPlugin
 import NativePurchasesPlugin
 
@@ -13,6 +14,7 @@ enum XtoolPluginer {
         AppPlugin.self,          // @capacitor/app: djuplänken pixelskolan:// (1.3.1)
         InAppReviewPlugin.self,
         LocalNotificationsPlugin.self,
+        PushNotificationsPlugin.self,   // @capacitor/push-notifications: servernotiser (1.5)
         CapacitorUpdaterPlugin.self,
         NativePurchasesPlugin.self,
         GameCenterPlugin.self,   // eget, i appens modul (mall/GameCenterPlugin.swift)

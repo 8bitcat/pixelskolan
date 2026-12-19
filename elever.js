@@ -6,8 +6,8 @@
 // annan modul hunnit läsa dem. Då kan inget gammalt minne skriva över den nya elevens data.
 const KEY = 'pixelskolan_elever';
 export const MAX_ELEVER = 4;
-// delas av alla elever: köpen (gäller hela familjen), betygsfrågan, påminnelserna och engångsstädningen
-const DELADE = new Set([KEY, 'pixelskolan_kop', 'pixelskolan_betyg', 'pixelskolan_notiser', 'pixelskolan:repair1', 'pixelskolan_testdag']);
+// delas av alla elever: köpen (gäller hela familjen), betygsfrågan, påminnelserna, pushkoden och engångsstädningen
+const DELADE = new Set([KEY, 'pixelskolan_kop', 'pixelskolan_betyg', 'pixelskolan_notiser', 'pixelskolan_push', 'pixelskolan:repair1', 'pixelskolan_testdag']);
 const SP = Storage.prototype, get0 = SP.getItem, set0 = SP.setItem, del0 = SP.removeItem, key0 = SP.key;
 let ls = null; try { ls = window.localStorage; } catch { /* lagring avstängd */ }
 const egen = (k) => typeof k === 'string' && k.startsWith('pixelskolan') && !DELADE.has(k);
