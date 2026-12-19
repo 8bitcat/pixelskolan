@@ -1,15 +1,16 @@
-# Överlämning – Pixelskolan: Matte & läxor (2026-12-18)
+# Överlämning – Pixelskolan: Matte & läxor (2026-12-19)
 
 ## Läget nu
-- **Apprapporten 17 dec är genomförd:** 28 förslag byggda. p6 (Apple Ads) görs inte: Apple Ads föreslås aldrig (regel 18 dec).
-  - Rapporten: https://kingensdator.taildec823.ts.net/rapport/pixelskolan/
-- **Självuppdatering (OTA) 1.6.0 är ute** («Årskurs 1 och syskon», tagg v1.6.0, paketet på GitHub-releasen). Tidigare samma dag: 1.5.8 och 1.5.9.
-- **App Store:**
-  - **1.4 (bygge 6) är godkänd och ute (READY_FOR_SALE, kollat 18 dec).** Den har nya bilder, förhandsfilm och texter.
-  - TestFlight: bygge 6 är IN_BETA_TESTING och Carl är INSTALLED.
-  - Appen finns bara i Sverige och Finland.
-- **In-App Event «Jullovskalendern»** (6848756494, länk `pixelskolan://julkalendern`, 20 dec–6 jan) är PUBLISHED.
-- **Äldre händelse:** «Årskurs 4 öppnar» (6847172389) är APPROVED och går till 16 jan.
+- **Servernotiser (tornet 19 dec, grundregel 5 + bonus 15):**
+  - Servern `pixelskolan.8bitcat.io` är igång (`server/`, `bash tools/server-deploy.sh`). `node server/test.mjs` är godkänt.
+  - Notiser från fröken efter 3, 7 och 14 dagar utan att appen öppnats, kl. 16–18. Ingen kompisfunktion.
+  - Nyheter till alla: `node tools/push-nyhet.mjs <id> "<titel>" "<text>" [--tyst N] [--prov]`.
+- **Självuppdatering 1.6.1** är ute: välkommen tillbaka-gåvan (300 kr efter minst 3 dagar) och pushkoden i notiser.js.
+- **Appversion 1.5** (push-pluginet, aps-environment, App Store-texter åk 1–4 och syskon): se «Väntar på».
+- **App Store:** 1.4 (bygge 6) är ute. Julhändelsen 6848756494 är PUBLISHED (20 dec–6 jan).
+
+## Väntar på
+- 1.5: byggkön bygg:254 → VALID → TestFlight (asc-testflight.mjs) → `ruby tools/privacy-push.rb lagg-till` (Device ID, App Functionality) → `asc-app.mjs info/version/granskning`, `bygge`, `koll`, `skicka` (AFTER_APPROVAL). Inga nya köp.
 
 ## Klart i den här sessionen
 - **UX:** u1–u6 och m1–m3.
@@ -28,12 +29,9 @@
   - «Ställ klockan på klockan sex» heter nu «på sex».
   - Svarsrutan i Skriv ordet på låg tavla.
 
-## Väntar på
-- **Inget.** Inget ligger hos Apple, i byggkön eller på grafikkortet. Ingen vakt eller loop körs.
-
 ## Nästa steg
-- Inget planerat.
-- **Nästa appversion:** ändra App Store-texterna från «åk 2, 3 och 4» till «åk 1–4» och nämn syskonen (app/appstore.md, beskrivning och What's New).
+- Gör 1.5 klar enligt «Väntar på». App Store-texterna (åk 1–4, syskon) är redan ändrade i app/appstore.md.
+- **Klart i den här sessionen** nedan gäller 17–18 dec (rapporten).
 
 ## Öppna frågor
 - Inga.
