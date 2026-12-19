@@ -8,7 +8,7 @@ const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).to
 const jwt = () => { const now = Math.floor(Date.now() / 1000); const h = b64({ alg: 'ES256', kid: KID, typ: 'JWT' }), p = b64({ iss: ISS, iat: now, exp: now + 600, aud: 'appstoreconnect-v1' }); return `${h}.${p}.${crypto.sign('sha256', Buffer.from(`${h}.${p}`), { key: p8, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`; };
 async function asc(method, p, body, varv = 0) {
   const r = await fetch('https://api.appstoreconnect.apple.com' + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
-  if (r.status === 429 && varv < 20) { console.log('  429 – väntar 60 s'); await new Promise((ok) => setTimeout(ok, 60000)); return asc(method, p, body, varv + 1); }
+  if (r.status === 429 && varv < 120) { console.log('  429 – väntar 60 s'); await new Promise((ok) => setTimeout(ok, 60000)); return asc(method, p, body, varv + 1); }
   const t = await r.text(); if (!r.ok) throw new Error(`${method} ${p} → ${r.status}: ${t.slice(0, 3000)}`); return t ? JSON.parse(t) : null;
 }
 const APPAR = [
