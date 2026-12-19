@@ -29,11 +29,12 @@ const H = 3600e3, DAG = 24 * H;
 export const STEG = [3 * DAG, 7 * DAG, 14 * DAG];   // tyst så länge → notis nr 1, 2, 3
 const GLOM = 35 * DAG, PER_ANROP = 45;
 
-// En text per steg. Gåvan ges i appen (notiser.js) när barnet kommer tillbaka efter minst 3 dagar.
+// En text per steg, neutral och om skolan: inga köp, rabatter, pengar eller gåvor nämns (barnapp, 4.5.4 och 1.3).
+// Gåvan ges ändå i appen (notiser.js) när barnet kommer tillbaka efter minst 3 dagar.
 export const TEXT = [
-  { title: 'Fröken undrar var du är! 🍎', body: 'Dagens uppdrag väntar i Pixelskolan – och en välkommen tillbaka-gåva.' },
-  { title: 'Klassen saknar dig! 🐹', body: 'Husdjuret i klassrummet undrar var du är. Kom och hämta din gåva: 300 kr till gallerian.' },
-  { title: 'Det var länge sedan! 🎁', body: 'Fröken har sparat en gåva åt dig i Pixelskolan. En lektion tar bara fem minuter.' },
+  { title: 'Fröken undrar var du är! 🍎', body: 'Dagens uppdrag väntar i Pixelskolan. Fröken har en ny uppgift åt dig.' },
+  { title: 'Klassen saknar dig! 🐹', body: 'Husdjuret i klassrummet undrar var du är. Kom och räkna en lektion med klassen.' },
+  { title: 'Det var länge sedan! 📚', body: 'Fröken har en ny uppgift åt dig i Pixelskolan. En lektion tar bara fem minuter.' },
 ];
 // telefonens lokala timme: tz = Date.getTimezoneOffset() (minuter, UTC − lokal)
 export const lokalTimme = (nu, tz) => new Date(nu - (tz || 0) * 60000).getUTCHours();
