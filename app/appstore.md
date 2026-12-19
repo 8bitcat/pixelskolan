@@ -84,32 +84,27 @@ https://8bitcat.github.io/pixelskolan/
 ```
 Hello, thank you for reviewing Pixelskolan.
 
-Pixelskolan ("the pixel school") is a free school game in Swedish for children in grades 1 to 4 (ages 7–10). The player chooses grade 1, 2, 3 or 4, creates a character, sits down at a desk and solves tasks on the blackboard: maths, multiplication tables, telling the time, Swedish, English, and science and social studies, following the Swedish national curriculum (Lgr22). Answers are typed with buttons inside the app. Five tasks give a break, and the stars earned become in-game money for a pixel-art shopping mall with clothes, toys and furniture for the player's room.
+Pixelskolan ("the pixel school") is a free school game in Swedish for children in grades 1 to 4 (ages 7–10). The player chooses a grade, creates a character, sits down at a desk and solves tasks on the blackboard: maths, multiplication tables, telling the time, Swedish, English, science and social studies (Swedish curriculum Lgr22). Answers are typed with buttons in the app. Five tasks give a break, and the stars become in-game money for a pixel-art mall.
 
 HOW TO USE IT
-No login or setup. Tap "Årskurs 4" (grade 4), create a character and tap "Spara" (save), then "Börja skolan" (start school). A short guide ("Guiden") highlights the real buttons one at a time (tap the highlighted button to continue, or "Hoppa över" to skip). Tap the free desk marked "LEDIG" to start a lesson. Type the answer with the buttons and tap the green "Klar" (done). After five tasks, tap "Gå till gallerian" to visit the mall.
+No login. Tap "Årskurs 4", create a character, tap "Spara" (save), then "Börja skolan". A short guide highlights the real buttons (tap the highlighted button to continue, or "Hoppa över" to skip). Tap the desk marked "LEDIG" to start a lesson, type the answer and tap the green "Klar". After five tasks, tap "Gå till gallerian".
 
 NEW IN 1.5
-- Grade 1 ("Årskurs 1", 51 levels).
-- Siblings: up to four children can play on the same device, each with their own character and progress ("Vem spelar?" at start; adding a sibling from that screen requires the parental gate). Everything stays on the device.
-- Push notifications from our own server (pixelskolan.8bitcat.io), only for players who answered "Ja tack" to the reminder question after the second lesson (the same question and the same iOS permission as the local reminders since 1.3). The app sends the server only the APNs device token, the time-zone offset and the time the app was last opened – no name, no account, nothing about the child. The server sends at most three come-back reminders from the teacher (after 3, 7 and 14 days without opening the app, at 16–18 local time; then nothing) and occasionally a short game news notice (for example a new grade). No advertising (4.5.4). Turning reminders off on the parents page deletes the token on the server, and tokens unused for 5 weeks are deleted. A player who returns after at least 3 days gets 300 in-game kronor from the teacher.
+- Grade 1 (51 levels).
+- Siblings: up to four children on the same device, each with their own character and progress ("Vem spelar?" at start; adding a sibling there requires the parental gate). Stored on the device only.
+- Push notifications from my own server (pixelskolan.8bitcat.io), only for players who answered "Ja tack" to the reminder question after the second lesson (the same question and iOS permission as the local reminders since 1.3). The app sends only the APNs device token, the time-zone offset and when the app was last opened – no name, no account, nothing about the child. The server sends at most three come-back reminders from the teacher (after 3, 7 and 14 days without opening the app, 16–18 local time, then nothing) and occasionally short game news (e.g. a new grade). No advertising. Turning reminders off on the parents page deletes the token; unused tokens are deleted after 5 weeks. A player returning after 3+ days gets 300 in-game kronor.
 
-NEW IN 1.4
-- The In-App Event "Jullovskalendern" (Christmas holiday calendar, 20 Dec–6 Jan) deep-links to pixelskolan://julkalendern, which opens the calendar in the classroom (players with a character). The calendar button "Julkalendern" is only shown 20 Dec–6 Jan; each day's door opens with a quiz question and gives a sticker.
-- Parents page ("?" → "För föräldrar"): "Veckans rapport" (weekly report, read-only, stored on the device), and behind the parental gate "Veckans ord" (the parent types this week's spelling words; the teacher reads them aloud with the built-in text-to-speech voice and the child types them), "Veckans läxa" (the parent picks a subject and level as today's first mission) and "Betygsätt och tipsa" (a link to rate the app in the App Store, and a button that opens the standard iOS share sheet with the App Store link so a parent can tell another parent). The share button is only behind the parental gate only.
-- A level test ("Nivåtest", 10 tasks) offered once, and always available under "Nivåer".
-
-EARLIER FEATURES (1.3–1.3.1)
-- Grade 4, a backpack ("Ryggsäcken") with daily missions, stickers, pets and chalk colours. Game Center leaderboard and 12 achievements (standard sign-in, the game never waits for it).
-- Local notifications: after the second lesson the break window asks whether to get reminders (Ja tack / Nej tack); at most one a day at 16:00.
-- In-app purchases, ONLY for parents: "?" → "För föräldrar" → "Extrapaket", behind the parental gate (product of two two-digit numbers, e.g. 14 · 17, then "Fortsätt"). Startpaketet, Fyrans paket, Allt-paketet (non-consumable) and Pengapåse (consumable): in-game money and cosmetics only. All learning is free and nothing asks the child to buy. "Återställ köp" is in the same window.
-- "Fler spel" on the parents page lists our other 4+ apps, behind the same gate. Since 1.4 the only share function is the parent's "Tipsa en annan förälder" behind the gate (standard iOS share sheet). The app may show Apple's standard review prompt after a lesson, after a few weeks of use.
+EARLIER FEATURES
+- The In-App Event "Jullovskalendern" (20 Dec–6 Jan) deep-links to pixelskolan://julkalendern, which opens the calendar in the classroom.
+- Parents page ("?" → "För föräldrar"): "Veckans rapport" (weekly report, on the device). Behind the parental gate (product of two two-digit numbers, e.g. 14 · 17, then "Fortsätt"): "Veckans ord" (spelling words the teacher reads aloud with the built-in voice), "Veckans läxa", "Betygsätt och tipsa" (rate link and the standard iOS share sheet with the App Store link – the only share function), "Fler spel" (my other 4+ apps) and "Extrapaket".
+- In-app purchases ONLY for parents, behind the gate: Startpaketet, Fyrans paket, Allt-paketet (non-consumable) and Pengapåse (consumable) – in-game money and cosmetics only. All learning is free and nothing asks the child to buy. "Återställ köp" is in the same window.
+- Game Center leaderboard and 12 achievements (silent sign-in). Local reminders at most once a day at 16:00. Apple's standard review prompt may appear after a lesson, after a few weeks of use.
 
 DATA AND SERVICES
-The app has no accounts, no login, no chat and no content shared between users, no advertising and no analytics. In-app purchases only behind the parental gate described above. All progress is stored on the device only, and the app works offline. The only data that leaves the device is the push token described under NEW IN 1.5 (declared in App Privacy as Device ID, App Functionality, not linked to the user, no tracking). The game content can update itself from our own GitHub Pages site (8bitcat.github.io/pixelskolan). "Läs upp" (read aloud) uses the device's built-in text-to-speech voice. No names, contacts, location or other personal details are collected (privacy policy: https://8bitcat.github.io/pixelskolan/integritet.html).
+No accounts, login, chat, user-to-user content, advertising or analytics. Progress is stored on the device and the app works offline. Game content can update itself from my GitHub Pages site (8bitcat.github.io/pixelskolan). "Läs upp" uses the built-in text-to-speech voice. The only data leaving the device is the push token above (App Privacy: Device ID, App Functionality, not linked, no tracking). Privacy policy: https://8bitcat.github.io/pixelskolan/integritet.html
 
 THIRD-PARTY MATERIAL
-The graphics are our own, except furniture sprites from a purchased commercial asset pack (EmanuelleDev). Music and sound effects are CC0 (public domain), and the fonts are under the SIL Open Font License.
+Graphics are my own, except furniture sprites from a purchased commercial asset pack (EmanuelleDev). Music and sound effects are CC0, fonts SIL Open Font License.
 
 REGIONAL DIFFERENCES
 None. All text in the app is in Swedish.
