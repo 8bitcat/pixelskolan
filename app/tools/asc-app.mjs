@@ -37,7 +37,7 @@ function jwt() {
 }
 const API = 'https://api.appstoreconnect.apple.com';
 async function call(method, p, body, forsok = 0) {
-  try { return await call0(method, p, body); } catch (e) { if (e.status !== 429 || forsok >= 15) throw e; console.log(`  (429 från Apple – väntar en minut, försök ${forsok + 1})`); await new Promise((r) => setTimeout(r, 60000)); return call(method, p, body, forsok + 1); }
+  try { return await call0(method, p, body); } catch (e) { if (e.status !== 429 || forsok >= 120) throw e; console.log(`  (429 från Apple – väntar en minut, försök ${forsok + 1})`); await new Promise((r) => setTimeout(r, 60000)); return call(method, p, body, forsok + 1); }
 }
 async function call0(method, p, body) {
   const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });

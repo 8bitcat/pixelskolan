@@ -6,11 +6,12 @@
   - Notiser från fröken efter 3, 7 och 14 dagar utan att appen öppnats, kl. 16–18. Ingen kompisfunktion.
   - Nyheter till alla: `node tools/push-nyhet.mjs <id> "<titel>" "<text>" [--tyst N] [--prov]`.
 - **Självuppdatering 1.6.1** är ute: välkommen tillbaka-gåvan (300 kr efter minst 3 dagar) och pushkoden i notiser.js.
-- **Appversion 1.5** (push-pluginet, aps-environment, App Store-texter åk 1–4 och syskon): se «Väntar på».
+- **Appversion 1.5** (push-pluginet, aps-environment, App Store-texter åk 1–4 och syskon) är inskickad: se «Väntar på».
 - **App Store:** 1.4 (bygge 6) är ute. Julhändelsen 6848756494 är PUBLISHED (20 dec–6 jan).
 
 ## Väntar på
-- 1.5: byggkön bygg:254 → VALID → TestFlight (asc-testflight.mjs) → `ruby tools/privacy-push.rb lagg-till` (Device ID, App Functionality) → `asc-app.mjs info/version/granskning`, `bygge`, `koll`, `skicka` (AFTER_APPROVAL). Inga nya köp.
+- **Apple:** 1.5 bygge 7, inskick 9a0ddf5b (WAITING_FOR_REVIEW, AFTER_APPROVAL). TestFlight: bygge 7 IN_BETA_TESTING, Carl INSTALLED. App Privacy är redan publicerad (Device ID, App Functionality).
+- När 1.5 är ute: kolla att `GET https://pixelskolan.8bitcat.io/` visar `koder` > 0 (de första pushkoderna).
 
 ## Klart i den här sessionen
 - **UX:** u1–u6 och m1–m3.
@@ -30,7 +31,7 @@
   - Svarsrutan i Skriv ordet på låg tavla.
 
 ## Nästa steg
-- Gör 1.5 klar enligt «Väntar på». App Store-texterna (åk 1–4, syskon) är redan ändrade i app/appstore.md.
+- Inget mer planerat. Apple meddelar tornet beslutet om 1.5.
 - **Klart i den här sessionen** nedan gäller 17–18 dec (rapporten).
 
 ## Öppna frågor
